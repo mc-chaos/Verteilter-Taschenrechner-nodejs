@@ -11,3 +11,58 @@ export interface HistoryQuery {
 export interface HistoryRepository {
   fetchPage(query: HistoryQuery): Promise<CalculationResult[]>;
 }
+
+// Physische Zeilenform der Tabelle `calculation` (database.md §2, ADR-006),
+// wie pg sie mit den Standard-Type-Parsern liefert: seq und result sind
+// BIGINT und kommen als String, created_at ist TIMESTAMPTZ und kommt als Date.
+export interface HistoryRow {
+  seq: string;
+  request_id: string;
+  operand_a: number;
+  operand_b: number;
+  operator: string;
+  result: string;
+  created_at: Date;
+}
+
+// Minimale, injizierbare PostgreSQL-Schnittstelle: die Fabrik verlangt nur
+// query(), damit ein echter pg-Client und ein Testdouble austauschbar bleiben.
+export interface HistoryPgClient {
+  query(text: string, values?: unknown[]): Promise<{ rows: HistoryRow[] }>;
+}
+
+const HISTORY_SELECT =
+  "SELECT seq, request_id, operand_a, operand_b, operator, result, created_at FROM calculation";
+
+// Das produktive History-Repository. Die Seitensemantik aus database.md §4
+// (maximal zehn Einträge, absteigend nach seq, Ausschluss des aktuellen
+// Ergebnisses über beforeSeq) trägt die SQL-Abfrage, nicht eine
+// Nachbearbeitung im Code: WHERE seq < $1, ORDER BY seq DESC, LIMIT $n.
+export function createHistoryRepository(
+  pg: HistoryPgClient
+): HistoryRepository {
+  return {
+    async fetchPage(query: HistoryQuery): Promise<CalculationResult[]> {
+      const { beforeSeq, limit } = query;
+      const text =
+        beforeSeq === undefined
+          ? `${HISTORY_SELECT} ORDER BY seq DESC LIMIT $1`
+          : `${HISTORY_SELECT} WHERE seq < $1 ORDER BY seq DESC LIMIT $2`;
+      const values = beforeSeq === undefined ? [limit] : [beforeSeq, limit];
+      const result = await pg.query(text, values);
+      return result.rows.map(toCalculationResult);
+    },
+  };
+}
+
+function toCalculationResult(row: HistoryRow): CalculationResult {
+  return {
+    seq: Number(row.seq),
+    requestId: row.request_id,
+    operandA: row.operand_a,
+    operandB: row.operand_b,
+    operator: row.operator,
+    result: Number(row.result),
+    timestamp: row.created_at.toISOString(),
+  };
+}
