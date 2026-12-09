@@ -1,7 +1,7 @@
 #!/bin/bash
 # Linting: shellcheck .githooks/hooks/pre-commit/010-lint-and-format
-# Testing: bash -n; manuell mit gestagten Python-/YAML-/JSON-/Markdown-Dateien
-# Frameworks: shellcheck, ruff (optional), yamllint (optional),
+# Testing: bash -n; manuell mit gestagten JS/TS-/YAML-/JSON-/Markdown-Dateien
+# Frameworks: eslint, prettier, tsc (projektlokal), yamllint (optional),
 #             markdownlint (optional), megalinter (optional)
 #
 # Es werden ausschliesslich gestagte Dateien geprueft. Fehlt ein Werkzeug oder
@@ -24,20 +24,35 @@ if [ "${#staged[@]}" -eq 0 ]; then
   exit 0
 fi
 
-# --- Python: nur mit pyproject.toml, nur gestagte *.py, ohne .agents/ ---
-mapfile -t py_files < <(
-  printf '%s\n' "${staged[@]}" | grep -v '^\.agents/' | grep -E '\.py$' || true
+# --- JavaScript/TypeScript: ESLint + Prettier, nur gestagte Dateien ----------
+mapfile -t js_files < <(
+  printf '%s\n' "${staged[@]}" | grep -v '^\.agents/' | grep -E '\.(ts|tsx|js|mjs|cjs)$' || true
 )
-if [ "${#py_files[@]}" -gt 0 ]; then
-  if [ ! -f "$repo_root/pyproject.toml" ]; then
-    echo "[pre-commit] Hinweis: kein pyproject.toml gefunden, Python-Linting uebersprungen."
-  elif command -v ruff > /dev/null 2>&1; then
-    echo "[pre-commit] Linting gestagter Python-Dateien mit ruff..."
-    ruff check -- "${py_files[@]}"
-    echo "[pre-commit] Pruefe Python-Formatierung mit ruff..."
-    ruff format --check -- "${py_files[@]}"
+if [ "${#js_files[@]}" -gt 0 ]; then
+  if [ -x "node_modules/.bin/eslint" ]; then
+    echo "[pre-commit] Linting gestagter JS/TS-Dateien mit ESLint..."
+    node_modules/.bin/eslint "${js_files[@]}"
   else
-    echo "[pre-commit] Hinweis: Python-Linting uebersprungen (ruff nicht installiert)."
+    echo "[pre-commit] Hinweis: ESLint-Linting uebersprungen (eslint nicht installiert)."
+  fi
+  if [ -x "node_modules/.bin/prettier" ]; then
+    echo "[pre-commit] Pruefe Formatierung mit Prettier..."
+    node_modules/.bin/prettier --check "${js_files[@]}"
+  else
+    echo "[pre-commit] Hinweis: Prettier-Pruefung uebersprungen (prettier nicht installiert)."
+  fi
+fi
+
+# --- TypeScript-Typpruefung (projektweit, ausgeloest durch gestagte TS) ------
+mapfile -t ts_files < <(
+  printf '%s\n' "${staged[@]}" | grep -v '^\.agents/' | grep -E '\.(ts|tsx)$' || true
+)
+if [ "${#ts_files[@]}" -gt 0 ]; then
+  if [ -x "node_modules/.bin/tsc" ] && [ -f tsconfig.json ]; then
+    echo "[pre-commit] TypeScript-Typpruefung (tsc --noEmit)..."
+    node_modules/.bin/tsc --noEmit
+  else
+    echo "[pre-commit] Hinweis: Typpruefung uebersprungen (tsc/tsconfig.json nicht vorhanden)."
   fi
 fi
 
@@ -62,13 +77,13 @@ mapfile -t json_files < <(
     | grep -vE '(^|/)tsconfig[^/]*\.json$' || true
 )
 if [ "${#json_files[@]}" -gt 0 ]; then
-  if command -v python3 > /dev/null 2>&1; then
-    echo "[pre-commit] Validating gestagter JSON-Dateien..."
+  if command -v node > /dev/null 2>&1; then
+    echo "[pre-commit] Validieren gestagter JSON-Dateien..."
     for json_file in "${json_files[@]}"; do
-      python3 -m json.tool "$json_file" > /dev/null
+      node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$json_file" > /dev/null
     done
   else
-    echo "[pre-commit] Hinweis: JSON-Validierung uebersprungen (python3 nicht installiert)."
+    echo "[pre-commit] Hinweis: JSON-Validierung uebersprungen (node nicht installiert)."
   fi
 fi
 
@@ -98,8 +113,6 @@ if command -v megalinter > /dev/null 2>&1; then
   echo "[pre-commit] MegaLinter abgeschlossen."
 else
   echo "[pre-commit] Hinweis: megalinter nicht installiert. MegaLinter-Pruefung uebersprungen."
-  echo "[pre-commit]   Projektlokal installieren mit: uv add --dev megalinter"
-  echo "[pre-commit]   Ausfuehren mit: uv run megalinter run --runtimes auto"
 fi
 
 echo "[pre-commit] Alle Pre-Commit-Pruefungen bestanden."
