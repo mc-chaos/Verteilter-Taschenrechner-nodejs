@@ -1,9 +1,4 @@
-# AGENTS.md — Projektrichtlinien für {{projekt-name}}
-
-> **Ausfüllhinweis (nach dem Ausfüllen löschen):** Ersetze alle Platzhalter
-> in doppelten geschweiften Klammern (`{{…}}`). Lösche die Abschnitte, die
-> als optional markiert sind und die dieses Projekt nicht braucht. Entferne
-> danach diesen Hinweis.
+# AGENTS.md — Projektrichtlinien für Verteilter-Taschenrechner-nodejs
 
 Diese Datei ergänzt globale Agenten-Anweisungen. Sie gilt für **alle Agenten**
 und Mitwirkende in diesem Repository. Einstieg für Menschen:
@@ -34,27 +29,29 @@ bleiben gesperrt, und der Hook prüft zusätzlich den `Role:`-Trailer.
 
 | Tätigkeit | Werkzeug |
 | --- | --- |
-| Quellen lesen | `read`, `grep`, `glob`, `list` |
+| Quellen lesen | `read`, `grep`, `glob` |
 | Aufgaben verteilen | `subagent` mit frischem Agenten je Task |
 | Befunde zurückgeben | `subagent` mit `sessionID` an **dieselbe** Rolle |
 | `AGENTS.md` pflegen | `edit`, `write` |
+| Status lesen | `git status`, `git log`, `git diff`, `backlog task list`, `backlog task view` — nur lesend, nur wenn der Host sie freigibt |
 | Den Menschen fragen | — |
 
 Das ist die vollständige Liste.
 
-### Der Orchestrator führt keine Befehle aus
+### Der Orchestrator führt keine Befehle aus, die Zustand ändern
 
-Der Orchestrator hat **keine Shell**. Er führt weder `git` noch `backlog`
-noch ein Prüfwerkzeug selbst aus. Jede Befehlsausführung geht an
-`fast-generic`, der `bash` hat, aber kein `edit` und kein `write` — er kann
-also Befehle ausführen, aber keine Datei schreiben.
+Der Orchestrator hat **keine Shell für schreibende Befehle**. Er führt weder
+`git commit` noch `git merge` noch `backlog task create` noch ein Prüfwerkzeug
+selbst aus. Jede zustandsändernde Befehlsausführung geht an `fast-generic`,
+der `bash` hat, aber kein `edit` und kein `write` — er kann also Befehle
+ausführen, aber keine Datei schreiben.
 
 | Tätigkeit | Wer |
 | --- | --- |
 | Status abfragen (`backlog task list --plain`) | `fast-generic` |
 | Branches und Worktrees anlegen und abräumen | `fast-generic` |
 | Mergen nach grünen Gates | `fast-generic` |
-| Prüfläufe (`cargo test`, `bats`, Linter) | `fast-generic`, `validator` |
+| Prüfläufe (`npm test`, `tsc`, Linter, Hooks) | `fast-generic`, `validator` |
 | Datei schreiben | die zuständige Rolle, nie der Orchestrator |
 
 Der Orchestrator ist auf die Rückmeldung angewiesen. Er fragt nicht selbst
@@ -65,7 +62,7 @@ verteilt und routet, die Ausführung ist eine eigene Rolle.
 **Warum nicht die Shell freigeben:** Eine pauschale Freigabe würde dem
 Orchestrator erlauben, mit `echo > datei` oder `sed -i` Dateien zu
 schreiben und die `edit`/`write`-Schranke zu umgehen. Die Schranke ist nur
-dicht, wenn der Orchestrator gar keine Shell hat.
+dicht, wenn der Orchestrator keine schreibende Shell hat.
 
 ### Der Orchestrator verwaltet keine Worktrees
 
@@ -81,16 +78,15 @@ Die Reihenfolge für eine Änderung an `AGENTS.md` ist:
 Der Orchestrator fasst dabei kein Git an. Für jede andere Datei gilt
 unverändert: Worktree und Branch gehören zur Rolle, die die Datei schreibt.
 
-
 ### Die Rollen
 
 | Rolle | Schreibrecht | Agent |
 | --- | --- | --- |
 | `orchestrator` | `AGENTS.md` | `orchestrator` |
 | `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/` | `chronicler`, `documenter` |
-| `smith` | `src/`, `crates/`, `services/{backend,frontend,webui}/`, Manifeste | `smith` |
-| `prover` | `tests/` | `prover` |
-| `warden` | `podman-compose.yml`, `config/`, `services/{db,otel}/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc` | `warden` |
+| `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` | `smith` |
+| `prover` | `tests/**` | `prover` |
+| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
 | `backlog` | `backlog/` | `fast-generic` |
 
 Details: [docs/workflow.md](docs/workflow.md) Abschnitt 7.
@@ -105,9 +101,6 @@ Details: [docs/workflow.md](docs/workflow.md) Abschnitt 7.
   behebt ihn selbst.
 - Eine Einrückung, eine Formatierung oder einen Kommentar selbst korrigieren.
 - Ein Votum, einen Nachweis oder eine Übergabe schreiben oder transkribieren.
-- Einen Task-Inhalt lesen, um ihn zu verstehen. Er liest
-  `backlog task list --plain` und routet. Die Task-Datei ist die Sache der
-  Lane.
 - Den Status eines Tasks setzen. Das tut die Lane, die die Arbeit beendet
   hat.
 
@@ -117,15 +110,15 @@ Eine Regel, die nur in einer Markdown-Datei steht, wird nicht eingehalten.
 Deshalb wird sie an drei Stellen erzwungen:
 
 1. **Hook:** `.githooks/hooks/pre-commit/060-role-write-scope` liest den
-    `Role:`-Trailer der Commit-Nachricht und lehnt jeden Commit ab, dessen
-    Pfade außerhalb der Schreibhoheit dieser Rolle liegen. Für
-    `Role: orchestrator` ist genau eine Datei erlaubt: `AGENTS.md`.
+   `Role:`-Trailer der Commit-Nachricht und lehnt jeden Commit ab, dessen
+   Pfade außerhalb der Schreibhoheit dieser Rolle liegen. Für
+   `Role: orchestrator` ist genau eine Datei erlaubt: `AGENTS.md`.
 2. **Test-Gate:** Der Validator prüft, dass kein Commit eine Datei ändert,
-    deren Rolle nicht die des Committers ist.
+   deren Rolle nicht die des Committers ist.
 3. **Host-Berechtigungen:** Der Orchestrator bekommt im Host `deny` auf
-    alle Schreibwerkzeuge außer `edit` und `write` auf `AGENTS.md`, und
-    `deny` auf jede Shell. Das ist die einzige nicht umgehbare Schranke und
-    muss in der Umgebung eingerichtet werden, nicht im Projekt.
+   alle Schreibwerkzeuge außer `edit` und `write` auf `AGENTS.md`, und
+   `deny` auf jede schreibende Shell. Das ist die einzige nicht umgehbare
+   Schranke und muss in der Umgebung eingerichtet werden, nicht im Projekt.
 
 ### Projekt-Übergabe bei Kontextverlust
 
@@ -170,20 +163,35 @@ Der Orchestrator liest davon nichts. Er fragt den Status ab und routet.
 - Verbindliche Grundprinzipien: [docs/principles.md](docs/principles.md).
 - Nach jedem Feature `CHANGELOG.md` aktualisieren (Keep a Changelog).
 - Bei inhaltlichem Problem (z. B. falsches Schema, veraltetes Format): **sofort
-  und vor dem PR** melden — nie erst nach dem Merge.
-- {{weitere Grundsätze, die für dieses Projekt gelten}}
+  und vor dem Merge** melden — nie erst danach.
+- **Die Spezifikation ist verbindlich.** Fachliche Anforderungen stehen in
+  `docs/requirements/`, die Schnittstellenverträge in `docs/specs/`
+  (REST, SOAP/WSDL, MQTT, Datenbank, Ergebnis-Payload). Eine Abweichung von
+  einem Vertrag braucht einen ADR unter `docs/adr/` und eine Meldung an den
+  Menschen — keine stillschweigende Anpassung.
+- **TDD:** Erst ein fehlschlagender Test (RED), dann die minimale
+  Implementierung (GREEN), dann Refactoring. Keine Funktionalität ohne Test.
+- **Selbstgeschlossenheit:** Alle Dateien, Caches, Laufzeitdaten und
+  temporären Daten bleiben unter der Git-Wurzel (`tmp/`, `var/`,
+  `worktrees/`, `.tools/`). Kein Zugriff auf System-Temp.
 
-## 1. Goldene Regel: Änderungen nur über Feature-Branch und Pull Request
+## 1. Goldene Regel: Änderungen nur über Feature-Branch im Worktree
 
-- **Direkte Pushes auf `main` sind nicht erlaubt.**
+- **Direkte Commits auf `main` sind nicht erlaubt.**
 - Jede Arbeit — auch die kleinste — in einem eigenen **Feature-Branch**.
-- Der Weg nach `main` führt **ausschließlich** über einen **Pull Request (PR)**.
 - Entwicklung findet in einem **Git-Worktree** statt; der Haupt-Checkout bleibt
   auf `main`. Worktrees liegen unter `worktrees/` (gitignored).
+- **Dieses Repository hat kein Remote.** Ein Pull Request ist damit nicht
+  möglich. Der Weg nach `main` führt ausschließlich über einen lokalen Merge
+  mit `git merge --no-ff` nach grünen Gates. Diese Abweichung von der
+  üblichen PR-Pflicht ist bewusst und wird in jedem Task benannt.
 
 ```bash
-git worktree add worktrees/{{branch-name}} -b {{branch-name}}
+git worktree add worktrees/<branch-name> -b <branch-name>
 ```
+
+Branch-Muster ab Projektstart:
+`^M[0-9]+(\.[0-9]+)?/task-[0-9]+(\.[0-9]+)?(-[a-z0-9-]+)?$`
 
 Details: [docs/workflow.md](docs/workflow.md).
 
@@ -191,29 +199,25 @@ Details: [docs/workflow.md](docs/workflow.md).
 
 - **Keine Secrets** (Passwörter, Tokens, API-Keys, IP-Adressen) im Repository.
 - Keine destruktiven Befehle ohne ausdrückliche Rückfrage.
+- PostgreSQL wird ausschließlich über den Unix-Socket mit Trust-Auth und ohne
+  Passwort betrieben. `PGPASSWORD`, `PGPASSFILE` und TCP-Host-Verbindungen
+  werden von den Skripten verweigert.
 
 Details: [docs/security.md](docs/security.md).
 
 ## 3. Ablage von Agents und Agent Skills
 
 - Agents und Agent Skills **ausschließlich** im Projektverzeichnis `.agents/`
-  ablegen (z. B. `.agents/skills/{{skill-name}}/`).
+  ablegen (z. B. `.agents/skills/<skill-name>/`).
 - **Keine LLM-spezifischen Verzeichnisse** wie `.claude/`, `.cursor/`,
   `.github/copilot/` o. Ä. versionieren.
 - Lokale LLM-Konfiguration (`.claude/`, `.opencode/`) ist **nicht portabel**:
   Sie steht in `.gitignore` und bleibt auf dem jeweiligen Rechner.
 - **Ausnahmen in `.opencode/`:** `plugins/` und `commands/` sind portabel und
   werden versioniert. Konfiguration, Caches und Backups bleiben ignoriert.
-- **Dritte Ausnahme:** `.opencode/omoslim-free-model-config/` wird ebenfalls
-  versioniert. Der Skill pflegt das Free-Preset von oh-my-opencode-slim und
-  ist nur für Projekte sinnvoll, die dieses Setup betreiben. Er ist bewusst
-  freigegeben, damit ein Projekt ihn mitliefern kann; ein Projekt ohne dieses
-  Setup entfernt ihn. Die mitgelieferte Kopie liegt unter
-  `.agents/skills/omoslim-free-model-config/`; der Pfad unter `.opencode/` ist
-  für Projekte reserviert, die den Skill dort installieren.
 - Versioniert werden nur portable Dateien: `AGENTS.md`, der schlanke
   Claude-Einstieg `CLAUDE.md`, `.agents/` sowie `.opencode/plugins/`,
-  `.opencode/commands/` und `.opencode/omoslim-free-model-config/`.
+  `.opencode/commands/`.
 - **Für neue Projekte:** `.claude/` und `.opencode/` von Anfang an in die
   `.gitignore` aufnehmen. Für `.opencode/` das Inhaltsmuster `.opencode/*`
   verwenden, damit die Ausnahmen greifen: Ein ignoriertes Verzeichnis
@@ -221,7 +225,7 @@ Details: [docs/security.md](docs/security.md).
 - Die OpenCode-Konfiguration des Projekts liegt in `opencode.jsonc` im
   Wurzelverzeichnis und wird versioniert. Sie enthält keine Zugangsdaten.
   Details: [docs/lsp.md](docs/lsp.md).
-- Unvermeidbare Ausnahmen im Pull Request begründen.
+- Unvermeidbare Ausnahmen im Task begründen.
 
 ## 4. Sprache und Dokumentation
 
@@ -229,6 +233,8 @@ Details: [docs/security.md](docs/security.md).
   dürfen Englisch sein, aber konsistent.
 - `README.md` bei relevanten Code- oder Konfigurationsänderungen aktualisieren.
 - Doku als kurze, fokussierte Markdown-Dateien (ein Thema pro Datei).
+- Fehlermeldungen der Anwendung und Texte der WebUI sind Teil der
+  Spezifikation und werden byte-genau übernommen (siehe `docs/specs/`).
 
 ## 5. Qualität und Task-Management
 
@@ -239,29 +245,24 @@ Details: [docs/security.md](docs/security.md).
   Abschnitt 7. Der Orchestrator steht dort mit genau einem Pfad:
   `AGENTS.md`.
 - Ab Projektstart hat jede Änderung einen Task; jeder Branch und Worktree
-  gehört genau zu einem Task. Solange `backlog/` nicht existiert, gilt die
-  Pre-Projekt-Ausnahme ohne Task-ID.
+  gehört genau zu einem Task.
 - Die Hierarchie lautet Epic → Story → Task → Subtask. Die zulässigen
   Task-Typen sind **ausschließlich** in
   [docs/task-management.md](docs/task-management.md) Abschnitt 4 deklariert.
   Diese Datei wiederholt sie nicht; eine zweite Liste wäre eine zweite
   Wahrheit.
-- SemVer ist für jedes Projekt verbindlich. Die Versionsquelle ist die erste
-  vorhandene Datei aus `pyproject.toml`, `package.json` und `VERSION`, in
-  dieser Reihenfolge.
+- SemVer ist verbindlich. Die Versionsquelle ist die erste vorhandene Datei
+  aus `pyproject.toml`, `package.json` und `VERSION`, in dieser Reihenfolge.
+  In diesem Projekt ist das `package.json`.
 - Die Gate-Kette lautet Test → Judge → Devil → Review → Merge. Der
-  Validator-Agent führt Testprüfungen aus; der Judge-Skill prüft
+  Validator-Agent führt Testprüfungen aus; der Judge-Agent prüft
   Abnahmekriterien und Nachweise. Devil ist vor der Umsetzung der Agent
-  `skeptic` (falls verfügbar), danach übernimmt `paladin`; ohne `skeptic`
-  übernimmt der Orchestrator die Gegenposition. Review führt `paladin` mit
-  der Review-Methode aus. Der Orchestrator merged erst nach grünen Gates.
-- **Der Orchestrator ändert genau eine Datei: `AGENTS.md`.** Für jeden
-  anderen Pfad im Repository hat er kein Schreibrecht. Details:
-  [Abschnitt 0](#0-der-orchestrator-macht-nichts-selbst) und
-  [docs/project-start.md](docs/project-start.md).
-- Werkzeuge wie Language Server werden **projektlokal** installiert. Globale
-  Installationen (`npm install -g`, `pip install --user`, `go install` in ein
-  globales Verzeichnis) sind nicht zulässig. Details: [docs/lsp.md](docs/lsp.md).
+  `skeptic`, danach übernimmt `paladin`; ohne `skeptic` übernimmt der
+  Orchestrator die Gegenposition. Review führt `paladin` aus. Der
+  Orchestrator merged erst nach grünen Gates.
+- Werkzeuge wie Language Server werden **projektlokal** installiert.
+  Globale Installationen (`npm install -g`, `pip install --user`) sind nicht
+  zulässig. Details: [docs/lsp.md](docs/lsp.md).
 
 ## 6. Definition of Done
 
@@ -271,9 +272,25 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 - [ ] die Änderungen mit der Commit-Konvention des Projekts committed sind,
 - [ ] alle lokalen Checks und Hooks grün sind,
 - [ ] die Dokumentation (README/AGENTS.md) bei Bedarf aktualisiert ist,
-- [ ] ein Pull Request gegen `main` geöffnet ist,
-- [ ] der PR gemerged ist,
-- [ ] der Feature-Branch (lokal und remote) aufgeräumt ist.
+- [ ] die Gate-Kette Test → Judge → Devil → Review durchlaufen und im Task
+      dokumentiert ist,
+- [ ] der Branch lokal mit `git merge --no-ff` in `main` gemerged ist,
+- [ ] der Feature-Branch und der Worktree aufgeräumt sind.
+
+## 7. Technische Leitplanken
+
+- **Laufzeit:** Node.js auf dem Host, TypeScript mit `strict`. Die
+  Versionsannahme steht in `package.json` (`engines`) und wird in
+  `docs/adr/` begründet.
+- **Vier Deployables:** Frontend (HTTP, statische WebUI, REST, SOAP-Client,
+  MQTT-Subscriber), Backend (SOAP-Endpoint, Arithmetik, DB-Write,
+  MQTT-Publish), PostgreSQL, Mosquitto. Die WebUI ist kein eigener Dienst.
+- **Kein synchroner Ergebnisweg:** Das Ergebnis erreicht den Browser
+  ausschließlich über MQTT → Frontend → Polling. Der SOAP-Response trägt nie
+  das Ergebnis.
+- **Betrieb:** Die Applikationsprozesse laufen als Host-Prozesse. PostgreSQL
+  und Mosquitto werden über rootless Podman bereitgestellt; die Begründung
+  und die Abweichung vom Referenzprojekt stehen in `docs/adr/`.
 
 ## Referenzen
 
@@ -286,7 +303,7 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 - [docs/project-start.md](docs/project-start.md) — Projektstart und Gates
 - [docs/testing.md](docs/testing.md) — Teststrategie und Nachweise
 - [docs/observability.md](docs/observability.md) — Observability
-- [docs/pdr/README.md](docs/pdr/README.md) — Product Decision Records
+- [docs/adr/README.md](docs/adr/README.md) — Architekturentscheidungen
 - [docs/lsp.md](docs/lsp.md) — Language Server und OpenCode-Konfiguration
 - [docs/tools.md](docs/tools.md) — Bezugsquellen und projektlokale Beschaffung
 
