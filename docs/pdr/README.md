@@ -1,105 +1,24 @@
-# Product Decision Records (PDR)
+# Product Decision Records
 
-[README](../../README.md) → [docs/index.md](../index.md) → **pdr/README.md**
+[README](../../README.md) → [docs/index.md](../index.md) →
+**pdr/README.md**
 
-Dieses Verzeichnis enthält die Product Decision Records (PDRs) des Projekts.
+PDRs erfassen Produkt- und Scope-Entscheidungen. Architekturänderungen werden
+zusätzlich als ADR dokumentiert. Ein PDR wird nur angelegt, wenn eine konkrete
+Produktentscheidung ansteht; aktuell sind keine PDRs vorhanden.
 
-## Zweck und Abgrenzung
+## Format und Ablauf
 
-PDRs halten Produkt- und Scope-Entscheidungen nachvollziehbar fest. ADRs
-dokumentieren Architekturentscheidungen. Bei Überschneidungen wird jede
-Entscheidung, die die Architektur ändert, als ADR festgehalten.
+Dateiname: `PDR-NNN-kurztitel.md`; Nummern laufen fort, Kurztitel stehen in
+kebab-case. Der Record enthält Titel, Datum, Autor/Rolle, Task-ID, Status,
+Kontext, Entscheidung, Konsequenzen, Alternativen und Referenzen. Statuswerte:
+`proposed`, `accepted`, `rejected`, `deprecated`, `superseded`.
 
-## Task-Pflicht
-
-Ein PDR entsteht nie ohne Task. Sobald `backlog/` initialisiert ist, braucht
-jeder PDR einen **eigenen Task vom Typ `decision`**, der den Record über
-`--doc` verlinkt; der Record nennt die Task-ID zurück. Solange es kein
-initialisiertes Backlog gibt (Pre-Projekt), entfällt die Task-ID, und der Pull
-Request ist der Nachweis. Ab Projektstart gilt die Task-Pflicht ohne Ausnahme.
-Siehe [Task-Management](../task-management.md) und
-[Grundprinzipien](../principles.md).
-
-## Namenskonvention
-
-```text
-PDR-NNN-{{kurztitel}}.md
-```
-
-- `NNN` ist dreistellig und fortlaufend (PDR-001, PDR-002, ...).
-- `{{kurztitel}}` steht in kebab-case.
-- Zulässig sind nur Buchstaben, Ziffern und Bindestrich.
-
-## Statuswerte
-
-| Status | Bedeutung |
-|--------|-----------|
-| `proposed` | Vorschlag, noch nicht entschieden |
-| `accepted` | angenommen und gültig |
-| `rejected` | abgelehnt |
-| `deprecated` | veraltet, aber noch referenziert |
-| `superseded` | durch einen neueren Record ersetzt |
-
-Beim Status `superseded` den ersetzenden Record verlinken.
-
-## Verbindliche Inline-Vorlage
-
-Neue PDR-Dateien anhand dieser Vorlage anlegen:
-
-````markdown
-# PDR-NNN: {{titel}}
-
-## Datum/Autor
-
-- **Datum:** {{YYYY-MM-DD}}
-- **Autor:** {{Name oder Rolle}}
-
-## Task-ID
-
-`{{task-id}}`
-
-## Status
-
-`proposed`
-
-## Kontext
-
-{{warum-ist-eine-entscheidung-noetig}}
-
-## Entscheidung
-
-{{entscheidung}}
-
-## Konsequenzen
-
-- Positiv: {{positive-konsequenzen}}
-- Negativ: {{negative-konsequenzen}}
-- Risiken: {{risiken}}
-
-## Alternativen
-
-- {{alternative}} — verworfen, weil {{grund}}
-
-## Referenzen
-
-- {{referenzen}}
-````
+Der auslösende Task verlinkt den PDR; der Record nennt seine Task-ID. Bei
+architektonischen Auswirkungen ist zusätzlich ein ADR erforderlich.
 
 ## Index
 
-Den Index manuell pflegen:
-
 | PDR | Titel | Status |
-|-----|-------|--------|
-| — | Noch keine Einträge | — |
-
-## Prozess
-
-1. Branch erstellen (siehe [AGENTS.md](../../AGENTS.md)).
-2. PDR-Datei anhand der verbindlichen Vorlage anlegen und die Task-ID darin
-    nennen.
-3. Den Index hier pflegen.
-4. Die Datei in [docs/SPECS.md](../SPECS.md) und im auslösenden Task
-    verlinken. Der Task hat den Typ `decision` und verlinkt den Record über
-    `--doc`.
-5. Pull Request öffnen.
+|---|---|---|
+| — | Noch keine Produktentscheidungen dokumentiert | — |

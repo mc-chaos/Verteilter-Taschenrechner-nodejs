@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:taschenrechner:result:v1",
+  "title": "CalculationResult",
+  "description": "One computed calculation. Shared payload shape of MQTT topic taschenrechner/result (interfaces I-5/I-6, REQUIREMENTS section 5.5) and of the REST responses GET /api/result (200) and GET /api/history (entries). The $schema value is a dialect identifier, not a runtime fetch; the system runs offline (NFR-06). Revision TASK-53 (2026-12-01): added required requestId — the explicit result-to-request correlation that replaces seq-only baseline matching (Devil D-01, ADR 0007 section 3.6, deviations.md IN-2/IN-5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seq", "requestId", "operandA", "operandB", "operator", "result", "timestamp"],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Correlation identity of the calculation request (UUID v4, lowercase; same pattern as calculator.wsdl RequestIdType and rest.yaml CalculationRequest.requestId). Generated once by the WebUI per submission (crypto.randomUUID), carried unchanged through REST POST /api/calculation, SOAP CalculateRequest, the persisted DB record (request_id) and this payload. The WebUI accepts a polled result as the answer to its active submission only when the submission holds its own server-side acceptance (its POST returned REST 202) AND requestId matches exactly AND seq > baselineSeq — never by seq comparison alone and never on a 502/transport path, even if a held record reuses the same requestId (NFR-07; TASK-57, Devil R2-01 case C; ADR 0007 section 3.6). Correlation metadata, not a result value and not a user identifier (random per calculation; deviations.md IN-5, REQUIREMENTS section 4.3)."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonically increasing sequence number of the persisted record (REQUIREMENTS 5.5). Strictly increasing across Backend-Service restarts; gaps are allowed (e.g. rolled-back inserts), duplicates are not. Source: the durable record identity assigned by the DB insert (physical mechanism: ADR, TASK-5.2, REQUIREMENTS section 11 item 4). The Frontend-Service deduplicates with seq > lastSeq."
+    },
+    "operandA": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9999,
+      "description": "First operand. Integers 1..9999 only; 0 is invalid (FR-02)."
+    },
+    "operandB": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9999,
+      "description": "Second operand. Integers 1..9999 only; 0 is invalid (FR-02)."
+    },
+    "operator": {
+      "type": "string",
+      "enum": ["+", "-", "*", "/"],
+      "description": "Arithmetic operator, ASCII encoding on every interface. UI display symbols (e.g. multiplication/division signs) are a delegated UI decision (REQUIREMENTS 6.5, ADR TASK-5.2)."
+    },
+    "result": {
+      "type": "integer",
+      "minimum": -9998,
+      "maximum": 99980001,
+      "description": "Exact integer result. Division truncates the remainder (7/2=3, FR-04); 0 is a possible result of division (e.g. 1/9999=0) even though 0 is not a valid operand. Subtraction may be negative (minimum 1-9999=-9998, FR-05). Maximum 9999*9999=99980001. Computed with at least 64-bit capacity (FR-05)."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC, ISO 8601 / RFC 3339 with millisecond precision, e.g. 2026-11-30T19:40:00.123Z. Assigned once by the Backend-Service per calculation and used identically in the DB record (I-3) and the MQTT payload (I-5)."
+    }
+  }
+}

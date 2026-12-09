@@ -38,6 +38,26 @@ bleiben gesperrt, und der Hook prüft zusätzlich den `Role:`-Trailer.
 
 Das ist die vollständige Liste.
 
+### Sitzungsbeginn: Arbeitsverzeichnis ist die Projektwurzel
+
+Zu Beginn jeder Sitzung und bei jeder Fortsetzung stellt der Orchestrator die
+Git-Wurzel des Software-Projekts fest und arbeitet von dort aus. Er bleibt
+nicht im Workroot, in dem die Sitzung eventuell gestartet wurde.
+
+- Die Projektwurzel ist der gemeinsame Bezugspunkt für alle Pfade in Aufträgen,
+  Prüfungen und Rückmeldungen.
+- Jeder delegierte Befehl erhält die Projektwurzel als Arbeitsverzeichnis.
+- Worktrees liegen unter `<Projektwurzel>/worktrees/` und werden von der
+  Projektwurzel aus adressiert.
+- Der Grund ist nicht kosmetisch: Die Schreibhoheit der Rollen wird im Host
+  über Pfadmuster geprüft, die relativ zur Sitzungswurzel ausgewertet werden.
+  Arbeitet der Orchestrator im Workroot statt in der Projektwurzel, greifen
+  die Muster für ein Projekt in einem Unterverzeichnis nicht.
+- Stellt der Host keine Möglichkeit bereit, das Arbeitsverzeichnis zu wechseln,
+  übergibt der Orchestrator die Projektwurzel explizit als Arbeitsverzeichnis
+  jedes Auftrags und bittet den Menschen, die Sitzung in der Projektwurzel zu
+  starten.
+
 ### Der Orchestrator führt keine Befehle aus, die Zustand ändern
 
 Der Orchestrator hat **keine Shell für schreibende Befehle**. Er führt weder
@@ -83,7 +103,7 @@ unverändert: Worktree und Branch gehören zur Rolle, die die Datei schreibt.
 | Rolle | Schreibrecht | Agent |
 | --- | --- | --- |
 | `orchestrator` | `AGENTS.md` | `orchestrator` |
-| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/` | `chronicler`, `documenter` |
+| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `skills-lock.json` | `chronicler`, `documenter` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` | `smith` |
 | `prover` | `tests/**` | `prover` |
 | `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
@@ -129,8 +149,14 @@ Problem: Die Arbeit steht still, und der Zustand ist nur noch im Chat.
 Verbindlich:
 
 - Der Orchestrator schaetzt seinen Kontextverbrauch mit. Er arbeitet nicht
-  weiter, wenn er die Grenze erreicht, sondern schreibt die Uebergabe.
-- Die Uebergabe ist eine Datei `docs/uebergabe.md` im Projekt, kein Chat-Text.
+  weiter, wenn er die Grenze erreicht, sondern leitet die Uebergabe ein.
+- Die Uebergabe ist eine Datei `backlog/docs/uebergabe.md` im Projekt, kein
+  Chat-Text. Sie liegt im Schreibbereich der Rolle `backlog`, weil die
+  Dokumentationsrollen keine Sitzungsuebergaben schreiben duerfen.
+- Der Orchestrator schreibt die Uebergabe **nicht selbst** — er darf
+  ausschliesslich `AGENTS.md` schreiben. Er bestimmt den Inhalt und beauftragt
+  die Rolle `backlog` (`fast-generic`) damit, ihn zu schreiben und zu
+  committen.
 - Sie nennt: den Stand je Task, die naechsten Schritte, die offenen
   Entscheidungen, die bekannten Fallen und die Befehle, mit denen der
   Zustand pruefbar ist.
@@ -209,6 +235,9 @@ Details: [docs/security.md](docs/security.md).
 
 - Agents und Agent Skills **ausschließlich** im Projektverzeichnis `.agents/`
   ablegen (z. B. `.agents/skills/<skill-name>/`).
+- Die Lock-Datei der Skills (`skills-lock.json`) gehört zur selben Rolle wie
+  `.agents/`: zur `governance`. Wer Skills hinzufügt oder entfernt, pflegt
+  beide Dateien im selben Commit.
 - **Keine LLM-spezifischen Verzeichnisse** wie `.claude/`, `.cursor/`,
   `.github/copilot/` o. Ä. versionieren.
 - Lokale LLM-Konfiguration (`.claude/`, `.opencode/`) ist **nicht portabel**:

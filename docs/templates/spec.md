@@ -1,34 +1,39 @@
-# Neue Spezifikation: Ablage in `docs/SPECS.md` oder `docs/`
+# Neue Spezifikation
 
-## {{bereich}}
+## Spezifikationsbereich
 
-## Zweck
+### Zweck
 
-{{zweck}}
+Beschreibe den Zweck dieser Spezifikation.
 
-## Abgrenzung
+### Abgrenzung
 
-- **Enthalten:** {{enthalten}}
-- **Nicht enthalten:** {{nicht-enthalten}}
+- **Enthalten:** Bestandteile innerhalb des Geltungsbereichs
+- **Nicht enthalten:** Ausdrücklich ausgeschlossene Inhalte
 
-## Begriffe
+### Begriffe
 
 | Begriff | Bedeutung |
-|---------|-----------|
-| `{{begriff}}` | {{bedeutung}} |
+|---|---|
+| Begriff | Eindeutige Bedeutung |
 
-## User Stories
+### Anforderungen
 
-### US-001: {{titel}}
+- Eindeutige Kennung, Verhalten und Quelle
 
-- **Akteur:** {{akteur}}
-- **Ziel:** {{ziel}}
-- **Nutzen:** {{nutzen}}
-- **Abnahmekriterien:**
-  - [ ] {{abnahmekriterium}}
-- **Funktionale Anforderungen:**
-  {{funktionale-anforderungen}}
-- **Nicht-funktionale Anforderungen:**
-  {{nicht-funktionale-anforderungen}}
-- **Offene Fragen:** {{offene-fragen-oder-keine}}
-- **Task-ID des auslösenden Tasks:** `{{task-id}}`
+### Abnahmekriterien
+
+- [ ] Beobachtbares Kriterium
+
+### Funktionale Anforderungen
+
+Beschreibe verifizierbares Verhalten.
+
+### Nicht-funktionale Anforderungen
+
+Nenne belegte Qualitätsanforderungen oder schreibe „nicht festgelegt“.
+
+### Offene Fragen und Task
+
+- Offene Fragen: Fragen oder „keine“
+- Auslösender Task: Task-ID

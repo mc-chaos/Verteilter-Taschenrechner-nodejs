@@ -1,0 +1,397 @@
+openapi: 3.1.0
+info:
+  title: Taschen-Rechner — Frontend-Service REST API (interface I-1)
+  version: 1.0.0-draft
+  description: |
+    Contract I-1 between the WebUI (browser) and the Frontend-Service
+    (REQUIREMENTS §2.4, §2.2, FR-06, FR-09, FR-12..FR-14).
+
+    Status: PROPOSED — part of the architecture package for the human
+    architecture review (AGENT-TEAM-PLAN 5.4). No implementation before approval.
+    Author: Architekt, TASK-5.1, milestone M01, branch task/TASK-3.
+
+    Revision TASK-57 (2026-12-01, Devil R2-01 / Review N-1): display is
+    acceptance-gated — a polled result is shown ONLY for a submission that
+    received its own REST 202 (server-side acceptance); on 502/transport the
+    assignment is discarded and nothing is displayed. requestId is constrained
+    to the same lowercase UUID v4 pattern as calculator.wsdl (400, not 502).
+
+    Normative rules (from REQUIREMENTS, immutable [V]):
+    - The calculation response (POST /api/calculation) NEVER carries the result
+      (§2.3, R3). It acknowledges acceptance and echoes the request's
+      `requestId` plus `baselineSeq` — the seq of the most recent result held
+      BEFORE the SOAP call was dispatched. Both are correlation metadata,
+      not result values (deviations.md IN-2/IN-5). The 202 is the server-side
+      acceptance mark for THIS submission: without it the WebUI never displays
+      a polled result (TASK-57, Devil R2-01 — requestId reuse on the 502 path).
+    - The current result reaches the browser only via
+      MQTT → Frontend-Service → GET /api/result polling (§2.2, FR-08, FR-09).
+    - The history is read from PostgreSQL by the Frontend-Service on each
+      refresh (I-4, FR-14); it is never reconstructed from MQTT.
+
+    WebUI polling protocol (FR-09, FR-10, AC-6; elaborated by this spec;
+    revision TASK-53 after Devil D-01/D-03):
+    1. After client-side validation passes (FR-03), the WebUI generates a
+       fresh `requestId` (UUID v4, crypto.randomUUID) and POSTs the
+       calculation. t0 = the instant of this POST dispatch; the absolute
+       deadline t0 + 10 s starts running at t0, independent of the POST
+       latency. The submit control is disabled from dispatch (NFR-01).
+    2. When the POST settles: on 202 the WebUI enters the waiting state
+       ("Rechnet …"), stores the server-side acceptance for this submission
+       (the echoed `requestId` + `baselineSeq` received as the response to
+       its OWN POST) and starts the 500 ms polling grid. On 502 or transport
+       error it likewise enters waiting and polls until the deadline, but it
+       holds NO acceptance: the requestId→display assignment is discarded
+       (TASK-57, Devil R2-01), so no polled payload can be displayed on this
+       path. On 400 it shows the mapped validation message and does NOT poll
+       (error state). A late 202/502 belonging to an aborted or previous POST
+       is never adopted as the active submission's acceptance.
+    3. While waiting, the WebUI GETs /api/result every 500 ms. A response is
+       accepted as the answer to the active submission ONLY if ALL hold:
+       (a) the submission holds a server-side acceptance (its own POST
+       settled with 202); (b) the payload's `requestId` equals the
+       submission's `requestId`; (c) `seq > baselineSeq` (defense in depth —
+       the baseline was captured before the SOAP dispatch and can never be
+       the submission's own result). Without acceptance (502/transport path)
+       nothing is displayed, even if a held record carries the same
+       requestId (requestId reuse — Devil R2-01 case C). A result with a
+       different requestId is never displayed, even if its seq is newer
+       (NFR-07: a late result of a previous request can never appear as the
+       answer to a newer one; ADR 0007 §3.6).
+    4. The polling deadline is ABSOLUTE: t0 + 10 s, measured from the POST
+       dispatch — never from the receipt of the REST response. A late 202 or
+       502 does not restart or extend the window. If the POST has not settled
+       by the deadline, the WebUI aborts it and transitions directly to the
+       timeout error state. Polling stops when a matching result is accepted
+       or at the deadline. On timeout the WebUI shows exactly: „Keine Antwort
+       vom Backend — bitte erneut versuchen.“ (FR-10). No record is written
+       by the UI; history unchanged.
+    5. After a new result is displayed, the WebUI refreshes the history with
+       `beforeSeq` = seq of the displayed result (FR-13, L1). On page load it
+       refreshes without `beforeSeq`. Whether the history is additionally read
+       on every poll is delegated (REQUIREMENTS §11 item 8, ADR TASK-5.2);
+       FR-14 holds in every variant.
+
+    Provisional parameters (decided by ADR in TASK-5.2, REQUIREMENTS §11):
+    port 8080 (§8.2 proposal, item 3). Exact German UI strings and operator
+    display symbols (item 6). Error `code`/`reason` values below are
+    machine-readable contract constants; the UI maps them to German messages.
+  contact:
+    name: Architekt (agent role)
+servers:
+  - url: http://127.0.0.1:8080
+    description: >-
+      Provisional port from REQUIREMENTS §8.2 (proposal, [A]); final value by
+      ADR, TASK-5.2 (REQUIREMENTS §11 item 3). Localhost only (NFR-06).
+paths:
+  /:
+    get:
+      operationId: serveWebUi
+      summary: Serve the WebUI page (plain HTML, no build step — §6.1)
+      description: >-
+        The WebUI is not a fifth service ([V], REQUIREMENTS §2.1, R1a).
+        This endpoint serves the single HTML page; scripts and styles are
+        served as static assets below.
+      responses:
+        "200":
+          description: HTML page with two operand fields, operator selection, submit control, result area below the inputs, history block (§6.2).
+          content:
+            text/html:
+              schema:
+                type: string
+  /app.js:
+    get:
+      operationId: serveWebUiScript
+      summary: Serve the WebUI JavaScript (plain JS, no framework — §6.1)
+      responses:
+        "200":
+          description: JavaScript source.
+          content:
+            application/javascript:
+              schema:
+                type: string
+  /style.css:
+    get:
+      operationId: serveWebUiStyles
+      summary: Serve the WebUI stylesheet
+      responses:
+        "200":
+          description: CSS source.
+          content:
+            text/css:
+              schema:
+                type: string
+  /api/calculation:
+    post:
+      operationId: submitCalculation
+      summary: Submit a calculation (request path only — FR-06)
+      description: >-
+        The Frontend-Service re-validates the input (same rules as the WebUI,
+        FR-02/FR-03; defense in depth — a rejected request never reaches the
+        Backend-Service), captures `baselineSeq` from the result store BEFORE
+        dispatching the SOAP call, forwards the request incl. `requestId` via
+        SOAP (I-2) and waits synchronously for the acknowledgement ONLY. SOAP
+        client timeout: 5000 ms (spec decision, subject to review 5.4). Any
+        SOAP fault, timeout or transport error maps to 502
+        BACKEND_UNAVAILABLE. The response never contains the result (§2.3).
+        `baselineSeq` is the seq of the most recent result held at capture
+        time (0 if none) — captured before the SOAP dispatch, so the
+        submission's own MQTT result can never become the baseline (ADR 0007
+        §3.6, Devil D-01 case A). `requestId` is echoed unchanged. This 202 is
+        the server-side acceptance for the submission: the WebUI displays a
+        polled result only for a submission whose own POST returned 202
+        (TASK-57, Devil R2-01); a 502 discards the assignment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalculationRequest"
+            examples:
+              valid:
+                value: { requestId: "3f2b8c1e-9d4a-4f6b-8c2e-1a5d7e9f0b3c", operandA: 3, operandB: 4, operator: "+" }
+      responses:
+        "202":
+          description: >-
+            Accepted and acknowledged by the Backend-Service (SOAP ack
+            received). NOT a result. The WebUI enters waiting and polls every
+            500 ms until the ABSOLUTE deadline t0 + 10 s — t0 is the POST
+            dispatch, not the receipt of this response (FR-09/FR-10, Devil
+            D-03). A polled result is accepted only when its requestId equals
+            the echoed requestId and seq > baselineSeq.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+              examples:
+                accepted:
+                  value: { status: "accepted", requestId: "3f2b8c1e-9d4a-4f6b-8c2e-1a5d7e9f0b3c", baselineSeq: 41 }
+        "400":
+          description: >-
+            Validation failed at the Frontend-Service (FR-02/FR-03 rules).
+            No SOAP call was made, no DB record is written. The WebUI shows
+            the mapped German message (wording: ADR 0006 per REQUIREMENTS §11 item 6) and does not
+            poll.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                outOfRange:
+                  value: { error: { code: "VALIDATION_FAILED", field: "operandA", reason: "out_of_range" } }
+                unknownOperator:
+                  value: { error: { code: "VALIDATION_FAILED", field: "operator", reason: "unknown_operator" } }
+        "502":
+          description: >-
+            Backend-Service unreachable, SOAP fault (incl. a soap:Server fault
+            from a request_id UNIQUE violation on a reused requestId), or SOAP
+            timeout (5 s). The WebUI still enters the waiting state and polls
+            until the same ABSOLUTE deadline t0 + 10 s (t0 = POST dispatch; the
+            window is NOT restarted by this late response — Devil D-03), then
+            shows the timeout message (AC-6). NO acceptance exists for this
+            submission, so NO polled result is displayed on this path — even
+            if the store holds a record whose requestId equals the submission's
+            requestId (requestId reuse, Devil R2-01 case C). The assignment is
+            discarded; the deadline always ends in the exact timeout message
+            and the history stays unchanged (NFR-07). A result whose SOAP ack
+            was lost (timeout after the backend committed) is likewise not
+            displayed; it appears in the history on the next refresh (FR-14).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                backendDown:
+                  value: { error: { code: "BACKEND_UNAVAILABLE" } }
+  /api/result:
+    get:
+      operationId: pollResult
+      summary: Poll the most recent result held by the Frontend-Service (FR-08/FR-09)
+      description: >-
+        Returns the most recent result received via MQTT (I-6) since process
+        start, or 204 if none. The store is volatile: after a restart it is
+        empty and retain=false guarantees no stale delivery (FR-15, AC-7).
+        Assignment to a submission is judged by the WebUI: it displays a
+        polled payload only when the submission holds a server-side acceptance
+        (its own POST returned 202) AND requestId matches AND seq > baselineSeq
+        (TASK-57, Devil R2-01). This endpoint itself has no freshness or
+        correlation filter and serves the newest held record regardless of
+        requestId — a held record with a reused requestId is therefore NOT
+        filtered here; the acceptance gate at the WebUI is what prevents it
+        from being displayed as a new answer. The Frontend-Service never
+        computes a result itself (NFR-07: no silent substitution).
+      responses:
+        "200":
+          description: Most recent held result.
+          content:
+            application/json:
+              schema:
+                $ref: "./result.schema.json"
+              examples:
+                result:
+                  value: { seq: 42, requestId: "3f2b8c1e-9d4a-4f6b-8c2e-1a5d7e9f0b3c", operandA: 3, operandB: 4, operator: "+", result: 7, timestamp: "2026-11-30T19:40:00.123Z" }
+        "204":
+          description: No result held since process start (initial state, after restart, or retain=false semantics).
+  /api/history:
+    get:
+      operationId: readHistory
+      summary: Read the history directly from PostgreSQL (I-4, FR-12..FR-14)
+      description: >-
+        Returns up to 10 records, newest first (ORDER BY seq DESC LIMIT 10).
+        With `beforeSeq`, only records with seq < beforeSeq are returned —
+        this excludes the currently displayed result (FR-13, L1). Without
+        `beforeSeq`, the latest 10 records are returned (page load, restart).
+        Every call reads PostgreSQL freshly (FR-14); nothing is cached across
+        restarts and nothing is reconstructed from MQTT. Fewer than 10 entries
+        are returned as available. On DB failure: 503; the WebUI keeps the
+        previously rendered history block unchanged (derived from NFR-07).
+      parameters:
+        - name: beforeSeq
+          in: query
+          required: false
+          description: >-
+            Exclusive upper bound: only records with seq < beforeSeq. The
+            WebUI passes the seq of the currently displayed result; omitted
+            on page load.
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: History page, newest first, at most 10 entries.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryPage"
+              examples:
+                twoEntries:
+                  value:
+                    entries:
+                      - { seq: 41, requestId: "7c1d9e2f-3a5b-4c7d-9e8f-0a1b2c3d4e5f", operandA: 7, operandB: 2, operator: "/", result: 3, timestamp: "2026-11-30T19:39:10.001Z" }
+                      - { seq: 40, requestId: "5e8f0a1b-2c3d-4e5f-8a9b-0c1d2e3f4a5b", operandA: 3, operandB: 7, operator: "-", result: -4, timestamp: "2026-11-30T19:38:55.500Z" }
+        "400":
+          description: beforeSeq is not an integer >= 0.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                invalidQuery:
+                  value: { error: { code: "INVALID_QUERY", field: "beforeSeq", reason: "not_integer" } }
+        "503":
+          description: PostgreSQL unavailable. History block in the UI stays unchanged; no fabricated entries.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                dbDown:
+                  value: { error: { code: "HISTORY_UNAVAILABLE" } }
+components:
+  schemas:
+    CalculationRequest:
+      type: object
+      additionalProperties: false
+      required: [requestId, operandA, operandB, operator]
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          description: >-
+            UUID v4 generated by the WebUI per submission (crypto.randomUUID).
+            The pattern is the same lowercase v4 form as calculator.wsdl
+            RequestIdType and system-spec §6.1 step 2 (TASK-57, Review N-1):
+            a non-v4 id is rejected here with 400 VALIDATION_FAILED /
+            not_uuid — it never reaches the SOAP endpoint and never becomes a
+            later 502. Correlation metadata — carried unchanged through SOAP,
+            the DB record and the MQTT payload; the WebUI accepts a polled
+            result only on exact requestId match AND a server-side acceptance
+            for this submission (ADR 0007 §3.6, IN-2/IN-5). Never a result
+            value; not a user identifier (§4.3).
+        operandA:
+          type: integer
+          minimum: 1
+          maximum: 9999
+          description: Integer 1..9999; 0 invalid (FR-02).
+        operandB:
+          type: integer
+          minimum: 1
+          maximum: 9999
+          description: Integer 1..9999; 0 invalid (FR-02).
+        operator:
+          type: string
+          enum: ["+", "-", "*", "/"]
+          description: Exactly one of the four basic operations (FR-01). ASCII on the wire; UI symbols per ADR 0006 (REQUIREMENTS §11 item 6).
+    Accepted:
+      type: object
+      additionalProperties: false
+      required: [status, requestId, baselineSeq]
+      properties:
+        status:
+          const: accepted
+          description: Fixed acknowledgement token. Never a result (§2.3, R3).
+        requestId:
+          type: string
+          format: uuid
+          pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          description: >-
+            Echo of the submitted requestId, unchanged (same lowercase v4 form
+            as the request). Receiving this 202 as the response to its OWN POST
+            is the WebUI's server-side acceptance mark for the submission
+            (TASK-57, Devil R2-01); the WebUI correlates polled results by
+            exact equality with this value (primary correlation; ADR 0007
+            §3.6). A 202 arriving for an aborted/previous POST is never adopted.
+        baselineSeq:
+          type: integer
+          minimum: 0
+          description: >-
+            seq of the most recent result held by the Frontend-Service,
+            captured BEFORE the SOAP call was dispatched (0 if none held).
+            Because the capture precedes the dispatch, the submission's own
+            MQTT result can never be the baseline (Devil D-01 case A).
+            Secondary guard only — the WebUI accepts a polled result iff it
+            holds this acceptance AND requestId matches AND seq > baselineSeq;
+            the requestId match is the decisive correlation (case B: a late
+            predecessor result has a different requestId and is never
+            displayed). Without a 202 (502/transport) nothing is displayed,
+            even on a reused requestId (case C, Devil R2-01).
+    HistoryPage:
+      type: object
+      additionalProperties: false
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "./result.schema.json"
+          description: Newest first (seq descending). Excludes the current result when beforeSeq is given (FR-13).
+    ErrorBody:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_FAILED, BACKEND_UNAVAILABLE, HISTORY_UNAVAILABLE, INVALID_QUERY]
+              description: "Machine-readable error class. UI maps to German messages (exact wording: ADR 0006 per REQUIREMENTS §11 item 6)."
+            field:
+              type: string
+              enum: [requestId, operandA, operandB, operator, body, beforeSeq]
+              description: Affected input field or query parameter (VALIDATION_FAILED, INVALID_QUERY only).
+            reason:
+              type: string
+              enum: [missing, not_integer, out_of_range, unknown_operator, malformed_json, unexpected_property, not_uuid]
+              description: >-
+                Machine-readable rejection reason (FR-03 classes): empty field
+                = missing; non-numeric = not_integer; outside 1..9999 =
+                out_of_range; missing operator = missing; unknown operator =
+                unknown_operator; unparsable body = malformed_json; extra
+                properties = unexpected_property; requestId absent or not a
+                UUID v4 = not_uuid (TASK-53).

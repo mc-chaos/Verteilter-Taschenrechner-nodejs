@@ -1,141 +1,100 @@
-# {{projektname}} — Projektübersicht
+# Verteilter-Taschenrechner-nodejs — Projektübersicht
 
 [README](../README.md) → [docs/index.md](index.md) → **PROJECT.md**
 
-> Grundgerüst für die Projektbeschreibung. Alle Platzhalter im Format
-> `{{name}}` sind zu ersetzen. Diese Datei dient als Startpunkt und wird im
-> Projektverlauf gepflegt.
+## Kurzbeschreibung
 
-## 1. Kurzbeschreibung
-
-{{kurzbeschreibung-des-projekts}}
+Lokale, verteilte Demo-Anwendung für die vier Grundrechenarten auf ganzen
+Zahlen. Sie besteht aus Frontend, Backend, PostgreSQL und Mosquitto.
 
 | Feld | Wert |
-|------|------|
-| Projektname | `{{projektname}}` |
-| Status | `{{status}}` |
-| Verantwortlich | `{{verantwortlich}}` |
-| Repository | `{{repository}}` |
-| Startdatum | `{{startdatum}}` |
-| Zieltermin | `{{zieltermin}}` |
+|---|---|
+| Projektname | `Verteilter-Taschenrechner-nodejs` |
+| Status | Spezifikation und Schnittstellenverträge werden übernommen; Implementierung steht noch aus |
+| Repository | Lokales Repository ohne Git-Remote |
+| Laufzeitentscheidung | Node.js `v22.23.1` auf dem Host |
+| Startdatum / Zieltermin | Nicht festgelegt |
 
-## 2. Zweck und Vision
+## Zweck, Ziele und Abgrenzung
 
-- **Problem:** `{{problem}}`
-- **Vision:** `{{vision}}`
-- **Nutzen:** `{{nutzen}}`
+Das Projekt demonstriert verteilte Verarbeitung und asynchrone Ergebniszustellung
+über REST, SOAP, PostgreSQL und MQTT.
 
-## 3. Ziele und Nicht-Ziele
+Ziele:
 
-### Ziele
+- Die fachlichen Anforderungen und Protokollverträge aus
+  [REQUIREMENTS](requirements/REQUIREMENTS.md) und
+  [SPECS](SPECS.md) erfüllen.
+- Den Verlauf dauerhaft in PostgreSQL halten und das aktuelle Ergebnis
+  ausschließlich über MQTT zum Browser liefern.
+- Host-Prozesse und rootless Podman-Dienste mit den beschriebenen
+  Betriebsbedingungen verwenden.
 
-- `{{ziel-1}}`
-- `{{ziel-2}}`
+Nicht-Ziele: weitere Rechenoperationen, Gleitkommawerte, Mehrbenutzerbetrieb,
+Cloudbetrieb, zusätzliche UI-Sprachen, Nutzerkonten oder Auditlogging.
 
-### Nicht-Ziele
-
-- `{{nicht-ziel-1}}`
-
-## 4. Scope
-
-### Im Scope
-
-- `{{im-scope-1}}`
-
-### Außerhalb des Scope
-
-- `{{out-of-scope-1}}`
-
-## 5. Stakeholder und Rollen
-
-| Rolle | Name | Verantwortung |
-|-------|------|---------------|
-| Auftraggeber | `{{name}}` | `{{verantwortung}}` |
-| Projektleitung | `{{name}}` | `{{verantwortung}}` |
-| Entwicklung | `{{name}}` | `{{verantwortung}}` |
-| Betrieb | `{{name}}` | `{{verantwortung}}` |
-
-## 6. Architektur (Überblick)
-
-{{kurzbeschreibung-der-architektur}}
-
-### Komponenten
-
-| Komponente | Aufgabe | Technologie |
-|------------|---------|-------------|
-| `{{komponente}}` | `{{aufgabe}}` | `{{technologie}}` |
-
-### Architekturdiagramm
+## Komponenten und Datenfluss
 
 ```text
-{{diagramm-oder-link}}
+Browser ──REST──> Frontend ──SOAP──> Backend
+                     │                 ├──SQL──> PostgreSQL
+                     │                 └──MQTT─> Mosquitto
+                     ├──── SQL ────────────────> PostgreSQL
+                     └<── MQTT-Ergebnis ────────┘
 ```
 
-## 7. Technologie-Stack
+Die Oberfläche wird durch das Frontend ausgeliefert. Das Frontend liest den
+Verlauf direkt aus PostgreSQL. Die SOAP-Antwort ist eine Bestätigung und enthält
+kein Ergebnis. Details stehen in [architecture.md](architecture.md).
 
-| Bereich | Technologie | Version |
-|---------|-------------|---------|
-| Sprache | `{{sprache}}` | `{{version}}` |
-| Framework | `{{framework}}` | `{{version}}` |
-| Datenbank | `{{datenbank}}` | `{{version}}` |
-| CI/CD | `{{tooling}}` | `{{version}}` |
+## Struktur
 
-## 8. Daten und Schnittstellen
+| Pfad | Inhalt |
+|---|---|
+| `src/frontend/` | Frontend-Workspace |
+| `src/backend/` | Backend-Workspace |
+| `config/` | Datenbankmigrationen und Mosquitto-Konfiguration |
+| `tests/` | Sämtliche Tests |
+| `scripts/` | Betriebs- und Startskripte |
+| `docs/` | Anforderungen, Verträge und Projektdokumentation |
 
-- **Datenquellen:** `{{datenquellen}}`
-- **Interne Schnittstellen:** `{{interne-schnittstellen}}`
-- **Externe Systeme:** `{{externe-systeme}}`
+## Stack und Betrieb
 
-## 9. Sicherheit und Compliance
+| Bereich | Festlegung |
+|---|---|
+| Sprache | TypeScript mit `strict` |
+| Laufzeit | Node.js `v22.23.1` auf dem Host |
+| Paketverwaltung | npm; keine globalen Installationen |
+| HTTP-Framework | Express; konkrete Version nicht festgelegt |
+| Qualität | ESLint und Prettier |
+| Tests | Vitest; Ablage ausschließlich unter `tests/` |
+| Datenbank | PostgreSQL, rootless Podman |
+| MQTT-Broker | Mosquitto, rootless Podman |
 
-- **Authentifizierung/Autorisierung:** `{{authentifizierung-und-autorisierung}}`
-- **Datenklassifizierung:** `{{datenklassifizierung}}`
-- **Compliance-Anforderungen:** `{{compliance-anforderungen}}`
-- **Secret-Management:** Sensible Werte nur in lokaler Konfiguration, die in der
-  `.gitignore` steht — niemals im Repository.
+Die konkrete Version der übrigen npm-Abhängigkeiten wird durch die Projektmanifeste
+und den Lockfile festgelegt. Diese Dateien sind im Dokumentationsstand noch
+nicht vorhanden.
 
-## 10. Qualitätssicherung
+PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung ohne Passwort
+erreicht. Mosquitto lauscht auf `127.0.0.1:1883`. Die Anwendungen laufen als
+Host-Prozesse. Begründungen siehe [ADRs](adr/README.md).
 
-- **Linting/Format:** `{{werkzeuge-oder-keine}}` (optional, Details in `AGENTS.md`)
-- **Tests:** `{{testwerkzeuge-oder-keine}}` (optional)
-- **Reviews:** Pull Request ist Pflicht (siehe `AGENTS.md`)
+## Qualität
 
-## 11. Meilensteine
+Die Tests liegen unter `tests/`; TypeScript wird im strikten Modus geprüft.
+Linting und Formatierung erfolgen mit ESLint und Prettier. Konkrete
+Ausführungsbefehle folgen mit den npm-Manifests. Die erforderlichen
+Projektentscheidungen sind in ADR-001 bis ADR-004 dokumentiert.
 
-| Kennung | Meilenstein | Zieltermin | Status |
-|---------|-------------|------------|--------|
-| `{{kennung}}` | `{{meilenstein}}` | `{{zieltermin}}` | `{{status}}` |
-| `{{kennung}}` | `{{meilenstein}}` | `{{zieltermin}}` | `{{status}}` |
+## Offene Angaben
 
-Die Kennung folgt dem Muster `M<Zahl>` oder `M<Zahl>.<Zahl>` (zum Beispiel
-`M1` oder `M1.1`). Zulässige Statuswerte sind `geplant`, `aktiv`,
-`abgeschlossen` und `abgebrochen`. Die Regeln für Meilensteine stehen in
-[docs/task-management.md](task-management.md) und
-[docs/project-start.md](project-start.md).
+Nicht aus der Spezifikation ableitbar sind Projektverantwortliche, Termine,
+organisatorische Stakeholder, eine CI-Plattform und konkrete Versionen der
+Anwendungsbibliotheken. Diese Angaben bleiben offen, bis sie bestätigt sind.
 
-## 12. Risiken und Annahmen
+## Referenzen
 
-| Risiko | Auswirkung | Maßnahme |
-|--------|------------|----------|
-| `{{risiko}}` | `{{auswirkung}}` | `{{massnahme}}` |
-
-### Annahmen
-
-- `{{annahme-1}}`
-
-## 13. Offene Fragen
-
-- [ ] `{{frage-1}}`
-- [ ] `{{frage-2}}`
-
-## 14. Referenzen
-
-- `README.md` — Einstieg und Setup
-- `AGENTS.md` — Projektrichtlinien und Workflow
-- `docs/` — weiterführende Dokumentation
-
-## 15. Änderungshistorie
-
-| Datum | Version | Änderung | Autor |
-|-------|---------|----------|-------|
-| `{{datum}}` | `{{version}}` | Initiales Grundgerüst | `{{autor}}` |
+- [Fachliche Anforderungen](requirements/REQUIREMENTS.md)
+- [Spezifikationsübersicht](SPECS.md)
+- [Architektur](architecture.md)
+- [Dokumentationsindex](index.md)

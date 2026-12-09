@@ -1,90 +1,70 @@
 # Dokumentation — Index
 
-[README](../README.md) → **docs/index.md** → [PROJECT.md](PROJECT.md)
+[README](../README.md) → **docs/index.md** → [Projektübersicht](PROJECT.md)
 
-Zentraler Einstiegspunkt für die Projektdokumentation. Von hier aus sind alle
-vorhandenen Dokumente unter `docs/` erreichbar. Das README verlinkt auf diesen
-Index und auf `docs/PROJECT.md`.
+Dieser Index führt in die Projektdokumentation und verlinkt alle vorhandenen
+thematischen Dokumente.
 
-## Dokumente
+## Projekt und Anforderungen
 
-| Dokument | Pfad | Beschreibung |
-|----------|------|--------------|
-| README | [../README.md](../README.md) | Einstieg, Setup und Nutzung |
-| Grundprinzipien | [principles.md](principles.md) | Verbindliche Arbeitsprinzipien |
-| Projektstart | [project-start.md](project-start.md) | Walking Skeleton, Spikes, Gates, Metriken |
-| Projektdokumentation | [PROJECT.md](PROJECT.md) | Projektübersicht (Zielbild, Scope, Architektur) |
-| Architektur | [architecture.md](architecture.md) | Architektur-Grundgerüst (C4, Schnittstellen) |
-| Spezifikation | [SPECS.md](SPECS.md) | Anforderungs- und Spezifikations-Grundgerüst |
-| Architekturentscheidungen | [adr/README.md](adr/README.md) | ADR-Verzeichnis, Vorlage und Prozess |
-| Produktentscheidungen | [pdr/README.md](pdr/README.md) | PDR-Verzeichnis, Vorlage und Prozess |
-| Empfohlene Skills | [suggested_skills.md](suggested_skills.md) | Empfohlene Agent-Skills und Installation |
-| Workflow | [workflow.md](workflow.md) | Branches, Commits, Workflow-Befehle |
-| Qualität | [quality.md](quality.md) | Hooks und sprachneutrale Qualitätsprüfungen |
-| Sicherheit | [security.md](security.md) | Sicherheitsregeln |
-| Task-Management | [task-management.md](task-management.md) | Backlog und Aufgaben |
-| Tests | [testing.md](testing.md) | Teststrategie und Testnachweise |
-| Observability | [observability.md](observability.md) | Logs, Metriken und Traces |
-| Language Server | [lsp.md](lsp.md) | OpenCode-Konfiguration und Language Server |
-| Werkzeuge und Bezugsquellen | [tools.md](tools.md) | Bezugsquellen und projektlokale Beschaffung der Werkzeuge |
-| Testautomatisierung (ATDD) | [robotframework-atdd.md](robotframework-atdd.md) | Robot-Framework-Beispiel unter `examples/atdd-pricing/` |
-| Projektrichtlinien | [../AGENTS.md](../AGENTS.md) | Agenten-Regeln und Workflow |
-| Judge-Skill | [../.agents/skills/judge/SKILL.md](../.agents/skills/judge/SKILL.md) | Prüfung im Judge-Gate |
+| Dokument | Beschreibung |
+|---|---|
+| [README](../README.md) | Einstieg und aktueller Projektstatus |
+| [PROJECT.md](PROJECT.md) | Projektübersicht und Struktur |
+| [SPECS.md](SPECS.md) | Spezifikationsübersicht |
+| [REQUIREMENTS.md](requirements/REQUIREMENTS.md) | Fachliche Anforderungen und AC-1 bis AC-8 |
+| [architecture.md](architecture.md) | Komponenten und Datenfluss |
+| [ADR-001](adr/ADR-001-node22-host.md) | Node.js 22 auf dem Host |
+| [ADR-002](adr/ADR-002-rootless-infrastructure.md) | Rootless Podman für PostgreSQL und Mosquitto |
+| [ADR-003](adr/ADR-003-centralized-tests.md) | Tests ausschließlich unter `tests/` |
+| [ADR-004](adr/ADR-004-local-merge.md) | Lokale Merge-Integration ohne Remote |
 
-## Vorlagen
+## Schnittstellenverträge
 
-- [feature.md](templates/feature.md) — Feature-Prompt-Template
-- [bug.md](templates/bug.md) — Bug-Prompt-Template
-- [refactor.md](templates/refactor.md) — Refactoring-Prompt-Template
-- [review.md](templates/review.md) — Review-Prompt-Template
-- [adr.md](templates/adr.md) — ADR-Prompt-Template
-- [spec-delta.md](templates/spec-delta.md) — Spezifikationsänderung
-- [spec.md](templates/spec.md) — Vorlage für eine neue Spezifikation
+| Dokument | Beschreibung |
+|---|---|
+| [REST](specs/rest.yaml) | REST-Vertrag zwischen Browser und Frontend |
+| [WSDL](specs/calculator.wsdl) | SOAP-Vertrag zwischen Frontend und Backend |
+| [MQTT](specs/mqtt.md) | Topic, Lieferung und Nachrichtenfluss |
+| [Ergebnis-Payload](specs/result.schema.json) | Gemeinsames JSON-Schema für Ergebnisse |
+| [Datenbank](specs/database.md) | Lesen und Schreiben der Berechnungshistorie |
+| [Werkzeugentscheidungen](specs/tools.md) | Projektbezogene Werkzeugbasis |
+
+## Arbeitsweise und Qualität
+
+| Dokument | Beschreibung |
+|---|---|
+| [principles.md](principles.md) | Verbindliche Arbeitsprinzipien |
+| [workflow.md](workflow.md) | Branches, Commits, Worktrees und Integration |
+| [task-management.md](task-management.md) | Backlog und Task-Hierarchie |
+| [project-start.md](project-start.md) | Gates und Nachweise |
+| [testing.md](testing.md) | Teststrategie und Ablage |
+| [quality.md](quality.md) | Qualitätswerkzeuge und Prüfungen |
+| [security.md](security.md) | Sicherheitsgrundsätze |
+| [observability.md](observability.md) | Protokollierung und Fehlerdiagnose |
+| [tools.md](tools.md) | Werkzeugquellen und lokale Installation |
+| [lsp.md](lsp.md) | Language-Server-Konfiguration |
+| [suggested_skills.md](suggested_skills.md) | Skills im Projektkontext |
+
+## Entscheidungen, Records und Vorlagen
+
+| Dokument | Beschreibung |
+|---|---|
+| [ADR-Index](adr/README.md) | Architekturentscheidungen |
+| [PDR-Index](pdr/README.md) | Produktentscheidungen |
+| [Vorlage: Feature](templates/feature.md) | Feature-Aufgabe |
+| [Vorlage: Bug](templates/bug.md) | Fehleraufgabe |
+| [Vorlage: Refactoring](templates/refactor.md) | Refactoring-Aufgabe |
+| [Vorlage: Review](templates/review.md) | Review-Auftrag |
+| [Vorlage: ADR](templates/adr.md) | Verweis auf ADR-Format |
+| [Vorlage: Spec-Delta](templates/spec-delta.md) | Vertragsänderung |
+| [Vorlage: Spezifikation](templates/spec.md) | Neue Spezifikation |
+| [TASK-1-Nachweis](nachweise/TASK-1.md) | Nachweis der Spezifikationsübernahme |
+| [Projektrichtlinien](../AGENTS.md) | Rollen und verbindliche Regeln |
+| [Judge-Skill](../.agents/skills/judge/SKILL.md) | Abnahmekriterien und Nachweise |
 
 ## Anker-Kette
 
-Die Dokumente verweisen in einer festen Reihenfolge aufeinander:
-
-```text
-README.md  ->  docs/index.md  ->  docs/PROJECT.md
-README.md  ->  docs/index.md  ->  docs/principles.md
-README.md  ->  docs/index.md  ->  docs/project-start.md
-README.md  ->  docs/index.md  ->  docs/architecture.md
-README.md  ->  docs/index.md  ->  docs/adr/README.md
-README.md  ->  docs/index.md  ->  docs/pdr/README.md
-README.md  ->  docs/index.md  ->  docs/SPECS.md
-README.md  ->  docs/index.md  ->  docs/suggested_skills.md
-README.md  ->  docs/index.md  ->  docs/workflow.md
-README.md  ->  docs/index.md  ->  docs/quality.md
-README.md  ->  docs/index.md  ->  docs/security.md
-README.md  ->  docs/index.md  ->  docs/task-management.md
-README.md  ->  docs/index.md  ->  docs/templates/feature.md
-README.md  ->  docs/index.md  ->  docs/templates/bug.md
-README.md  ->  docs/index.md  ->  docs/templates/refactor.md
-README.md  ->  docs/index.md  ->  docs/templates/review.md
-README.md  ->  docs/index.md  ->  docs/templates/adr.md
-README.md  ->  docs/index.md  ->  docs/templates/spec-delta.md
-README.md  ->  docs/index.md  ->  docs/templates/spec.md
-README.md  ->  docs/index.md  ->  docs/testing.md
-README.md  ->  docs/index.md  ->  docs/observability.md
-README.md  ->  docs/index.md  ->  docs/lsp.md
-README.md  ->  docs/index.md  ->  docs/tools.md
-README.md  ->  docs/index.md  ->  docs/robotframework-atdd.md
-```
-
-- [README.md](../README.md) verlinkt auf diesen Index.
-- Dieser Index verlinkt auf alle vorhandenen Dokumente unter `docs/`.
-- Die Detail-Docs (`workflow`, `quality`, `security`, `task-management`,
-  `project-start`) verlinken zurück zu `AGENTS.md` und diesem Index.
-
-## Geplante Dokumente
-
-- Das Verzeichnis `backlog/` ist nach dem Klonen noch nicht vorhanden. Ein
-  Projekt muss `backlog init` ausführen; Aufgaben liegen danach in
-  `backlog/tasks/` (siehe [Task-Management](task-management.md)).
-
-## Hinweise
-
-- Ein Thema pro Datei (kurze, fokussierte Markdown-Dateien).
-- Neue Dokumente werden hier im Index eingetragen und in die Anker-Kette
-  aufgenommen.
+README → docs/index.md → Themendokumente. Das README verlinkt auf diesen
+Index; jeder Dokumentbereich verweist hierher. Projektdetails stehen unter
+[PROJECT.md](PROJECT.md).
