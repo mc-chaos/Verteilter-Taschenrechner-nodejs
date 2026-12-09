@@ -2,48 +2,37 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **security.md**
 
-Sicherheitsregeln für alle Agenten und Mitwirkenden.
-Rückverweis: [AGENTS.md](../AGENTS.md)
+## Konfiguration und Zugangsdaten
 
-## 1. Secrets
+- Zugangsdaten und Secrets werden nicht in Dokumentation, Quellcode,
+  Commit-Nachrichten oder versionierte Konfiguration geschrieben.
+- Laufzeitkonfiguration wird ausschließlich über Dateien unter `config/` und
+  die Betriebsskripte verwaltet.
+- Für PostgreSQL werden keine Passwörter verwendet. Verbindungen erfolgen
+  ausschließlich über den Unix-Socket mit Trust-Authentifizierung.
+- `PGPASSWORD`, `PGPASSFILE` und TCP-Host-Verbindungen für PostgreSQL werden
+  von den Betriebsskripten abgewiesen.
 
-- **Keine Secrets** (Passwörter, Tokens, API-Keys, IP-Adressen) im Repository.
-- Sensible Werte ausschließlich in der lokalen Konfigurationsdatei, die in der
-  `.gitignore` steht — niemals in Markdown, Code oder Commit-Historie.
-- Platzhalter verwenden (z. B. `{{api-key}}`).
+## Netzwerk und Betrieb
 
-## 2. Befehle
+- Mosquitto stellt MQTT unter `127.0.0.1:1883` bereit.
+- PostgreSQL und Mosquitto laufen rootless in Podman; die Anwendungen sind
+  Host-Prozesse.
+- Zugangsdaten dürfen nicht als Kommandozeilenargumente übergeben werden.
+- Container und Laufzeitdaten werden projektbezogen über `config/`, die
+  Betriebs-Skripte und projektlokale Datenpfade verwaltet.
 
-- Keine destruktiven Befehle (rekursives Löschen, globale Rechteänderungen,
-  `sudo` ohne Not) ohne ausdrückliche Rückfrage.
+## Daten und Protokollierung
 
-## 3. Fremdcode und Skills
+Die Anwendung ist für eine einzelne anonyme Person spezifiziert. Sie speichert
+keine Nutzerkonten, Sitzungen oder IP-Adressen. Prozessausgaben gehen nach
+stdout; persistente Audit-Logs sind nicht vorgesehen. Keine vertraulichen
+Werte in Logs oder Testausgaben aufnehmen.
 
-- Neue Skills vor Verwendung einem Security-Review unterziehen.
-- `.agents/` ist von den Projekt-Lintern ausgeschlossen (vendorte Fremd-Skills
-  werden nicht mit unserer Konfiguration geprüft).
+## Skills und lokale Agentenkonfiguration
 
-## 4. Lokale LLM-Konfiguration
-
-- `.claude/` und `.opencode/` sind rechnergebunden und stehen in `.gitignore`.
-  Sie werden nicht versioniert, damit keine LLM-spezifischen Pfade ins
-  Repository wandern.
-- **Ausnahme:** `.opencode/plugins/` und `.opencode/commands/` sind portabel
-  und werden versioniert. Die `.gitignore` nutzt dafür das Inhaltsmuster
-  `.opencode/*` mit Negationen; ein ignoriertes Verzeichnis selbst würde die
-  Ausnahmen unwirksam machen.
-- **Dritte Ausnahme:** `.opencode/omoslim-free-model-config/` wird ebenfalls
-  versioniert. Der Skill pflegt das Free-Preset von oh-my-opencode-slim und
-  liest und schreibt die Modell-Konfiguration des jeweiligen Rechners. Er
-  enthält keine Zugangsdaten; ein Projekt ohne dieses Setup entfernt ihn.
-  Die mitgelieferte Kopie liegt unter
-  `.agents/skills/omoslim-free-model-config/`; der Pfad unter `.opencode/` ist
-  für Projekte reserviert, die den Skill dort installieren.
-- Folge: Schutzregeln in der ignorierten Konfiguration (z. B. Deny-Regeln für
-  Umgebungsdateien oder das `block-env`-Plugin) existieren nach einem frischen
-  Klon nicht automatisch.
-- Beim Einrichten lokal neu anlegen. Die Regeln selbst gehören in diese Datei,
-  nicht nur in die lokale Konfiguration.
-- `.agents/` bleibt der Ort für portables Agentenwissen; `.opencode/plugins/`,
-  `.opencode/commands/` und `.opencode/omoslim-free-model-config/` sind die
-  versionierten Ausnahmen unter `.opencode/`.
+Portable Skills liegen unter `.agents/skills/` und werden in `skills-lock.json`
+nachvollziehbar gepinnt. Neue Skills werden vor Verwendung geprüft.
+Rechnergebundene LLM-Konfiguration gehört nicht in versionierte
+Projektdateien. Schutzregeln müssen in den versionierten Projektrichtlinien
+stehen und dürfen nicht nur von lokalen Einstellungen abhängen.

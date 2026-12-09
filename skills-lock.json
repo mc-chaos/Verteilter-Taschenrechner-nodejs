@@ -27,15 +27,6 @@
       "source": "wshobson/agents",
       "sourceType": "github"
     },
-    "bats-testing-patterns": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "352fe7871adc33210cbb48836c6ac5378560a9f6925be61957d21303170a0434",
-      "license": "MIT",
-      "skillPath": "plugins/shell-scripting/skills/bats-testing-patterns/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "wshobson/agents",
-      "sourceType": "github"
-    },
     "brainstorming": {
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
       "computedHash": "a7424777b7f81e3eb9b4556d29fe233553736d8255780d3e1feea190fef61fef",
@@ -96,15 +87,6 @@
       "source": "BagelHole/DevOps-Security-Agent-Skills",
       "sourceType": "github"
     },
-    "docker-compose": {
-      "commit": "0365f57a079b1332f95cf26e31dd2d5332a8399f",
-      "computedHash": "825190e3b81ab70e90ac88c87323f2ca1db3336f35b407913783539801acdb19",
-      "license": "unbekannt",
-      "skillPath": "devops/containers/docker-compose/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "BagelHole/DevOps-Security-Agent-Skills",
-      "sourceType": "github"
-    },
     "documentation-writer": {
       "commit": "43a11657b19afaa96568f4736a14f80583b8f583",
       "computedHash": "b2de0a266264b7a994d9bf1b771d3b35ab3780d16ccd658ffceb2936d3df1db6",
@@ -143,17 +125,6 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
-    "gh-cli": {
-      "commit": "d8226adbaca09f5b282d20dd91c6ead62f98305c",
-      "computedHash": "cc2f7d1ec6459f28948ba98117f3ce8f7d8b38d70c1821abff798d8461d04827",
-      "license": "MIT",
-      "localModification": true,
-      "localModificationNote": "Lokal an das Projekt-Template angepasst; computedHash beschreibt den unveränderten Upstream-Stand am gepinnten Commit.",
-      "skillPath": "skills/gh-cli/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "logicrw/gh-cli-skill",
-      "sourceType": "github"
-    },
     "git-guardrails-claude-code": {
       "commit": "9169c92c5e536f285f006f878095963b4afc675e",
       "computedHash": "7aa92e9d469c6cd0b24ed8accb2e4be681c44c1524d71604c06b4055b7b56482",
@@ -180,15 +151,6 @@
       "skillPathScope": "project",
       "source": "./lokal, keine externe Quelle dokumentiert",
       "sourceType": "local"
-    },
-    "k8s-security-policies": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "e53f7f282fa29a7581d06479e02f92819fce278219edb1e5f7a2d8dfe40fa5c9",
-      "license": "MIT",
-      "skillPath": "plugins/kubernetes-operations/skills/k8s-security-policies/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "wshobson/agents",
-      "sourceType": "github"
     },
     "linux-administration": {
       "commit": "0365f57a079b1332f95cf26e31dd2d5332a8399f",
@@ -226,17 +188,6 @@
       "source": "wshobson/agents",
       "sourceType": "github"
     },
-    "omoslim-free-model-config": {
-      "commit": "432fb4eae1c56e1dd89df8b9d8d05d84efb3451c",
-      "computedHash": null,
-      "license": "MIT",
-      "localModification": true,
-      "localModificationNote": "Lokal an das Schema der installierten oh-my-opencode-slim-Version angepasst (validate_config.py und SKILL.md); computedHash wurde nicht berechnet. Die Quelle führt ihr SKILL.md im Repository-Wurzelverzeichnis; skillPath: \"SKILL.md\" weicht deshalb von der Konvention der übrigen Einträge ab.",
-      "skillPath": "SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "yekai1024/omoslim-free-model-config",
-      "sourceType": "github"
-    },
     "opentelemetry": {
       "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
       "computedHash": "e4302d3369cb60e2cfc300624b8f686537251f13a6dc3f0c86d1b16e3c7d0b22",
@@ -263,15 +214,6 @@
       "skillPathScope": "upstream",
       "source": "BagelHole/DevOps-Security-Agent-Skills",
       "sourceType": "github"
-    },
-    "podman-fedora-rootless": {
-      "commit": null,
-      "computedHash": null,
-      "license": "unbekannt",
-      "skillPath": ".agents/skills/podman-fedora-rootless/SKILL.md",
-      "skillPathScope": "project",
-      "source": "./lokal, keine externe Quelle dokumentiert",
-      "sourceType": "local"
     },
     "ponytail": {
       "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
@@ -301,150 +243,6 @@
       "skillPathScope": "project",
       "source": "./lokal, keine externe Quelle dokumentiert",
       "sourceType": "local"
-    },
-    "pytest-coverage": {
-      "commit": "8d5f0a6ce22af2bf95525d1a547fc59793f5cf9e",
-      "computedHash": "5ebf8e7f62e91d2d6a41517055be778fc7bf962dd710a556a9b6c1216b511b07",
-      "license": "MIT",
-      "skillPath": "skills/pytest-coverage/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "github/awesome-copilot",
-      "sourceType": "github"
-    },
-    "python-code-style": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "ac7538b1ccb0e4b1cbcccfe883ff3d5e004e138af1b6830359a81a0400abc71c",
-      "license": "MIT",
-      "skillPath": "plugins/python-development/skills/python-code-style/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "wshobson/agents",
-      "sourceType": "github"
-    },
-    "python-configuration": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "ecc7b745bf5169e8ca9c34c336a03caf28ed2ef017bb17cedb0d0248988c6b1c",
-      "license": "MIT",
-      "skillPath": "plugins/python-development/skills/python-configuration/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "wshobson/agents",
-      "sourceType": "github"
-    },
-    "python-design-patterns": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "bb31c26764cb2bf8f19955e1610e8102509cb1569e1575a413ffb3ada23a3c16",
-      "license": "MIT",
-      "skillPath": "plugins/python-development/skills/python-design-patterns/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "wshobson/agents",
-      "sourceType": "github"
-    },
-    "python-performance-optimization": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "81a1369058d4089e208104bbfc384cd73eb6b62d654bda87cf33cb97ea296ccd",
-      "license": "MIT",
-      "skillPath": "plugins/python-development/skills/python-performance-optimization/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "wshobson/agents",
-      "sourceType": "github"
-    },
-    "python-testing-patterns": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
-      "license": "MIT",
-      "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "wshobson/agents",
-      "sourceType": "github"
-    },
-    "rf-appium": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "c605084a8645e05d6ba64ac09374389eb0c2f3c4aadbe1bda72042df7a32c991",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-appium/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-browser": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "753d41ee82f6268948233af700383ef83defa64d5c7515be6fcc9a06de21e0d9",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-browser/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-language": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "9f82f4c4a6c0cbe9409b51ecbbd0c28fd02677655ed033c49c842fca06515eca",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-language/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-platynui": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "d8cd120e41aa3610dd538a469ae8db6e943c6c8d29b04ca6750d406f093ecb03",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-platynui/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-python-library": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "726ea07a28898a5beec1ef8522281e6bf03ddd4efe85c0ef29f207e647114dfe",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-python-library/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-requests": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "2e1a71700b72a20008863d255c2c7c1ce12539d4fbe9972b47ce47c4e65c327e",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-requests/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-restinstance": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "5d9d5e1b26596ae050a225f3abf9bcce0dd71ea6d0bf4ec14e54a69445b2af21",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-restinstance/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-selenium": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "254967e3cbfd95aa876d63fcfae04b2b7f5cd4c48d4a30c2a4c8e2418d467c48",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-selenium/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rf-setup": {
-      "commit": "b1d5f82f8ade01419f3e76d33c4abadf867cbfc0",
-      "computedHash": "a9afd3604efc26973d3f7a59061130f506d5a109ec341749133204a44dc59323",
-      "license": "Apache-2.0",
-      "skillPath": "skills/rf-setup/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "manykarim/robotframework-agentskills",
-      "sourceType": "github"
-    },
-    "rust-best-practices": {
-      "commit": "02e1fc572a830921a7109d34b566289d05117389",
-      "computedHash": "7e12e68aa50152eb7ba9ea1f88ca5380c846ea0175f8ab6788bb79b7faf12ca0",
-      "license": "MIT",
-      "skillPath": "skills/rust-best-practices/SKILL.md",
-      "skillPathScope": "upstream",
-      "source": "apollographql/skills",
-      "sourceType": "github"
     },
     "secret-hygiene": {
       "commit": "aca31562a7306bc734772ef1fedf9173a1ec913c",

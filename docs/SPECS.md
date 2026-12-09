@@ -1,89 +1,56 @@
-# Spezifikation — {{projektname}}
+# Spezifikation — Verteilter-Taschenrechner-nodejs
 
 [README](../README.md) → [docs/index.md](index.md) → **SPECS.md**
 
-> Grundgerüst für die Spezifikation. Alle Platzhalter im Format `{{name}}` sind
-> zu ersetzen.
+## Zweck und Geltungsbereich
 
-## 1. Zweck und Geltungsbereich
+Diese Spezifikation bündelt fachliches Verhalten, Schnittstellen und
+Akzeptanzkriterien für das lokale Taschenrechner-System.
 
-{{kurzbeschreibung-der-spezifikation}}
+- **Version:** 1.0
+- **Status:** übernommen; technische Umsetzung ist noch nicht dokumentiert
+- **Geltungsbereich:** Frontend, Backend, PostgreSQL, Mosquitto und deren
+  Schnittstellen
 
-- **Geltungsbereich:** `{{geltungsbereich}}`
-- **Version:** `{{version}}`
-- **Status:** `{{status}}`
+## Anforderungen und Abnahme
 
-## 2. Zusammenfassung
+Die vollständigen fachlichen Anforderungen und AC-1 bis AC-8 sind in
+[REQUIREMENTS.md](requirements/REQUIREMENTS.md) beschrieben. Verträge sind in
+[`specs/`](specs/) festgehalten:
 
-{{kurze-zusammenfassung}}
+| Vertrag | Datei |
+|---|---|
+| Browser ↔ Frontend REST | [rest.yaml](specs/rest.yaml) |
+| Frontend → Backend SOAP | [calculator.wsdl](specs/calculator.wsdl) |
+| Backend ↔ Frontend MQTT | [mqtt.md](specs/mqtt.md) |
+| Ergebnis-JSON | [result.schema.json](specs/result.schema.json) |
+| PostgreSQL Lesen/Schreiben | [database.md](specs/database.md) |
 
-## 3. Ziele und Nicht-Ziele
+Die Schnittstellenverträge sind nicht durch die in den ADRs beschriebenen
+Laufzeit- und Betriebsabweichungen verändert.
 
-### Ziele
+## Technische Randbedingungen
 
-- `{{ziel-1}}`
+- Node.js `v22.23.1` auf dem Host, TypeScript `strict`, npm.
+- Express für die Anwendungsdienste; die konkrete Version ist nicht
+  festgelegt.
+- ESLint, Prettier und Vitest werden projektlokal verwendet.
+- Workspaces: `src/frontend` und `src/backend`.
+- Migrationen und Mosquitto-Konfiguration liegen in `config/`.
+- Alle Tests liegen ausschließlich unter `tests/`.
+- Die Anwendungsprozesse laufen auf dem Host; PostgreSQL und Mosquitto laufen
+  in rootless Podman-Containern.
+- PostgreSQL-Vertrag: Unix-Socket, Trust-Authentifizierung, kein Passwort.
+- MQTT-Vertrag: `127.0.0.1:1883`.
 
-### Nicht-Ziele
+## Explizite Unklarheiten
 
-- `{{nicht-ziel-1}}`
+Die Verträge legen keine konkreten Bibliotheksversionen, Bedienoberflächen-
+Details jenseits der beschriebenen Anforderungen oder organisatorischen
+Release-Termine fest. Solche Werte werden nicht ergänzt.
 
-## 4. Funktionale Anforderungen
+## Änderungshistorie
 
-| ID | Anforderung | Priorität | Akzeptanzkriterium |
-|----|-------------|-----------|--------------------|
-| FR-001 | `{{beschreibung}}` | `{{prioritaet}}` | `{{kriterium}}` |
-| FR-002 | `{{beschreibung}}` | `{{prioritaet}}` | `{{kriterium}}` |
-
-## 5. Nicht-funktionale Anforderungen
-
-| ID | Anforderung | Kategorie | Zielwert |
-|----|-------------|-----------|----------|
-| NFR-001 | `{{beschreibung}}` | `{{kategorie}}` | `{{zielwert}}` |
-
-## 6. User Stories
-
-User Stories erhalten fortlaufende IDs im Format `US-001`, `US-002` usw.
-
-### US-001: {{titel}}
-
-- **Akteur:** `{{akteur}}`
-- **Ziel:** `{{ziel}}`
-- **Nutzen:** `{{nutzen}}`
-- **Abnahmekriterien:**
-  - [ ] `{{abnahmekriterium}}`
-- **Epic:** `{{epic-task-id}}`
-- **Umsetzende Tasks:** `{{task-id-1}}, {{task-id-2-oder-keine}}`
-
-Jede Story ist mit einem oder mehreren Tasks verknüpft. Jeder umsetzende Task
-nennt die Story-ID über `--ref`, zum Beispiel `--ref US-001`.
-
-## 7. Schnittstellen und Daten
-
-- **Schnittstellen:** siehe [architecture.md](architecture.md)
-- **Datenmodell:** `{{datenmodell}}`
-
-## 8. Randbedingungen und Annahmen
-
-- **Technische Randbedingungen:** `{{technische-randbedingungen}}`
-- **Annahmen:** `{{annahmen}}`
-
-## 9. Abnahmekriterien
-
-- [ ] `{{kriterium-1}}`
-- [ ] `{{kriterium-2}}`
-
-## 10. Offene Fragen
-
-- [ ] `{{frage-1}}`
-
-## 11. Referenzen
-
-- [docs/index.md](index.md) — Dokumentations-Index
-- [docs/PROJECT.md](PROJECT.md) — Projektübersicht
-- [docs/architecture.md](architecture.md) — Architektur
-
-## 12. Änderungshistorie
-
-| Datum | Version | Änderung | Autor |
-|-------|---------|----------|-------|
-| `{{datum}}` | `{{version}}` | Initiales Grundgerüst | `{{autor}}` |
+| Version | Änderung |
+|---|---|
+| 1.0 | Übernahme der fachlichen Anforderungen und Schnittstellenverträge für dieses Projekt |
