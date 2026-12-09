@@ -149,10 +149,14 @@ Problem: Die Arbeit steht still, und der Zustand ist nur noch im Chat.
 Verbindlich:
 
 - Der Orchestrator schaetzt seinen Kontextverbrauch mit. Er arbeitet nicht
-  weiter, wenn er die Grenze erreicht, sondern schreibt die Uebergabe.
+  weiter, wenn er die Grenze erreicht, sondern leitet die Uebergabe ein.
 - Die Uebergabe ist eine Datei `backlog/docs/uebergabe.md` im Projekt, kein
   Chat-Text. Sie liegt im Schreibbereich der Rolle `backlog`, weil die
   Dokumentationsrollen keine Sitzungsuebergaben schreiben duerfen.
+- Der Orchestrator schreibt die Uebergabe **nicht selbst** — er darf
+  ausschliesslich `AGENTS.md` schreiben. Er bestimmt den Inhalt und beauftragt
+  die Rolle `backlog` (`fast-generic`) damit, ihn zu schreiben und zu
+  committen.
 - Sie nennt: den Stand je Task, die naechsten Schritte, die offenen
   Entscheidungen, die bekannten Fallen und die Befehle, mit denen der
   Zustand pruefbar ist.
