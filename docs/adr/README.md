@@ -31,6 +31,7 @@ Jeder Record enthält:
 | [ADR-002](ADR-002-rootless-infrastructure.md) | PostgreSQL und Mosquitto in rootless Podman | accepted |
 | [ADR-003](ADR-003-centralized-tests.md) | Tests ausschließlich unter `tests/` | accepted |
 | [ADR-004](ADR-004-local-merge.md) | Integration lokal ohne Git-Remote | accepted |
+| [ADR-006](ADR-006-frontend-runtime-decisions.md) | Physisches Datenbankschema und Frontend-Laufzeitentscheidungen | accepted |
 
 ## Vorlage
 
