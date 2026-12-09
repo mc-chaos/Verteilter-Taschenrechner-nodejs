@@ -1,0 +1,16 @@
+{
+  "name": "@taschenrechner/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "mqtt": "5.17.0",
+    "pg": "8.23.1",
+    "soap": "1.14.2"
+  }
+}
