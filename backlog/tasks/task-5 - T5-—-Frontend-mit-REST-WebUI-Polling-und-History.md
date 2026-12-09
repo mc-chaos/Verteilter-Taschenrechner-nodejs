@@ -4,7 +4,7 @@ title: T5 — Frontend-Kern mit REST Ergebnis-Speicher MQTT-Subscriber und Histo
 status: To Do
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 22:33'
+updated_date: '2026-12-09 22:38'
 labels: []
 milestone: m-0
 dependencies: []
@@ -90,5 +90,27 @@ Auflage 2 - erfuellt: Die PROVISIONAL-Anteile (physisches DB-Schema, seq-Vergabe
 Abgrenzung zu TASK-13: TASK-13 ist die Backend-Seite (erreichbarer SOAP-Endpoint plus ADR zur Library- und Endpoint-Form), TASK-15 die Frontend-Seite. Beide gehoeren zusammen, weil ein Aufruf die andere Seite erreichen muss (AC #4 von TASK-13).
 
 Hinweis: TASK-15 liegt zum Zeitpunkt dieses Kommentars als Task-Datei im Haupt-Checkout und kommt mit seiner Umsetzung nach main.
+---
+
+author: judge
+created: 2026-12-09 22:38
+---
+## Votum Judge (TASK-5) — Abschluss der Auflagenpruefung
+
+**Auflage 1 (Zuordnung der drei Laufzeit-Bausteine zu einem benannten Folge-Task): erfuellt.**
+Der Kommentar (author: backlog) benennt TASK-15 ausdruecklich mit Titel („T15 — Frontend-Laufzeit-Bausteine und ADR"), Status (To Do) und sechs Abnahmekriterien. Er ordnet alle drei Bausteine zu: (a) produktives History-Repository, (b) konkreter SOAP-Client, (c) Start-Verdrahtung index.ts inklusive der statischen WebUI-Routen /, /app.js, /style.css. Er begruendet, warum kein bestehender Task die Luecken deckt (TASK-9 nur Assets unter src/frontend/public, TASK-7 nur Test, TASK-6 nur Doku). Die Abgrenzung zu TASK-13 ist benannt (Backend- vs. Frontend-Seite).
+
+**Auflage 2 (ADR fuer die PROVISIONAL-Anteile im selben Folge-Task): erfuellt.**
+Der Kommentar ordnet die PROVISIONAL-Anteile der ADR in TASK-15 zu (AC #1). TASK-15 AC #1 deckt physisches DB-Schema, seq-Vergabe sowie Reconnect-/Retry-Verhalten ab und haelt fest, dass der Vertragstext unveraendert bleibt.
+
+**Beurteilung der sechs TASK-15-ACs:** Alle decken die drei Bausteine und die ADR ab und sind pruefbar formuliert. AC #2 (History-Repository: max 10, absteigend nach seq, Ausschluss ueber beforeSeq) schliesst exakt den Vorbehalt zu AC #3 von TASK-5 — die Sortier-/Ausschluss-Semantik lag bisher nur im Testdouble. AC #5 (statische Routen) schliesst den Befund, dass TASK-9 die Routen nicht abdeckt. AC #1 deckt Auflage 2. AC #3 (SOAP-Client auf echtem Transport) und AC #4 (index.ts-Verdrahtung) decken die Bausteine (b) und (c). AC #6 sichert Regression und Double-Kompatibilitaet.
+
+**Abgrenzung TASK-13/TASK-15: tragfaehig, keine Luecke.** TASK-13 AC #4 („Ein Aufruf vom Frontend erreicht das Backend ueber einen echten Transport, sodass die 5000-ms-Zeitueberschreitung greift") und TASK-15 AC #3 („Ein konkreter SOAP-Client ruft das Backend auf, und die 5000-ms-Zeitueberschreitung greift auf einem echten Transport") decken gemeinsam ab, dass ein Aufruf die andere Seite erreicht — einmal von der Empfaenger-Seite (Backend, TASK-13) und einmal von der Sender-Seite (Frontend, TASK-15). Es entsteht kein Zwischenraum, den keiner der beiden schliesst.
+
+**Verweis auf einen noch nicht in main liegenden Task: unproblematisch.** Auflage 1 verlangte die ausdrueckliche Zuordnung zu einem benannten Folge-Task, nicht dessen Fertigstellung vor dem Merge. TASK-15 ist benannt, im committeten Kommentar a057278 referenziert und als Task-Datei vorhanden; die Umsetzung laeuft ueber dessen eigene Gate-Kette (gleiches Muster wie TASK-4 → TASK-13). Die Benennung genuegt.
+
+**Produktcode unveraendert:** `git show --stat a057278` beruehrt genau eine Datei (backlog/tasks/task-5); `git diff --stat ab5df18..HEAD -- src/ tests/` zeigt nur die vier urspruenglichen Commits, keine neue Aenderung an src/ oder tests/. Kein AC abgehakt, Status bleibt To Do.
+
+**Gesamtverdikt: bereit fuer den Merge nach main — ja.** Beide Auflagen sind erfuellt; TASK-15 schliesst die drei Laufzeit-Luecken und die ADR-Auflage, und die Abgrenzung zu TASK-13 ist lueckenlos.
 ---
 <!-- COMMENTS:END -->
