@@ -6,17 +6,14 @@
   // Diagnosen in der Oberfläche. Ob Agenten LSP-Daten nutzen können, hängt
   // vom Berechtigungsschlüssel `lsp` und der Agenten-Konfiguration ab.
   // Details: docs/lsp.md
-  "lsp": true
-
-  // Einzelne Server lassen sich überschreiben oder abschalten. "command" ist
-  // Pflicht, "extensions", "env", "initialization" und "disabled" sind
-  // optional. Zum Aktivieren die Zeile "lsp" oben durch diesen Block ersetzen.
   //
-  // "lsp": {
-  //   "pyright": {
-  //     "command": ["pyright-langserver", "--stdio"],
-  //     "extensions": [".py"]
-  //   },
-  //   "typescript": { "disabled": true }
-  // }
+  // Der TypeScript-Server wird projektlokal über `npx` aufgerufen
+  // (typescript-language-server aus node_modules/.bin). Keine globale
+  // Installation vorausgesetzt.
+  "lsp": {
+    "typescript": {
+      "command": ["npx", "typescript-language-server", "--stdio"],
+      "extensions": [".ts", ".tsx", ".js", ".mjs", ".cjs"]
+    }
+  }
 }

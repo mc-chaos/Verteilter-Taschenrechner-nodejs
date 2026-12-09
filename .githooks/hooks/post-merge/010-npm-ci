@@ -1,0 +1,28 @@
+#!/bin/bash
+# Linting: shellcheck .githooks/hooks/post-merge/010-npm-ci
+# Testing: bash -n; manuell nach git merge
+# Frameworks: npm (optional)
+#
+# Ohne package.json ist der Hook ein No-Op. Fehler von npm ci werden bewusst
+# geschluckt, damit der Merge nicht nachtraeglich fehlschlaegt.
+
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+if [ ! -f package.json ]; then
+  exit 0
+fi
+
+if ! command -v npm > /dev/null 2>&1; then
+  echo "[post-merge] Hinweis: npm fehlt, Abhaengigkeitssync uebersprungen." >&2
+  exit 0
+fi
+
+echo "[post-merge] Installiere Abhaengigkeiten (npm ci)..."
+if ! npm ci --ignore-scripts --quiet; then
+  echo "[post-merge] Hinweis: npm ci fehlgeschlagen." >&2
+fi
+
+exit 0

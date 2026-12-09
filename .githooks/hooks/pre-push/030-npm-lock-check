@@ -1,0 +1,24 @@
+#!/bin/bash
+# Linting: shellcheck .githooks/hooks/pre-push/030-npm-lock-check
+# Testing: bash -n; manuell mit veraendertem Lockfile
+# Frameworks: npm (optional)
+#
+# Ohne package-lock.json oder ohne npm wird der Check stillschweigend
+# uebersprungen (Exit 0). Mit npm und package-lock.json bleibt ein zum
+# Manifest (package.json) inkonsistentes Lockfile blockierend.
+
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+if [ ! -f package-lock.json ]; then
+  exit 0
+fi
+
+if ! command -v npm > /dev/null 2>&1; then
+  echo "[pre-push] Hinweis: npm nicht installiert, package-lock.json-Check uebersprungen." >&2
+  exit 0
+fi
+
+npm ci --dry-run --ignore-scripts

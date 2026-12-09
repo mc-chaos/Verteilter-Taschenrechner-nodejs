@@ -50,12 +50,15 @@ build/
 
 # Node
 node_modules/
+coverage/
 
 # Git-Worktrees
 worktrees/
 
 # Projekt-Temp
 .tmp/
+tmp/
+var/
 
 # Visual Companion des brainstorming-Skills: enthält Port und Session-Key
 .superpowers/
