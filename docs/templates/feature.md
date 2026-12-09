@@ -1,40 +1,33 @@
-# Feature: {{titel}}
+# Feature-Aufgabe
 
-Vor einer Umsetzung erstelle einen Plan im Feld `--plan` des Backlog-Tasks oder
-ergänze ihn direkt im Task. Er umfasst betroffene Dateien, Vorgehen, Risiken und
-Randfälle. Der Plan gehört nicht nach `docs/SPECS.md`. Nur der Haupt-Agent klärt
-offene Fragen mit dem Menschen; Subagenten fragen nicht.
-
-> Die eigentlichen Tasks werden im Task-Management-Tool **backlog.md** abgelegt
-> (CLI `backlog`), nicht in diesem Template. Siehe
-> [Task-Management](../task-management.md).
+Vor der Umsetzung stehen Vorgehen, betroffene Dateien, Risiken und Randfälle im
+Task-Plan. Offene Fragen werden nicht durch Annahmen ersetzt.
 
 ## Kontext / Problem
 
-{{warum-ist-das-feature-noetig}}
+Beschreibe hier das belegte Problem und die betroffenen Nutzer oder Komponenten.
 
 ## Ziel
 
-{{gewuenschtes-ergebnis}}
+Formuliere hier das überprüfbare Ergebnis.
 
 ## Anforderungen
 
-- {{anforderung-1}}
+- Anforderung mit Quelle oder Verweis
 
 ## Akzeptanzkriterien
 
-- [ ] {{messbares-kriterium-1}}
-- [ ] {{messbares-kriterium-2}}
+- [ ] Beobachtbares, prüfbares Kriterium
 
-## Nicht im Scope
+## Nicht im Umfang
 
-- {{bewusst-ausgeschlossen}}
+- Ausdrücklich ausgeschlossene Änderung
 
 ## Randbedingungen
 
-- {{technik-zeit-abhaengigkeiten}}
+- Bestätigte technische Einschränkung oder Abhängigkeit
 
 ## Referenzen
 
-- `docs/SPECS.md`
-- `docs/architecture.md`
+- `docs/requirements/REQUIREMENTS.md`
+- `docs/specs/`

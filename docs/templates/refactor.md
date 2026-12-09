@@ -1,39 +1,31 @@
-# Refactoring: {{titel}}
-
-Vor einer Umsetzung erstelle einen Plan im Feld `--plan` des Backlog-Tasks oder
-ergänze ihn direkt im Task. Er umfasst betroffene Dateien, Vorgehen, Risiken und
-Randfälle. Der Plan gehört nicht nach `docs/SPECS.md`. Nur der Haupt-Agent klärt
-offene Fragen mit dem Menschen; Subagenten fragen nicht.
-
-> Die eigentlichen Tasks werden im Task-Management-Tool **backlog.md** abgelegt
-> (CLI `backlog`). Siehe [Task-Management](../task-management.md).
+# Refactoring-Aufgabe
 
 ## Ausgangslage
 
-{{aktueller-zustand}}
+Beschreibe den bestätigten technischen Zustand und die betroffenen Bereiche.
 
 ## Ziel
 
-{{angestrebte-verbesserung}}
+Nenne die gewünschte interne Verbesserung, ohne Außenverhalten zu ändern.
 
-## Scope
+## Umfang
 
-- {{umfang}}
+- Änderung innerhalb des festgelegten Umfangs
 
-## Nicht im Scope
+## Nicht im Umfang
 
-- {{nicht-im-umfang}}
+- Ausgeschlossene Änderung
 
 ## Risiken
 
-- {{risiken}}
+- Risiko und geeignete Prüfung
 
 ## Akzeptanzkriterien
 
-- [ ] Verhalten nach außen unverändert
-- [ ] Alle Tests grün
+- [ ] Verhalten gemäß Anforderungen und Verträgen bleibt unverändert.
+- [ ] Relevante Tests bestehen.
 
 ## Referenzen
 
-- `docs/SPECS.md`
-- `docs/architecture.md`
+- `docs/requirements/REQUIREMENTS.md`
+- `docs/specs/`

@@ -21,7 +21,7 @@ echo "[pre-commit] Link-Check (Markdown, offline)..."
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-mapfile -t files < <(git diff --cached --name-only --diff-filter=ACMR -- '*.md')
+mapfile -t files < <(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -- '*.md')
 if [ "${#files[@]}" -eq 0 ]; then
   echo "[pre-commit] Keine gestagten Markdown-Dateien, Link-Check uebersprungen."
   exit 0

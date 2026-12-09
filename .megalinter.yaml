@@ -34,6 +34,25 @@ APPLY_FIXES: none
 
 # Dateien/Verzeichnisse, die ignoriert werden.
 # .agents/ enthält fremde Skill-Dateien, die nicht zum Projekt gehören.
+#
+# TASK-11: Die vier folgenden Pfade werden bewusst ausgenommen statt
+# umformatiert. Vertragstexte dürfen nicht stillschweigend geändert werden
+# (AGENTS.md, docs/project-start.md):
+# - docs/specs/rest.yaml: EditorConfig-Einrückungen liegen in einem
+#   YAML-Block-Skalar (`description: |`); eine Korrektur ändert den geparsten
+#   Vertragstext, u. a. den byte-genauen WebUI-Timeout-Text.
+# - docs/specs/calculator.wsdl: Attribut-Alignment; Vorlage, aus der TASK-4
+#   später src/backend/wsdl/calculator.wsdl byte-identisch kopiert. Der rote
+#   Test wsdl.test.ts im Worktree von TASK-4 verlangt diese Byte-Identität;
+#   weder Kopie noch Test existieren in main (vorausschauendes Erfordernis
+#   von TASK-4).
+# - docs/PROJECT.md, docs/architecture.md: die 21 Leerzeichen sind
+#   Ausrichtungsspalten eines ASCII-Diagramms im ```text-Block.
+# Hinweis: FILTER_REGEX_EXCLUDE schließt die Dateien von ALLEN MegaLinter-
+# Lintern aus. Für diese Dateitypen ist in NATIVE_LINTERS aber nur
+# EDITORCONFIG_EDITORCONFIG_CHECKER aktiv (MARKDOWN_MARKDOWNLINT ist
+# deaktiviert, kein YAML-/XML-Linter aktiv), daher geht kein weiterer
+# Linter verloren.
 FILTER_REGEX_EXCLUDE: >
   (?x)^(
     \.git/.*
@@ -46,4 +65,8 @@ FILTER_REGEX_EXCLUDE: >
     | var/.*
     | dist/.*
     | coverage/.*
+    | docs/specs/rest\.yaml
+    | docs/specs/calculator\.wsdl
+    | docs/PROJECT\.md
+    | docs/architecture\.md
   )$

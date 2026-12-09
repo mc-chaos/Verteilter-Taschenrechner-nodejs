@@ -2,111 +2,52 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **principles.md**
 
-Verbindliche Arbeitsprinzipien für alle Agenten und Mitwirkenden.
-Rückverweis: [AGENTS.md](../AGENTS.md)
+Diese Prinzipien ergänzen die verbindlichen Regeln in
+[AGENTS.md](../AGENTS.md).
 
-## 1. Ein Kanal zum Menschen
+## 1. Dokumentierte Fakten statt Annahmen
 
-Nur der Haupt-Agent spricht mit dem Menschen. Subagenten stellen keine Fragen
-an den Menschen, auch nicht indirekt über Dateien.
+Fachliche Anforderungen stehen in `docs/requirements/`; Schnittstellenverträge
+stehen in `docs/specs/`. Fehlende Angaben werden als offen markiert und nicht
+als Anforderungen erfunden. Vertragsänderungen benötigen eine dokumentierte
+Entscheidung.
 
-**Konsequenz:** Subagenten melden `Blocked` mit präziser Fehlmeldung. Der
-Haupt-Agent verdichtet offene Punkte zu einer Entscheidungsfrage.
+## 2. Kleinste prüfbare Einheit
 
-## 2. Wissen lebt in Dateien
+Jeder Task hat ein eindeutiges Ergebnis und einzeln prüfbare Abnahmekriterien.
+Ein Task wird einer Rolle und einem Schreibbereich zugeordnet.
 
-Jede Information, die eine späte Session braucht, steht in einer Datei im
-Projektverzeichnis. Chat-Verlauf ist flüchtig und zählt nicht als Übergabe.
+## 3. Spezifikation vor Implementierung
 
-**Konsequenz:** Entscheidungen in ADRs, Aufgaben in `backlog/`, Stand im
-`CHANGELOG.md`, Regeln in `AGENTS.md` und `docs/`. Keine Übergabe nur im Chat.
+Verhalten und Verträge werden vor der Implementierung festgelegt. Tests
+entstehen zuerst und prüfen die festgelegten Anforderungen; sie werden nicht
+nachträglich an die Implementierung angepasst.
 
-## 3. Kleinste prüfbare Einheit
+## 4. Trennung von Implementierung und Prüfung
 
-Jede Aufgabe wird so weit zerlegt, bis ein einzelner Agent sie in einer Session
-abschließen kann — mit eindeutig prüfbarem Ergebnis.
+Implementierung, Tests und Dokumentation haben getrennte Schreibbereiche.
+Befunde gehen an die Rolle zurück, die den betroffenen Bereich verantwortet.
 
-**Konsequenz:** Ein Task, ein Ziel, mindestens ein Akzeptanzkriterium, ein
-Nachweis.
+## 5. Nachvollziehbarkeit
 
-## 4. Nachvollziehbarkeit vor Tempo
+Entscheidungen werden in ADRs dokumentiert; Änderungen gehören zu einem Task.
+Gate-Befunde nennen Prüfkommando, Ergebnis und betroffene Dateien. Dauerhafte
+Nachweise liegen unter `docs/nachweise/`.
 
-Jede Entscheidung hat einen Datensatz, jede Änderung einen Task, jeder Task
-einen Nachweis.
+## 6. Projektlokale Werkzeuge
 
-**Konsequenz:** Task-ID im Branch/PR, ADR bei Grundsatzentscheidungen,
-Commit-Historie und Checks als Beleg. Task und Dokumentation verweisen in beide
-Richtungen: Der Task nennt Dokumentation über `--doc` und Quellen über `--ref`;
-ADRs, PDRs und `docs/SPECS.md` nennen die auslösende Task-ID. Für
-`CHANGELOG.md` als Release-Dokumentation gilt diese Rückverlinkung nicht.
+Node.js und npm bilden den Laufzeit- und Paketmanager-Stack. TypeScript wird
+mit `strict` geprüft; ESLint, Prettier und Vitest werden projektlokal genutzt.
+Globale Installationen sind nicht zulässig.
 
-## 5. Trennung von Herstellen und Prüfen
+## 7. Keine Gate-Manipulation
 
-Wer etwas baut, prüft es nicht allein. Wer prüft, hat es nicht gebaut.
+Tests, Schwellenwerte oder Hooks werden nicht übersprungen oder abgeschwächt,
+um einen Lauf grün erscheinen zu lassen. Ein nicht ausführbarer Gate wird
+offen gemeldet und nicht als bestanden dargestellt.
 
-**Konsequenz:** Review durch eine andere Person oder einen separaten Agenten.
-Der Autor merged nicht allein auf Basis eigener Prüfung. Der Orchestrator darf
-eigene Änderungen nicht selbst freigeben; für sie müssen Judge und Review
-zwingend delegiert werden.
+## 8. Bewusste Kompromisse
 
-## 6. Spec vor Code
-
-Erst Spezifikation, dann Vertrag, dann Test, dann Implementierung.
-
-**Konsequenz:** Anforderungen in `docs/SPECS.md`, Schnittstellen in
-`docs/architecture.md`, Test vor Implementierung (TDD).
-
-## 7. Ein Zweig, eine Rolle
-
-Schreibrechte sind räumlich begrenzt. Ein Zweig gehört genau einer Rolle.
-
-**Konsequenz:** Schreibbereiche in `docs/workflow.md` (Abschnitt 7); niemand
-ändert Dateien außerhalb seines Bereichs. Konflikte werden als Task übergeben,
-nicht still mitgeändert.
-
-## 8. Keine Annahmen über das Ziel
-
-Fehlt eine Information, wird sie erfragt — nicht erfunden.
-
-**Konsequenz:** Bei Unklarheit stoppen und fragen. Keine stillen Annahmen in
-Code, Doku oder Task-Beschreibung.
-
-## 9. Bewusste Kompromisse und Messwerte
-
-Ein bewusster Kompromiss wird im Code mit einem Kommentar dieser Form markiert:
-
-```text
-shortcut: {{grenze}}, {{wann-hochstufen}}
-```
-
-Ein solcher Kommentar dokumentiert eine Entscheidung und ist für sich genommen
-kein Mangel. Ebenso werden keine Ersparnis- oder Verbesserungszahlen behauptet,
-wenn dafür keine gemessene Baseline vorliegt.
-
-## Anti-Ziele
-
-Das Vorhaben ist gescheitert, auch wenn der Code läuft, wenn:
-
-- der Mensch mehrfach dieselbe Auskunft geben muss, weil sie nicht dokumentiert
-  wurde,
-- Tasks ohne Abnahmekriterien existieren,
-- Tests nachträglich an die Implementierung angepasst wurden,
-- Entscheidungen nur im Chat existieren,
-- ein Agent außerhalb seiner Hoheit geschrieben hat,
-- das Ergebnis ohne den Menschen nicht startbar ist,
-- niemand belegen kann, warum eine Technologie gewählt wurde.
-
-## Gate-Manipulation
-
-Unzulässig und ein roter Vorfall:
-
-- Tests lockern, überspringen oder mit geänderten Schwellenwerten ausführen,
-- Coverage-Ausnahmen ohne dokumentierte Entscheidung hinzufügen,
-- Nachweise aus einem anderen Lauf oder Stand verwenden,
-- Hooks mit `--no-verify` umgehen (Ausnahme nur auf ausdrückliche Anweisung des
-  Menschen, dokumentiert),
-- ein Prüfvotum behaupten, ohne es als Datei abzulegen,
-- den eigenen Task-Status selbst setzen,
-- Skills oder Werkzeuge ohne Eintrag installieren.
-
-**Konsequenz:** roter Vorfall. Arbeit stoppt, Eskalation an den Menschen.
+Ein dokumentierter Kompromiss benennt seine Grenze, den Grund und die
+Bedingung, unter der er neu bewertet wird. Nicht gemessene Verbesserungen
+werden nicht als Zahlen behauptet.

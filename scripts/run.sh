@@ -21,8 +21,8 @@ cleanup() {
   for pid in "${PIDS[@]:-}"; do
     kill -TERM "$pid" 2>/dev/null || true
   done
-  local i alive
-  for i in 1 2 3 4 5; do
+  local _ alive
+  for _ in 1 2 3 4 5; do
     alive=0
     for pid in "${PIDS[@]:-}"; do
       kill -0 "$pid" 2>/dev/null && alive=1
@@ -59,8 +59,10 @@ fi
 backend_pid=""
 frontend_pid=""
 if command -v npx >/dev/null 2>&1; then
-  npx tsx src/backend/src/index.ts </dev/null & backend_pid=$!
-  npx tsx src/frontend/src/index.ts </dev/null & frontend_pid=$!
+  npx tsx src/backend/src/index.ts </dev/null &
+  backend_pid=$!
+  npx tsx src/frontend/src/index.ts </dev/null &
+  frontend_pid=$!
   PIDS+=("$backend_pid" "$frontend_pid")
 else
   log "WARN: npx fehlt — Backend/Frontend werden nicht gestartet (degradiert)."
