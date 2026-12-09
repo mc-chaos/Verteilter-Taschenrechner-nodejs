@@ -46,6 +46,10 @@ APPLY_FIXES: none
 #   Test wsdl.test.ts im Worktree von TASK-4 verlangt diese Byte-Identität;
 #   weder Kopie noch Test existieren in main (vorausschauendes Erfordernis
 #   von TASK-4).
+# - src/backend/wsdl/calculator.wsdl: byte-identische Kopie der ausgenommenen
+#   Vorlage docs/specs/calculator.wsdl. Ihre Abweichungen sind dieselben wie
+#   in der Vorlage; ein Umformatieren bräche die Byte-Identität (TASK-4-AC #1,
+#   geprüft durch tests/unit/backend/wsdl.test.ts) und ist ausgeschlossen.
 # - docs/PROJECT.md, docs/architecture.md: die 21 Leerzeichen sind
 #   Ausrichtungsspalten eines ASCII-Diagramms im ```text-Block.
 # Hinweis: FILTER_REGEX_EXCLUDE schließt die Dateien von ALLEN MegaLinter-
@@ -67,6 +71,7 @@ FILTER_REGEX_EXCLUDE: >
     | coverage/.*
     | docs/specs/rest\.yaml
     | docs/specs/calculator\.wsdl
+    | src/backend/wsdl/calculator\.wsdl
     | docs/PROJECT\.md
     | docs/architecture\.md
   )$
