@@ -1,7 +1,7 @@
 # Übergabe — Verteilter-Taschenrechner-nodejs
 
-Stand: 9. Dezember 2026. Diese Datei ersetzt eine Übergabe im Chat. Sie liegt im
-Schreibbereich der Rolle backlog, weil die Dokumentationsrollen keine
+Stand: 9. Dezember 2026, Sitzung beendet. Diese Datei ersetzt eine Übergabe im Chat.
+Sie liegt im Schreibbereich der Rolle backlog, weil die Dokumentationsrollen keine
 Sitzungsübergaben schreiben dürfen.
 
 ## Stand des Projekts
@@ -16,29 +16,43 @@ Sitzungsübergaben schreiben dürfen.
 - TASK-1 (Spezifikation und Projektdoku): gemerged, Status Done, Merge-Commit a8bc1b2.
 - TASK-2 (Toolchain): gemerged, Status Done, Merge-Commit 579054b. Nach dem Merge in main geprüft: npm ci, lint, typecheck, build und format:check grün.
 - TASK-3 (Betrieb): gemerged, Status Done, Merge-Commit 61c0cb2.
-- TASK-4 (Backend): Worktree und Branch M1/task-4-backend angelegt, Prover-Vorlauf gestartet.
-- TASK-5 (Frontend-Kern): Worktree und Branch M1/task-5-frontend angelegt, Prover-Vorlauf gestartet. Titel und Abnahmekriterien auf den Frontend-Kern begrenzt.
-- TASK-9 (WebUI): Worktree und Branch M1/task-9-webui angelegt. Der Prover-Vorlauf ist blockiert: Das Schreibwerkzeug verweigert das Anlegen von Testdateien im Worktree.
+- TASK-4 (Backend, Branch M1/task-4-backend): Prover hat rote Tests geliefert und im Worktree committet. Sechs Testdateien unter tests/unit/backend. Der rote Lauf ist belegt: fünf Suiten scheitern an fehlenden Modulen, die WSDL-Prüfung an fehlender Datei. Der Smith muss implementieren.
+- TASK-5 (Frontend-Kern, Branch M1/task-5-frontend): Prover hat rote Tests geliefert und im Worktree committet. Fünf Testdateien unter tests/unit/frontend. Der rote Lauf ist belegt. Der Smith muss implementieren.
+- TASK-9 (WebUI, Branch M1/task-9-webui): Der Prover-Vorlauf ist blockiert, es liegt keine Testdatei vor. Der Prover hat die Schnittstelle entworfen und die Texte geprüft; die Ergebnisse stehen in dieser Übergabe.
 - TASK-6, TASK-7, TASK-8, TASK-10: nicht begonnen.
 
-## Offene Entscheidungen
+## Schnittstellen, die der Smith umsetzen muss
 
-- Sitzungswurzel: Die Schreibmuster der Rollen sind in der Host-Konfiguration auf worktrees/** verankert und greifen nur, wenn die Sitzung in der Projektwurzel läuft. In der letzten Sitzung lief sie im Workspace-Wurzelverzeichnis, wodurch die Prover-Lane blockiert wurde. Entweder wird die Sitzung in der Projektwurzel gestartet, oder die Muster werden zusätzlich mit **/-Präfix verankert.
-- Ob die drei Umsetzungs-Lanes (Backend, Frontend-Kern, WebUI) parallel weiterlaufen sollen.
+Backend (aus den roten Tests):
+- src/backend/src/calculator.ts: calculate(a, b, op) mit BigInt, Ganzzahldivision mit Restverwerfung, RangeError bei unbekanntem Operator.
+- src/backend/src/faults.ts: ClientFault und ServerFault mit faultCode soap:Client beziehungsweise soap:Server.
+- src/backend/src/service.ts: createCalculateHandler(deps) liefert eine Funktion, die ausschliesslich {status: accepted} zurückgibt. Reihenfolge: Validierung, dann Datenbank-Write, dann MQTT-Publish, dann Ack. Bei Validierungsfehler ClientFault ohne Write und ohne Publish; bei Datenbankfehler ServerFault ohne Publish; ein Ausfall des Brokers ist nicht fatal.
+- src/backend/wsdl/calculator.wsdl: byte-identisch mit docs/specs/calculator.wsdl.
+
+Frontend-Kern (aus den roten Tests):
+- src/frontend/src/result-store.ts: createResultStore() mit getLatest(), getLastSeq(), update().
+- src/frontend/src/soap-calculator.ts: calculate() mit Zeitüberschreitung von 5000 ms.
+- src/frontend/src/history-repository.ts: fetchPage() mit beforeSeq und limit.
+- src/frontend/src/mqtt-subscriber.ts: startResultSubscriber(client, store) mit Topic taschenrechner/result, QoS 1 und Verwerfung von Duplikaten und ungültigen Payloads.
+- src/frontend/src/app.ts: createApp() mit den REST-Endpunkten der Spezifikation.
+
+WebUI (vom Prover entworfen, noch ohne Test):
+- Die Polling- und Anzeigelogik als reines Modul ohne DOM-Zugriffe, damit sie ohne DOM-Testumgebung prüfbar ist.
+- Die Texte der Oberfläche in genau einer Datei.
 
 ## Bekannte Fallen
 
-- Schreibhoheit der Agenten wird über Pfadmuster relativ zur Sitzungswurzel geprüft.
-- Zu Sitzungsbeginn ist das Arbeitsverzeichnis die Projektwurzel, nicht der Workroot (Regel in AGENTS.md, seit dem Merge von TASK-1 in main).
-- Der Pfad eines Unix-Sockets darf 107 Byte nicht überschreiten; das Socket-Verzeichnis liegt unter der Git-Wurzel des Haupt-Checkouts, nicht in einem Worktree.
+- Die Schreibmuster der Rollen sind in der Host-Konfiguration auf worktrees/** verankert und greifen nur, wenn die Sitzung in der Projektwurzel läuft. Die letzte Sitzung lief im Workspace-Wurzelverzeichnis; dort hat der Host das Schreibwerkzeug verweigert, und zwei Prover-Lanes haben ihre Testdateien über die Shell angelegt. Das umgeht die Schreibschranke und ist ein Befund dieses Tests.
+- Zu Sitzungsbeginn ist das Arbeitsverzeichnis die Projektwurzel, nicht der Workroot (Regel in AGENTS.md).
+- Die Worktrees von TASK-4 und TASK-5 stehen auf dem Stand vor dem Merge von TASK-1 und enthalten deshalb noch nicht docs/specs. Vor der Smith-Arbeit ist main in beide Worktrees zu mergen.
+- Die Testhilfe tests/unit/backend/spec-source.ts liest die Spezifikation aus dem Haupt-Checkout. Nach dem Merge von main in den Worktree ist sie auf den lokalen Pfad docs/specs umzustellen.
+- Die Spezifikation legt keine DOM-IDs fest. Die WebUI verwendet die IDs des Referenzprojekts: operand-a, operand-b, operator, submit, result-text, history-list, history-message.
+- Der Timeout-Text lautet byte-genau: Keine Antwort vom Backend — bitte erneut versuchen. (Gedankenstrich U+2014, ohne Anführungszeichen.)
+- Für die WebUI gilt: keine DOM-Testumgebung (kein jsdom), die Wurzel-Manifeste sind für die Umsetzungs-Lanes gesperrt.
+- Der Pfad eines Unix-Sockets darf 107 Byte nicht überschreiten; das Socket-Verzeichnis liegt unter der Git-Wurzel des Haupt-Checkouts.
 - Container-Mounts brauchen ein SELinux-Label.
 - Der Sicherheitsagent blockiert Aufträge und Schreibvorgänge mit wörtlichen IP-Adressen in URLs oder mit Dateinamen von Umgebungsdateien.
 - Es gibt kein Git-Remote; integriert wird lokal mit git merge --no-ff.
-- scripts/run.sh startet die Node-Prozesse, die ohne src/ aus TASK-4 und TASK-5 nicht laufen können; der Degradationspfad ist geprüft.
-- Die Wurzel-Manifeste (package.json, package-lock.json, tsconfig*.json, eslint.config.js, .prettierrc.json) sind für die drei Umsetzungs-Lanes gesperrt. Fehlt eine Abhängigkeit, wird das ein eigener Task.
-- Für die WebUI gilt: keine DOM-Testumgebung (kein jsdom). Die Polling- und Anzeigelogik muss als reines Modul ohne DOM-Zugriffe prüfbar sein; die DOM-Elemente werden über die ausgelieferte HTML-Datei geprüft.
-- Die Spezifikation legt keine DOM-IDs fest. Die WebUI verwendet die IDs des Referenzprojekts: operand-a, operand-b, operator, submit, result-text, history-list, history-message.
-- Der Timeout-Text lautet byte-genau: Keine Antwort vom Backend — bitte erneut versuchen. (Gedankenstrich U+2014, ohne Anführungszeichen.)
 
 ## Umgebung
 
@@ -49,9 +63,9 @@ Sitzungsübergaben schreiben dürfen.
 
 ## Nächste Schritte
 
-1. Sitzung in der Projektwurzel starten oder die Schreibmuster verankern.
-2. Prover-Vorlauf für TASK-4, TASK-5 und TASK-9 abschließen (rote Tests mit Nachweis).
-3. Smith-Lanes für TASK-4, TASK-5 und TASK-9 parallel starten, jeweils im eigenen Worktree.
+1. Sitzung in der Projektwurzel starten: cd /home/sbrechmann/opencode/opencode-slim-test/Verteilter-Taschenrechner-nodejs
+2. main in die Worktrees von TASK-4 und TASK-5 mergen, danach tests/unit/backend/spec-source.ts auf den lokalen Pfad umstellen.
+3. Smith-Lanes für TASK-4 und TASK-5 parallel starten; Prover-Vorlauf für TASK-9 wiederholen.
 4. Gates je Task: Validator, Judge, Review, dann Merge nach main.
 5. TASK-8 (Betriebssicherheit und Rollen-Hook) durch warden, danach Hooks installieren.
 6. TASK-7 mit Vertrags- und Abnahmetests AC-1 bis AC-8, dann TASK-6 Doku-Abgleich inklusive ADR-001-Update und Testlauf unter Node 24, dann TASK-10 Abhängigkeitsprüfung.
