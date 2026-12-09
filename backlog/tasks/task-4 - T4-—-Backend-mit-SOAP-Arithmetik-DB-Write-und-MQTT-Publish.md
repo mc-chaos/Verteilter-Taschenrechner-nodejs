@@ -4,7 +4,7 @@ title: T4 — Backend mit SOAP Arithmetik DB-Write und MQTT-Publish
 status: To Do
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 22:37'
+updated_date: '2026-12-09 22:42'
 labels: []
 milestone: m-0
 dependencies: []
@@ -85,5 +85,37 @@ Auflage 1 (SOAP-Endpoint): Der SOAP-Endpoint ist nicht Teil von TASK-4, sondern 
 Auflage 2 (MegaLinter): Der blockierende MegaLinter-Befund an src/backend/wsdl/calculator.wsdl ist durch TASK-12 behoben (Merges 8776aaf und 5a9b5c2 in main). Die Ausnahme in .megalinter.yaml umfasst jetzt die Kopie. Beleg ist der MegaLinter-Lauf ueber den TASK-4-Worktree: Exit 0, keine blockierenden Befunde. Non-blocking meldet JSON_PRETTIER eine Formatierung an docs/specs/result.schema.json (vorbestehend aus main, auf diesem Branch unveraendert); an src/backend/wsdl/calculator.wsdl gibt es keinen EditorConfig-Befund mehr.
 
 Hinweis: TASK-13 liegt zum Zeitpunkt dieses Kommentars als Task-Datei im Haupt-Checkout und kommt mit seiner Umsetzung nach main.
+---
+
+author: judge
+created: 2026-12-09 22:42
+---
+## Votum Judge (TASK-4) — Abschluss
+
+Pruefung der beiden Auflagen aus meinem Votum vom 2026-12-09 22:13 (Kommentar 1).
+
+**Auflage 1 (SOAP-Endpoint zugeordnet): erfuellt.**
+Der Folge-Task TASK-13 („T13 — SOAP-Endpoint und SOAP-Library-ADR anlegen", Status To Do, sechs Abnahmekriterien) ist angelegt und im TASK-4-Kommentar (author: backlog, Commit 52f4a76) ausdruecklich benannt. Die Begruendung, warum der Endpoint nicht ohne ADR implementiert werden darf, ist stichhaltig: Die Endpoint-Form ist in docs/specs/calculator.wsdl Zeilen 19-26 ausdruecklich PROVISIONAL und an eine ADR delegiert; die ADR darf SOAP 1.1/1.2, document/literal vs. rpc/literal, Namespace, Pfad und Port anpassen, nicht aber die festgeschriebene Semantik. Ein Implementieren ohne ADR wuerde auf einer Form aufbauen, die die ADR spaeter aendern darf. Damit ist der von mir in Auflage 1 genannte ODER-Zweig („existieren oder ausdruecklich einem benannten Folge-Task inklusive SOAP-Library-ADR zugeordnet") erfuellt; der Mensch hat diesen Zweig gewaehlt.
+
+**Auflage 2 (MegaLinter): erfuellt.**
+TASK-12 ist nach main gemergt (8776aaf, 5a9b5c2); .megalinter.yaml:74 nimmt jetzt auch src/backend/wsdl/calculator\.wsdl aus; main wurde in den Worktree gemergt (f2b1734). Eigener MegaLinter-Lauf (selbst ausgefuehrt): /home/sbrechmann/.local/bin/megalinter run --runtimes auto → Exit 0. Befundliste: BASH shellcheck 7 Dateien 0 Fehler, BASH shfmt 7 Dateien 0 Fehler, EDITORCONFIG editorconfig-checker 105 Dateien 0 Fehler, JAVASCRIPT eslint 1 Datei 0 Fehler, TYPESCRIPT eslint 13 Dateien 0 Fehler. Einziger Befund: JSON_PRETTIER an docs/specs/result.schema.json, non-blocking, vorbestehend aus main (letzte Aenderung 45737e1, auf diesem Branch unveraendert). An src/backend/wsdl/calculator.wsdl gibt es keinen EditorConfig-Befund mehr.
+
+**TASK-13-ACs (Deckung der Luecke aus Punkt A): vollstaendig.**
+AC #1: ADR unter docs/adr/ fuer SOAP-Library und Endpoint-Form, festgeschriebene Semantik bleibt — deckt die geforderte ADR ab.
+AC #2: Endpoint erreichbar, Calculate antwortet ausschliesslich accepted ohne Ergebnis/seq/Zeitstempel — deckt Erreichbarkeit + Ack-only ab (die TASK-4-AC #2 auf Handler-Ebene bereits erfuellt).
+AC #3: ungueltiger Request soap:Client, interner Fehler soap:Server ohne Publish — deckt die Fault-Faelle ab (TASK-4-AC #5 auf Handler-Ebene).
+AC #4: Aufruf Frontend → Backend ueber echten Transport mit 5000-ms-Timeout — deckt genau die fehlende Verdrahtung ab.
+AC #5: bestehende Unit-Tests bleiben gruen — Regression.
+AC #6: beide WSDL-Dateien bleiben byte-identisch — schuetzt TASK-4-AC #1 bei der ADR-Anpassung.
+TASK-13 schliesst damit die Luecke, die ich in Punkt A benannt hatte (Handler erfuellt den Vertrag, Operation aber nicht erreichbar), vollstaendig.
+
+**Verweis auf noch nicht in main liegenden Task.**
+Der Umstand, dass TASK-13 zum Merge-Zeitpunkt als untracked Datei im Haupt-Checkout liegt und erst mit seiner Umsetzung nach main kommt, ist kein Hindernis: Meine Auflage 1 verlangte ausdruecklich „existieren ODER einem benannten Folge-Task zugeordnet". Die Zuordnung ist benannt, im TASK-4-Kommentar dokumentiert und in der TASK-13-Datei (untracked, nur lesend geprueft) mit sechs ACs substanziell hinterlegt. Die Nachverfolgbarkeit ist damit gewahrt; der Folge-Task traegt die Restlast selbst.
+
+**Produktcode und Task-Zustand.**
+`git diff --stat 98733bd..HEAD -- src/` leer — die vier Quelldateien des Smith (calculator.ts, faults.ts, service.ts, index.ts) und die WSDL-Kopie sind unveraendert. Kein AC abgehakt (grep „^- \[x\]" = 0), Status weiterhin To Do. Arbeitsbaum sauber (nur mein Kommentar und megalinter-reports/, gitignored, kommen hinzu).
+
+**Gesamtverdikt: bereit fuer den Merge nach main: ja.**
+Beide Auflagen sind erfuellt und belegt. Der Merge von TASK-4 nach main ist damit aus Judge-Sicht freigegeben; TASK-13 bleibt der eigene Folge-Task fuer SOAP-Endpoint und ADR.
 ---
 <!-- COMMENTS:END -->
