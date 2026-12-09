@@ -1,10 +1,10 @@
 ---
 id: TASK-5
 title: T5 — Frontend-Kern mit REST Ergebnis-Speicher MQTT-Subscriber und History
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 22:38'
+updated_date: '2026-12-09 22:42'
 labels: []
 milestone: m-0
 dependencies: []
@@ -20,12 +20,12 @@ Frontend-Dienst mit REST-Schnittstelle statischer WebUI Ergebnis-Speicher MQTT-S
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 POST /api/calculation antwortet 202 mit status requestId und baselineSeq und validiert vor dem Backend-Kontakt
-- [ ] #2 GET /api/result liefert 200 mit Payload oder 204 ohne Body
-- [ ] #3 GET /api/history liefert maximal zehn Eintraege absteigend nach seq und ohne das aktuelle Ergebnis
-- [ ] #4 Das Fehlerformat entspricht exakt der Spezifikation mit code field und reason
-- [ ] #5 Die Unit-Tests des Frontends laufen gruen
-- [ ] #6 Der Ergebnis-Speicher und der MQTT-Subscriber des Frontends arbeiten gemaess Spezifikation
+- [x] #1 POST /api/calculation antwortet 202 mit status requestId und baselineSeq und validiert vor dem Backend-Kontakt
+- [x] #2 GET /api/result liefert 200 mit Payload oder 204 ohne Body
+- [x] #3 GET /api/history liefert maximal zehn Eintraege absteigend nach seq und ohne das aktuelle Ergebnis
+- [x] #4 Das Fehlerformat entspricht exakt der Spezifikation mit code field und reason
+- [x] #5 Die Unit-Tests des Frontends laufen gruen
+- [x] #6 Der Ergebnis-Speicher und der MQTT-Subscriber des Frontends arbeiten gemaess Spezifikation
 <!-- AC:END -->
 
 ## Comments
