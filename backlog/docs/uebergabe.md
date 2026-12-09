@@ -7,9 +7,10 @@ Sitzungsübergaben schreiben dürfen.
 ## Stand des Projekts
 
 - Repository: /home/sbrechmann/opencode/opencode-slim-test/Verteilter-Taschenrechner-nodejs
-- Branch main, kein Remote, Hooks noch nicht installiert.
+- Branch main, kein Remote, Hooks sind installiert (autohook hat Symlinks in .git/hooks gesetzt; core.hooksPath ist nicht gesetzt).
 - Meilenstein M1 "Walking Skeleton" mit zehn Tasks (TASK-1 bis TASK-10).
 - main enthält: Template-Initialimport, verbindliche AGENTS.md, Backlog, Spezifikation und Projektdoku (TASK-1), Toolchain (TASK-2), Betrieb (TASK-3).
+- TASK-11 (Lint- und Format-Befunde) ist inhaltlich fertig: vier Commits auf Branch M1/task-11-lint-format, Gates der Teststufe grün. Kommentar und diese Übergabe liegen uncommittet im Worktree; TASK-11 wartet auf den zweiten Merge.
 
 ## Stand je Task
 
@@ -19,7 +20,9 @@ Sitzungsübergaben schreiben dürfen.
 - TASK-4 (Backend, Branch M1/task-4-backend): Prover hat rote Tests geliefert und im Worktree committet. Sechs Testdateien unter tests/unit/backend. Der rote Lauf ist belegt: fünf Suiten scheitern an fehlenden Modulen, die WSDL-Prüfung an fehlender Datei. Der Smith muss implementieren.
 - TASK-5 (Frontend-Kern, Branch M1/task-5-frontend): Prover hat rote Tests geliefert und im Worktree committet. Fünf Testdateien unter tests/unit/frontend. Der rote Lauf ist belegt. Der Smith muss implementieren.
 - TASK-9 (WebUI, Branch M1/task-9-webui): Der Prover-Vorlauf ist blockiert, es liegt keine Testdatei vor. Der Prover hat die Schnittstelle entworfen und die Texte geprüft; die Ergebnisse stehen in dieser Übergabe.
-- TASK-6, TASK-7, TASK-8, TASK-10: nicht begonnen.
+- TASK-11 (Lint- und Format-Befunde, Branch M1/task-11-lint-format): inhaltlich abgeschlossen, Status In Progress. Vier Commits: adb7157 (warden, ShellCheck/shfmt), 45737e1 (governance, EditorConfig), b375167 (orchestrator, AGENTS.md-Einrückung), 79562ff (warden, Hook-Fix). Abnahmekriterien im Task kommentiert. Offen sind nur der backlog-Commit (Doku) und der zweite Merge.
+- TASK-8 (Betriebssicherheit und Rollen-Hook): offen für den restlichen Teil. Der Hook-Fix 79562ff aus TASK-11 deckt die Nicht-ASCII-Pfade ab; der Rollen-Hook-Befund F1 und die Betriebssicherheits-Kriterien bleiben.
+- TASK-6, TASK-7, TASK-10: nicht begonnen.
 
 ## Schnittstellen, die der Smith umsetzen muss
 
@@ -53,6 +56,8 @@ WebUI (vom Prover entworfen, noch ohne Test):
 - Container-Mounts brauchen ein SELinux-Label.
 - Der Sicherheitsagent blockiert Aufträge und Schreibvorgänge mit wörtlichen IP-Adressen in URLs oder mit Dateinamen von Umgebungsdateien.
 - Es gibt kein Git-Remote; integriert wird lokal mit git merge --no-ff.
+- Die Hooks sind installiert und prüfen jeden Commit: Lint und Format, Hygiene, Secret-Scan, Typos, Markdown-Links und Rollen-Scope. Ein Commit kann daran scheitern.
+- Die Hooks laufen über einen relativen Symlink aus dem Haupt-Checkout. Eine Änderung an .githooks/ im Worktree wirkt erst nach dem Merge nach main.
 
 ## Umgebung
 
@@ -64,11 +69,14 @@ WebUI (vom Prover entworfen, noch ohne Test):
 ## Nächste Schritte
 
 1. Sitzung in der Projektwurzel starten: cd /home/sbrechmann/opencode/opencode-slim-test/Verteilter-Taschenrechner-nodejs
-2. main in die Worktrees von TASK-4 und TASK-5 mergen, danach tests/unit/backend/spec-source.ts auf den lokalen Pfad umstellen.
-3. Smith-Lanes für TASK-4 und TASK-5 parallel starten; Prover-Vorlauf für TASK-9 wiederholen.
-4. Gates je Task: Validator, Judge, Review, dann Merge nach main.
-5. TASK-8 (Betriebssicherheit und Rollen-Hook) durch warden, danach Hooks installieren.
-6. TASK-7 mit Vertrags- und Abnahmetests AC-1 bis AC-8, dann TASK-6 Doku-Abgleich inklusive ADR-001-Update und Testlauf unter Node 24, dann TASK-10 Abhängigkeitsprüfung.
+2. Merge 1: Branch M1/task-11-lint-format mit den vier Commits nach main mergen (git merge --no-ff). Damit liegt der Hook-Fix 79562ff in main; vorher wirkt er nicht.
+3. backlog-Commit im Worktree setzen (TASK-11-Kommentar und diese Übergabe). Dieser Commit ist zugleich der end-to-end-Nachweis für den Hook-Fix an einem echten Index mit Em-Dash-Dateinamen.
+4. Merge 2: den backlog-Commit nach main mergen.
+5. main in die Worktrees von TASK-4 und TASK-5 mergen, danach tests/unit/backend/spec-source.ts auf den lokalen Pfad umstellen.
+6. Smith-Lanes für TASK-4 und TASK-5 parallel starten; Prover-Vorlauf für TASK-9 wiederholen.
+7. Gates je Task: Validator, Judge, Review, dann Merge nach main.
+8. TASK-8 restlicher Teil durch warden: Rollen-Hook-Befund F1 und Betriebssicherheit (Broker-Bind-Adresse, Doppelstart-Sperre).
+9. TASK-7 mit Vertrags- und Abnahmetests AC-1 bis AC-8, dann TASK-6 Doku-Abgleich inklusive ADR-001-Update und Testlauf unter Node 24, dann TASK-10 Abhängigkeitsprüfung.
 
 ## Prüfbefehle
 
