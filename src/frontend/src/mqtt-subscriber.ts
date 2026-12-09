@@ -41,6 +41,7 @@ export function startResultSubscriber(
     }
     const result = parseResult(payload);
     if (result === null) {
+      console.log("MQTT-Ergebnis verworfen: ungültiger Payload");
       return;
     }
     if (result.seq > store.getLastSeq()) {

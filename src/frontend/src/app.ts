@@ -6,6 +6,7 @@ import express from "express";
 import type { ErrorRequestHandler } from "express";
 import type { ResultStore } from "./result-store.js";
 import type { HistoryRepository } from "./history-repository.js";
+import { SOAP_TIMEOUT_MS, withTimeout } from "./soap-calculator.js";
 import type { CalculationRequest, SoapCalculator } from "./soap-calculator.js";
 
 const UUID_V4_PATTERN =
@@ -49,7 +50,7 @@ export function createApp({ soap, history, store }: AppDependencies) {
 
     const baselineSeq = store.getLastSeq();
     try {
-      await soap.calculate(validation.request);
+      await withTimeout(soap.calculate(validation.request), SOAP_TIMEOUT_MS);
     } catch {
       res.status(502).json({ error: { code: "BACKEND_UNAVAILABLE" } });
       return;
