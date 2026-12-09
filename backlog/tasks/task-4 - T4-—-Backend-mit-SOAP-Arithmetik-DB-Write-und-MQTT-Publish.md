@@ -1,10 +1,10 @@
 ---
 id: TASK-4
 title: T4 — Backend mit SOAP Arithmetik DB-Write und MQTT-Publish
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 22:42'
+updated_date: '2026-12-09 22:45'
 labels: []
 milestone: m-0
 dependencies: []
@@ -20,12 +20,12 @@ Backend-Dienst gemaess WSDL und Spezifikation inklusive Rechenkern und Reihenfol
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Die WSDL-Datei unter src/backend/wsdl ist byte-identisch mit docs/specs/calculator.wsdl
-- [ ] #2 Die Operation Calculate antwortet ausschliesslich mit status accepted und traegt kein Ergebnis
-- [ ] #3 Der Rechenkern nutzt BigInt mit Ganzzahldivision und wirft RangeError bei unbekanntem Operator
-- [ ] #4 Ein DB-Write erfolgt vor dem MQTT-Publish und der Publish vor dem SOAP-Ack
-- [ ] #5 Schemaverstoesse erzeugen soap:Client und interne Fehler erzeugen soap:Server ohne Publish
-- [ ] #6 Die Unit-Tests des Backends laufen gruen
+- [x] #1 Die WSDL-Datei unter src/backend/wsdl ist byte-identisch mit docs/specs/calculator.wsdl
+- [x] #2 Die Operation Calculate antwortet ausschliesslich mit status accepted und traegt kein Ergebnis
+- [x] #3 Der Rechenkern nutzt BigInt mit Ganzzahldivision und wirft RangeError bei unbekanntem Operator
+- [x] #4 Ein DB-Write erfolgt vor dem MQTT-Publish und der Publish vor dem SOAP-Ack
+- [x] #5 Schemaverstoesse erzeugen soap:Client und interne Fehler erzeugen soap:Server ohne Publish
+- [x] #6 Die Unit-Tests des Backends laufen gruen
 <!-- AC:END -->
 
 ## Comments
