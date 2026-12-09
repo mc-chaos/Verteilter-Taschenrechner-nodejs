@@ -38,6 +38,26 @@ bleiben gesperrt, und der Hook prüft zusätzlich den `Role:`-Trailer.
 
 Das ist die vollständige Liste.
 
+### Sitzungsbeginn: Arbeitsverzeichnis ist die Projektwurzel
+
+Zu Beginn jeder Sitzung und bei jeder Fortsetzung stellt der Orchestrator die
+Git-Wurzel des Software-Projekts fest und arbeitet von dort aus. Er bleibt
+nicht im Workroot, in dem die Sitzung eventuell gestartet wurde.
+
+- Die Projektwurzel ist der gemeinsame Bezugspunkt für alle Pfade in Aufträgen,
+  Prüfungen und Rückmeldungen.
+- Jeder delegierte Befehl erhält die Projektwurzel als Arbeitsverzeichnis.
+- Worktrees liegen unter `<Projektwurzel>/worktrees/` und werden von der
+  Projektwurzel aus adressiert.
+- Der Grund ist nicht kosmetisch: Die Schreibhoheit der Rollen wird im Host
+  über Pfadmuster geprüft, die relativ zur Sitzungswurzel ausgewertet werden.
+  Arbeitet der Orchestrator im Workroot statt in der Projektwurzel, greifen
+  die Muster für ein Projekt in einem Unterverzeichnis nicht.
+- Stellt der Host keine Möglichkeit bereit, das Arbeitsverzeichnis zu wechseln,
+  übergibt der Orchestrator die Projektwurzel explizit als Arbeitsverzeichnis
+  jedes Auftrags und bittet den Menschen, die Sitzung in der Projektwurzel zu
+  starten.
+
 ### Der Orchestrator führt keine Befehle aus, die Zustand ändern
 
 Der Orchestrator hat **keine Shell für schreibende Befehle**. Er führt weder
