@@ -1,10 +1,10 @@
 ---
 id: TASK-11
 title: T11 — Lint- und Format-Befunde beheben
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09 18:42'
-updated_date: '2026-12-09 20:45'
+updated_date: '2026-12-09 20:47'
 labels: []
 milestone: m-0
 dependencies: []
