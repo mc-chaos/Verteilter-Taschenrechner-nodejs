@@ -4,7 +4,7 @@ title: T3 — Betrieb fuer DB MQ und Skripte
 status: In Progress
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 01:18'
+updated_date: '2026-12-09 17:56'
 labels: []
 milestone: m-0
 dependencies: []
@@ -59,5 +59,11 @@ Beobachtungen des Validators (nicht blockierend): (1) run.sh:62-63 startet Node-
 Commit 067a0a1: Trailer Role: warden vorhanden; alle 24 geänderten Pfade (config/, scripts/, .githooks/, .gitignore, .editorconfig, .megalinter.yaml, opencode.jsonc) liegen in warden-Schreibhoheit.
 
 Merge-Freigabe: Ja — TASK-3 darf gemerged werden.
+---
+
+author: paladin
+created: 2026-12-09 17:56
+---
+Devil und Review (paladin): Freigabe zum Merge JA. Unter dem erklaerten Vertrauensmodell (kein Remote, nur Loopback, rootless, kein Mehrnutzerbetrieb) liegt keine ausbeutbare Schwachstelle vor. Die Vorgaben sind korrekt umgesetzt: PostgreSQL nur ueber Unix-Socket mit Trust-Auth und ohne TCP, Broker nur ueber die Loopback-Adresse, Images per Digest gepinnt, kein eval, kein rm -rf, keine unquotierten Variablen. Befunde: F1 Der Rollen-Hook erbt bei fehlendem Role-Trailer die Rolle des Vorgaenger-Commits, wodurch die dokumentierte Ablehnung praktisch nie greift. F2 run.sh hat keinen Startschutz, ein zweiter Start ersetzt Container ohne Besitzpruefung. F3 Die Bind-Adresse des Brokers ist per Umgebungsvariable uebersteuerbar und wird nicht validiert. Entscheidung: F1 und F3 werden vor dem Merge behoben, F2 wird als bekannte Einschraenkung dokumentiert und als Folgetask angelegt. Weitere Hinweise ohne Blocker: Broker lauscht im Container auf alle Adressen und ist nur ueber die Host-Veroeffentlichung abgesichert, Container haben kein Neustartverhalten und keinen Healthcheck, die Beispiel-Umgebungsdatei konnte der Pruefer wegen einer Zugriffsschranke nicht einsehen.
 ---
 <!-- COMMENTS:END -->
