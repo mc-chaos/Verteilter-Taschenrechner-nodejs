@@ -126,7 +126,14 @@ describe("createSoapCalculator — echter Transport zum Backend", () => {
     await expect(calculator.calculate(REQUEST)).resolves.toBeUndefined();
     expect(backend.received.length).toBe(1);
     const sent = backend.received[0];
-    expect(sent.soapAction).toBe("urn:taschenrechner:calculator:v1#Calculate");
+    // SOAP 1.1 schreibt den SOAPAction-Header quoted vor; node-soap sendet
+    // den WSDL-Wert deshalb in Anführungszeichen. Wir strippen genau die
+    // umschließenden Quotes und vergleichen gegen den WSDL-Wert
+    // (soap:operation soapAction). Ein fehlender oder falscher Wert fällt
+    // weiterhin auf: die strikte Gleichheit gegen die WSDL-Referenz bleibt.
+    expect(sent.soapAction).toBeDefined();
+    const unquotedAction = sent.soapAction?.replace(/^"(.*)"$/, "$1");
+    expect(unquotedAction).toBe("urn:taschenrechner:calculator:v1#Calculate");
     expect(sent.body).toContain("CalculateRequest");
     expect(extractTag(sent.body, "requestId")).toBe(REQUEST_ID);
     expect(extractTag(sent.body, "operandA")).toBe("3");
