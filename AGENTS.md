@@ -83,7 +83,7 @@ unverändert: Worktree und Branch gehören zur Rolle, die die Datei schreibt.
 | Rolle | Schreibrecht | Agent |
 | --- | --- | --- |
 | `orchestrator` | `AGENTS.md` | `orchestrator` |
-| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/` | `chronicler`, `documenter` |
+| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `skills-lock.json` | `chronicler`, `documenter` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` | `smith` |
 | `prover` | `tests/**` | `prover` |
 | `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
@@ -130,7 +130,9 @@ Verbindlich:
 
 - Der Orchestrator schaetzt seinen Kontextverbrauch mit. Er arbeitet nicht
   weiter, wenn er die Grenze erreicht, sondern schreibt die Uebergabe.
-- Die Uebergabe ist eine Datei `docs/uebergabe.md` im Projekt, kein Chat-Text.
+- Die Uebergabe ist eine Datei `backlog/docs/uebergabe.md` im Projekt, kein
+  Chat-Text. Sie liegt im Schreibbereich der Rolle `backlog`, weil die
+  Dokumentationsrollen keine Sitzungsuebergaben schreiben duerfen.
 - Sie nennt: den Stand je Task, die naechsten Schritte, die offenen
   Entscheidungen, die bekannten Fallen und die Befehle, mit denen der
   Zustand pruefbar ist.
@@ -209,6 +211,9 @@ Details: [docs/security.md](docs/security.md).
 
 - Agents und Agent Skills **ausschließlich** im Projektverzeichnis `.agents/`
   ablegen (z. B. `.agents/skills/<skill-name>/`).
+- Die Lock-Datei der Skills (`skills-lock.json`) gehört zur selben Rolle wie
+  `.agents/`: zur `governance`. Wer Skills hinzufügt oder entfernt, pflegt
+  beide Dateien im selben Commit.
 - **Keine LLM-spezifischen Verzeichnisse** wie `.claude/`, `.cursor/`,
   `.github/copilot/` o. Ä. versionieren.
 - Lokale LLM-Konfiguration (`.claude/`, `.opencode/`) ist **nicht portabel**:
