@@ -23,7 +23,7 @@ if ! command -v typos > /dev/null 2>&1; then
 fi
 
 mapfile -t files < <(
-  git diff --cached --name-only --diff-filter=ACMR \
+  git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR \
     | grep -E '\.(md|py|sh|yml|yaml|toml|json|ts|tsx|js|jsx|go|rs|java|kt|c|h|cpp|sql)$' \
     || true
 )

@@ -63,54 +63,54 @@ One JSON object per computed calculation, validated against
 ## 4. I-5 — publish contract (Backend-Service)
 
 1. Publish happens **after** the DB insert is committed and **before** the
-   SOAP acknowledgement is returned (processing order: system-spec §6.2).
+    SOAP acknowledgement is returned (processing order: system-spec §6.2).
 2. QoS 1, retain `false`, topic `taschenrechner/result`, payload per §3.
 3. Publish failure (broker down, timeout): logged to stdout, **not** fatal —
-   the DB record stays committed and the SOAP acknowledgement is still sent
-   (AC-8: with the broker stopped, DB records continue to be written while no
-   result reaches the browser; FR-16: failure isolation). The UI times out
-   after 10 s (FR-10).
+    the DB record stays committed and the SOAP acknowledgement is still sent
+    (AC-8: with the broker stopped, DB records continue to be written while no
+    result reaches the browser; FR-16: failure isolation). The UI times out
+    after 10 s (FR-10).
 4. The Backend-Service publishes nothing else on any topic.
 
 ## 5. I-6 — subscribe contract (Frontend-Service)
 
 1. Subscribes to `taschenrechner/result` with QoS 1 at startup. Broker
-   unavailable at startup must not prevent the Frontend-Service from starting
-   or from serving the existing history (FR-16); subscription is retried in
-   the background.
+    unavailable at startup must not prevent the Frontend-Service from starting
+    or from serving the existing history (FR-16); subscription is retried in
+    the background.
 2. Volatile result store: `{ latest: Result | null, lastSeq: integer }`,
-   initialised to `{ null, 0 }` at every process start. Nothing is persisted
-   (FR-15: no current result after restart; retain=false guarantees no stale
-   delivery).
+    initialised to `{ null, 0 }` at every process start. Nothing is persisted
+    (FR-15: no current result after restart; retain=false guarantees no stale
+    delivery).
 3. **Deduplication (§5.5):** on a message, parse and validate against
-   `result.schema.json`; invalid payload → discard + stdout log. Valid
-   payload with `seq > lastSeq` → store as `latest`, set `lastSeq = seq`.
-   `seq <= lastSeq` → discard (QoS 1 duplicate or out-of-order delivery).
+    `result.schema.json`; invalid payload → discard + stdout log. Valid
+    payload with `seq > lastSeq` → store as `latest`, set `lastSeq = seq`.
+    `seq <= lastSeq` → discard (QoS 1 duplicate or out-of-order delivery).
 4. `GET /api/result` (I-1) serves `latest`; the store is the only source of
-   the current result. The Frontend-Service never computes a result itself
-   and never reconstructs history from MQTT (NFR-07, FR-14).
-   **Result-to-request assignment (revision TASK-53, Devil D-01; TASK-57,
-   Devil R2-01):** the store and this endpoint are correlation-agnostic —
-   they serve the newest valid payload by `seq`, with no requestId filter.
-   The assignment "which submission does this result answer" is made
-   exclusively by the WebUI: it displays a polled payload only when the
-   active submission holds its own server-side acceptance (its POST returned
-   REST 202) AND exact `requestId` equality AND `seq > baselineSeq`
+    the current result. The Frontend-Service never computes a result itself
+    and never reconstructs history from MQTT (NFR-07, FR-14).
+    **Result-to-request assignment (revision TASK-53, Devil D-01; TASK-57,
+    Devil R2-01):** the store and this endpoint are correlation-agnostic —
+    they serve the newest valid payload by `seq`, with no requestId filter.
+    The assignment "which submission does this result answer" is made
+    exclusively by the WebUI: it displays a polled payload only when the
+    active submission holds its own server-side acceptance (its POST returned
+    REST 202) AND exact `requestId` equality AND `seq > baselineSeq`
     (rest.yaml polling protocol). A payload whose `requestId`
-   belongs to an earlier submission is never displayed as the answer to a
-   newer one, regardless of `seq` order or delivery time; and a held record
-   whose `requestId` is reused by a new submission that received 502 is never
-   displayed either (no acceptance — Devil R2-01 case C).
+    belongs to an earlier submission is never displayed as the answer to a
+    newer one, regardless of `seq` order or delivery time; and a held record
+    whose `requestId` is reused by a new submission that received 502 is never
+    displayed either (no acceptance — Devil R2-01 case C).
 5. **Reconnect and missed-message behaviour is delegated** (REQUIREMENTS §11 item 7, ADR
-   project implementation decision). Constraints to preserve:
-   - after reconnect or restart, no stale result is presented as current
-     (FR-15, §5.4);
-   - dedup by `seq` keeps working across reconnects within a process lifetime;
-   - a message missed while the subscriber is down does not corrupt the
-     history (the DB remains the authoritative history source, FR-14) and
-     does not block subsequent results;
-   - frontend startup and history display stay independent of broker
-     availability (FR-16).
+    project implementation decision). Constraints to preserve:
+    - after reconnect or restart, no stale result is presented as current
+      (FR-15, §5.4);
+    - dedup by `seq` keeps working across reconnects within a process lifetime;
+    - a message missed while the subscriber is down does not corrupt the
+      history (the DB remains the authoritative history source, FR-14) and
+      does not block subsequent results;
+    - frontend startup and history display stay independent of broker
+      availability (FR-16).
 
 ## 6. Format choice and rationale
 

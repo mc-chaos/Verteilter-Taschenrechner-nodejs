@@ -130,15 +130,15 @@ Eine Regel, die nur in einer Markdown-Datei steht, wird nicht eingehalten.
 Deshalb wird sie an drei Stellen erzwungen:
 
 1. **Hook:** `.githooks/hooks/pre-commit/060-role-write-scope` liest den
-   `Role:`-Trailer der Commit-Nachricht und lehnt jeden Commit ab, dessen
-   Pfade außerhalb der Schreibhoheit dieser Rolle liegen. Für
-   `Role: orchestrator` ist genau eine Datei erlaubt: `AGENTS.md`.
+    `Role:`-Trailer der Commit-Nachricht und lehnt jeden Commit ab, dessen
+    Pfade außerhalb der Schreibhoheit dieser Rolle liegen. Für
+    `Role: orchestrator` ist genau eine Datei erlaubt: `AGENTS.md`.
 2. **Test-Gate:** Der Validator prüft, dass kein Commit eine Datei ändert,
-   deren Rolle nicht die des Committers ist.
+    deren Rolle nicht die des Committers ist.
 3. **Host-Berechtigungen:** Der Orchestrator bekommt im Host `deny` auf
-   alle Schreibwerkzeuge außer `edit` und `write` auf `AGENTS.md`, und
-   `deny` auf jede schreibende Shell. Das ist die einzige nicht umgehbare
-   Schranke und muss in der Umgebung eingerichtet werden, nicht im Projekt.
+    alle Schreibwerkzeuge außer `edit` und `write` auf `AGENTS.md`, und
+    `deny` auf jede schreibende Shell. Das ist die einzige nicht umgehbare
+    Schranke und muss in der Umgebung eingerichtet werden, nicht im Projekt.
 
 ### Projekt-Übergabe bei Kontextverlust
 

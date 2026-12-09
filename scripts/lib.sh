@@ -11,8 +11,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 _main_root=""
 if _common_dir="$(git -C "$SCRIPT_DIR" rev-parse --git-common-dir 2>/dev/null)"; then
   case "$_common_dir" in
-    /*) _main_root="$(dirname "$_common_dir")" ;;
-    *)  _main_root="$(cd "$SCRIPT_DIR" && cd "$(dirname "$_common_dir")" && pwd)" ;;
+  /*) _main_root="$(dirname "$_common_dir")" ;;
+  *) _main_root="$(cd "$SCRIPT_DIR" && cd "$(dirname "$_common_dir")" && pwd)" ;;
   esac
 fi
 if [ -z "$_main_root" ]; then
@@ -45,11 +45,17 @@ PG_DATA_DIR="${PG_DATA_DIR:-${MAIN_ROOT}/tmp/pgdata}"
 
 # Socket-Datei und Pfadlänge (107-Byte-Grenze für AF_UNIX sun_path).
 PG_SOCKET_FILE="${PGHOST}/.s.PGSQL.${PGPORT}"
+# PG_SOCKET_LEN wird in doctor.sh und smoke-runtime.sh (gesourced) gelesen,
+# nicht in lib.sh selbst — daher die SC2034-Ausnahme statt einer Löschung.
+# shellcheck disable=SC2034
 PG_SOCKET_LEN="$(printf '%s' "$PG_SOCKET_FILE" | wc -c)"
 
 # --- Helfer ------------------------------------------------------------------
 log() { printf '[%s] %s\n' "${SCRIPT_NAME:-lib}" "$*"; }
-die() { printf 'FEHLER: %s\n' "$*" >&2; exit 1; }
+die() {
+  printf 'FEHLER: %s\n' "$*" >&2
+  exit 1
+}
 
 require_podman() {
   command -v podman >/dev/null 2>&1 || die "podman ist nicht installiert (oder nicht im PATH)."
@@ -93,7 +99,7 @@ start_mqtt() {
     "$MOSQUITTO_IMAGE"
 }
 
-stop_pg()   { podman rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true; }
+stop_pg() { podman rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true; }
 stop_mqtt() { podman rm -f "$MQTT_CONTAINER" >/dev/null 2>&1 || true; }
 
 # psql_in_container: psql läuft im Container und verbindet sich über den
@@ -113,8 +119,8 @@ psql_in_container_stdin() {
 
 # wait_pg_ready: wartet bis der PostgreSQL-Socket Verbindungen annimmt.
 wait_pg_ready() {
-  local i
-  for i in $(seq 1 60); do
+  local _
+  for _ in $(seq 1 60); do
     if [ -S "$PG_SOCKET_FILE" ] && pg_running; then
       if psql_in_container -Atc 'SELECT 1' >/dev/null 2>&1; then
         return 0

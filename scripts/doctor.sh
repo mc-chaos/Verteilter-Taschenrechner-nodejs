@@ -7,11 +7,26 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib.sh
 source "$SCRIPT_DIR/lib.sh"
 
-oks=0; failures=0; warnings=0; skipped=0
-ok()   { echo "[ok]   $1"; oks=$((oks + 1)); }
-na()   { echo "[n/a]  $1"; skipped=$((skipped + 1)); }
-warn() { echo "[warn] $1"; warnings=$((warnings + 1)); }
-fail() { echo "[fail] $1"; failures=$((failures + 1)); }
+oks=0
+failures=0
+warnings=0
+skipped=0
+ok() {
+  echo "[ok]   $1"
+  oks=$((oks + 1))
+}
+na() {
+  echo "[n/a]  $1"
+  skipped=$((skipped + 1))
+}
+warn() {
+  echo "[warn] $1"
+  warnings=$((warnings + 1))
+}
+fail() {
+  echo "[fail] $1"
+  failures=$((failures + 1))
+}
 
 # Repository-Root (aktueller Checkout: Worktree oder Haupt-Checkout).
 repo_root=""
@@ -20,7 +35,11 @@ if git -C "$SCRIPT_DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
 fi
 
 echo "== Startprobe =="
-[ -n "$repo_root" ] && ok "Git-Repository ($repo_root)" || fail "kein Git-Repository"
+if [ -n "$repo_root" ]; then
+  ok "Git-Repository ($repo_root)"
+else
+  fail "kein Git-Repository"
+fi
 
 echo "== Node.js =="
 if command -v node >/dev/null 2>&1; then
@@ -30,7 +49,8 @@ if command -v node >/dev/null 2>&1; then
     engines_node="$(node -p 'try{const e=require(process.argv[1]).engines;e&&e.node||""}catch(_){""}' "$repo_root/package.json" 2>/dev/null || true)"
     if [ -n "$engines_node" ]; then
       engine_major="$(printf '%s' "$engines_node" | grep -oE '[0-9]+' | head -n1)"
-      actual_major="${node_ver#v}"; actual_major="${actual_major%%.*}"
+      actual_major="${node_ver#v}"
+      actual_major="${actual_major%%.*}"
       if [ -n "$engine_major" ] && [ "$actual_major" -ge "$engine_major" ] 2>/dev/null; then
         ok "node erfüllt engines ($engines_node)"
       else
@@ -75,15 +95,15 @@ if [ -n "$repo_root" ]; then
   configured_hooks="$(git -C "$repo_root" config --get core.hooksPath 2>/dev/null || true)"
   if [ -n "$configured_hooks" ]; then
     case "$configured_hooks" in
-      /*) hooks_path="$configured_hooks" ;;
-      *)  hooks_path="$repo_root/$configured_hooks" ;;
+    /*) hooks_path="$configured_hooks" ;;
+    *) hooks_path="$repo_root/$configured_hooks" ;;
     esac
     ok "core.hooksPath gesetzt ($configured_hooks)"
   else
     hooks_path="$(git -C "$repo_root" rev-parse --git-path hooks)"
     case "$hooks_path" in
-      /*) ;;
-      *)  hooks_path="$repo_root/$hooks_path" ;;
+    /*) ;;
+    *) hooks_path="$repo_root/$hooks_path" ;;
     esac
     warn "core.hooksPath nicht gesetzt (Standard: $hooks_path)"
   fi

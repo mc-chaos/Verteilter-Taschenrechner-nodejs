@@ -21,7 +21,7 @@ Ein Task ist startbar, wenn:
 4. Schreibbereich und betroffene Quellen bekannt sind,
 5. Testart und Nachweis benannt sind,
 6. Abhängigkeiten abgeschlossen oder ausdrücklich als Voraussetzung markiert
-   sind,
+    sind,
 7. keine offene Entscheidung eine sichere Bearbeitung verhindert.
 
 Tasks, die mehrere Rollenbereiche umfassen, werden aufgeteilt.

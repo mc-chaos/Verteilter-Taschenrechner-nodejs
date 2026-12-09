@@ -21,7 +21,7 @@ Vier Deployables bilden das System:
   Berechnungsanfragen über REST entgegen, ruft das Backend über SOAP auf,
   liest den Verlauf direkt aus PostgreSQL und empfängt MQTT-Ergebnisse.
 2. **Backend**: führt die Berechnung aus, schreibt den Datensatz in PostgreSQL,
-   veröffentlicht das Ergebnis über MQTT und quittiert den SOAP-Aufruf.
+    veröffentlicht das Ergebnis über MQTT und quittiert den SOAP-Aufruf.
 3. **PostgreSQL**: speichert jeden berechneten Datensatz dauerhaft.
 4. **Mosquitto**: transportiert Ergebnisse vom Backend zum Frontend.
 

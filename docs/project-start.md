@@ -23,12 +23,12 @@ stille Vertragsänderung ist unzulässig.
 Die Reihenfolge lautet **Test → Judge → Devil → Review → Merge**:
 
 1. Validator führt relevante Tests und Qualitätsprüfungen aus und legt den
-   Nachweis im Task ab.
+    Nachweis im Task ab.
 2. Judge prüft Abnahmekriterien und Nachweise.
 3. Devil prüft Gegenargumente und Fehlermöglichkeiten.
 4. Review prüft Änderung und Sicherheitsaspekte.
 5. Integration erfolgt lokal mit `git merge --no-ff`, wenn alle Gates grün
-   sind. Ein Pull Request ist mangels Git-Remote nicht verfügbar.
+    sind. Ein Pull Request ist mangels Git-Remote nicht verfügbar.
 
 Der Orchestrator führt weder Prüfungen aus noch schreibt er außerhalb seiner
 festgelegten Hoheit.
