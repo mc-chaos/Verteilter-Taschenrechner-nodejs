@@ -34,8 +34,9 @@ async function boot(
   } = {}
 ) {
   const store = overrides.store ?? createResultStore();
-  const soap: SoapCalculator =
-    overrides.soap ?? { calculate: vi.fn(async () => {}) };
+  const soap: SoapCalculator = overrides.soap ?? {
+    calculate: vi.fn(async () => {}),
+  };
   const history = overrides.history ?? fakeHistory([]);
   const server = await startServer(createApp({ soap, history, store }));
   servers.push(server);
@@ -130,26 +131,126 @@ describe("POST /api/calculation — Annahme (202)", () => {
 
 describe("POST /api/calculation — Validierung vor Backend-Kontakt (400)", () => {
   const cases = [
-    { name: "operandA 0", body: validRequest({ operandA: 0 }), field: "operandA", reason: "out_of_range" },
-    { name: "operandB 0", body: validRequest({ operandB: 0 }), field: "operandB", reason: "out_of_range" },
-    { name: "operandA 10000", body: validRequest({ operandA: 10000 }), field: "operandA", reason: "out_of_range" },
-    { name: "operandB 10000", body: validRequest({ operandB: 10000 }), field: "operandB", reason: "out_of_range" },
-    { name: "operandA negativ", body: validRequest({ operandA: -1 }), field: "operandA", reason: "out_of_range" },
-    { name: "operandA nichtnumerisch", body: validRequest({ operandA: "abc" }), field: "operandA", reason: "not_integer" },
-    { name: "operandB Dezimalzahl", body: validRequest({ operandB: 2.5 }), field: "operandB", reason: "not_integer" },
-    { name: "operandA numerischer String statt Zahl", body: validRequest({ operandA: "3" }), field: "operandA", reason: "not_integer" },
-    { name: "operandA leer", body: validRequest({ operandA: "" }), field: "operandA", reason: "missing" },
-    { name: "operandB leer", body: validRequest({ operandB: "" }), field: "operandB", reason: "missing" },
-    { name: "operandA fehlt", body: without(validRequest(), "operandA"), field: "operandA", reason: "missing" },
-    { name: "operandB fehlt", body: without(validRequest(), "operandB"), field: "operandB", reason: "missing" },
-    { name: "operator fehlt", body: without(validRequest(), "operator"), field: "operator", reason: "missing" },
-    { name: "operator leer", body: validRequest({ operator: "" }), field: "operator", reason: "missing" },
-    { name: "operator unbekannt", body: validRequest({ operator: "%" }), field: "operator", reason: "unknown_operator" },
-    { name: "requestId fehlt", body: without(validRequest(), "requestId"), field: "requestId", reason: "not_uuid" },
-    { name: "requestId keine UUID", body: validRequest({ requestId: "not-a-uuid" }), field: "requestId", reason: "not_uuid" },
-    { name: "requestId in Großbuchstaben", body: validRequest({ requestId: REQUEST_ID.toUpperCase() }), field: "requestId", reason: "not_uuid" },
-    { name: "requestId ist keine UUID v4", body: validRequest({ requestId: "3f2b8c1e-9d4a-1f6b-8c2e-1a5d7e9f0b3c" }), field: "requestId", reason: "not_uuid" },
-    { name: "unerwartete zusätzliche Eigenschaft", body: validRequest({ unexpected: "x" }), field: "body", reason: "unexpected_property" },
+    {
+      name: "operandA 0",
+      body: validRequest({ operandA: 0 }),
+      field: "operandA",
+      reason: "out_of_range",
+    },
+    {
+      name: "operandB 0",
+      body: validRequest({ operandB: 0 }),
+      field: "operandB",
+      reason: "out_of_range",
+    },
+    {
+      name: "operandA 10000",
+      body: validRequest({ operandA: 10000 }),
+      field: "operandA",
+      reason: "out_of_range",
+    },
+    {
+      name: "operandB 10000",
+      body: validRequest({ operandB: 10000 }),
+      field: "operandB",
+      reason: "out_of_range",
+    },
+    {
+      name: "operandA negativ",
+      body: validRequest({ operandA: -1 }),
+      field: "operandA",
+      reason: "out_of_range",
+    },
+    {
+      name: "operandA nichtnumerisch",
+      body: validRequest({ operandA: "abc" }),
+      field: "operandA",
+      reason: "not_integer",
+    },
+    {
+      name: "operandB Dezimalzahl",
+      body: validRequest({ operandB: 2.5 }),
+      field: "operandB",
+      reason: "not_integer",
+    },
+    {
+      name: "operandA numerischer String statt Zahl",
+      body: validRequest({ operandA: "3" }),
+      field: "operandA",
+      reason: "not_integer",
+    },
+    {
+      name: "operandA leer",
+      body: validRequest({ operandA: "" }),
+      field: "operandA",
+      reason: "missing",
+    },
+    {
+      name: "operandB leer",
+      body: validRequest({ operandB: "" }),
+      field: "operandB",
+      reason: "missing",
+    },
+    {
+      name: "operandA fehlt",
+      body: without(validRequest(), "operandA"),
+      field: "operandA",
+      reason: "missing",
+    },
+    {
+      name: "operandB fehlt",
+      body: without(validRequest(), "operandB"),
+      field: "operandB",
+      reason: "missing",
+    },
+    {
+      name: "operator fehlt",
+      body: without(validRequest(), "operator"),
+      field: "operator",
+      reason: "missing",
+    },
+    {
+      name: "operator leer",
+      body: validRequest({ operator: "" }),
+      field: "operator",
+      reason: "missing",
+    },
+    {
+      name: "operator unbekannt",
+      body: validRequest({ operator: "%" }),
+      field: "operator",
+      reason: "unknown_operator",
+    },
+    {
+      name: "requestId fehlt",
+      body: without(validRequest(), "requestId"),
+      field: "requestId",
+      reason: "not_uuid",
+    },
+    {
+      name: "requestId keine UUID",
+      body: validRequest({ requestId: "not-a-uuid" }),
+      field: "requestId",
+      reason: "not_uuid",
+    },
+    {
+      name: "requestId in Großbuchstaben",
+      body: validRequest({ requestId: REQUEST_ID.toUpperCase() }),
+      field: "requestId",
+      reason: "not_uuid",
+    },
+    {
+      name: "requestId ist keine UUID v4",
+      body: validRequest({ requestId: "3f2b8c1e-9d4a-1f6b-8c2e-1a5d7e9f0b3c" }),
+      field: "requestId",
+      reason: "not_uuid",
+    },
+    {
+      name: "unerwartete zusätzliche Eigenschaft",
+      body: validRequest({ unexpected: "x" }),
+      field: "body",
+      reason: "unexpected_property",
+    },
   ];
 
   it.each(cases)(
@@ -176,7 +277,11 @@ describe("POST /api/calculation — Validierung vor Backend-Kontakt (400)", () =
     });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({
-      error: { code: "VALIDATION_FAILED", field: "body", reason: "malformed_json" },
+      error: {
+        code: "VALIDATION_FAILED",
+        field: "body",
+        reason: "malformed_json",
+      },
     });
     expect(soap.calculate).not.toHaveBeenCalled();
   });

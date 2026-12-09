@@ -9,7 +9,7 @@ import {
   type MqttClientLike,
 } from "../../../src/frontend/src/mqtt-subscriber.js";
 import { createResultStore } from "../../../src/frontend/src/result-store.js";
-import { makeResult, OTHER_REQUEST_ID, REQUEST_ID, RESULT_TOPIC } from "./helpers.js";
+import { makeResult, OTHER_REQUEST_ID, RESULT_TOPIC } from "./helpers.js";
 
 interface FakeMqttClient extends MqttClientLike {
   subscriptions: Array<{ topic: string; opts: { qos: 1 } }>;
@@ -112,17 +112,44 @@ describe("MQTT-Subscriber — ungültige Payloads", () => {
   delete withoutResult.result;
   const cases = [
     { name: "kein JSON", payload: "das ist kein JSON" },
-    { name: "Pflichtfeld result fehlt", payload: JSON.stringify(withoutResult) },
+    {
+      name: "Pflichtfeld result fehlt",
+      payload: JSON.stringify(withoutResult),
+    },
     { name: "seq 0 (Minimum 1)", payload: JSON.stringify({ ...base, seq: 0 }) },
-    { name: "seq nicht ganzzahlig", payload: JSON.stringify({ ...base, seq: 1.5 }) },
+    {
+      name: "seq nicht ganzzahlig",
+      payload: JSON.stringify({ ...base, seq: 1.5 }),
+    },
     { name: "operandA 0", payload: JSON.stringify({ ...base, operandA: 0 }) },
-    { name: "operandB 10000", payload: JSON.stringify({ ...base, operandB: 10000 }) },
-    { name: "unbekannter Operator", payload: JSON.stringify({ ...base, operator: "%" }) },
-    { name: "zusätzliche Eigenschaft", payload: JSON.stringify({ ...base, extra: true }) },
-    { name: "requestId keine UUID", payload: JSON.stringify({ ...base, requestId: "kein-uuid" }) },
-    { name: "timestamp kein Zeitstempel", payload: JSON.stringify({ ...base, timestamp: "keine-zeit" }) },
-    { name: "result als String", payload: JSON.stringify({ ...base, result: "7" }) },
-    { name: "result außerhalb des Bereichs", payload: JSON.stringify({ ...base, result: 99980002 }) },
+    {
+      name: "operandB 10000",
+      payload: JSON.stringify({ ...base, operandB: 10000 }),
+    },
+    {
+      name: "unbekannter Operator",
+      payload: JSON.stringify({ ...base, operator: "%" }),
+    },
+    {
+      name: "zusätzliche Eigenschaft",
+      payload: JSON.stringify({ ...base, extra: true }),
+    },
+    {
+      name: "requestId keine UUID",
+      payload: JSON.stringify({ ...base, requestId: "kein-uuid" }),
+    },
+    {
+      name: "timestamp kein Zeitstempel",
+      payload: JSON.stringify({ ...base, timestamp: "keine-zeit" }),
+    },
+    {
+      name: "result als String",
+      payload: JSON.stringify({ ...base, result: "7" }),
+    },
+    {
+      name: "result außerhalb des Bereichs",
+      payload: JSON.stringify({ ...base, result: 99980002 }),
+    },
   ];
 
   it.each(cases)(

@@ -27,9 +27,7 @@ async function boot(rows: CalculationResult[], failure?: Error) {
   const soap: SoapCalculator = { calculate: vi.fn(async () => {}) };
   const repo = fakeHistory(rows, failure);
   const store = createResultStore();
-  const server = await startServer(
-    createApp({ soap, history: repo, store })
-  );
+  const server = await startServer(createApp({ soap, history: repo, store }));
   servers.push(server);
   return { server, repo, store };
 }
