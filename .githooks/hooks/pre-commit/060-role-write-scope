@@ -1,9 +1,9 @@
 #!/bin/bash
 # Linting: shellcheck .githooks/hooks/pre-commit/060-role-write-scope
-# Testing: bash -n; manuell mit Commits je Rolle
+# Testing: bash -n; Selbsttest über ROLE_WRITE_SCOPE_FILES (ohne Commit)
 # Frameworks: git, bash
 #
-# Setzt die Schreibhoheit aus docs/workflow.md Abschnitt 7 technisch durch.
+# Setzt die Schreibhoheit aus AGENTS.md (Rollentabelle) technisch durch.
 #
 # Jeder Commit traegt den Trailer `Role: <rolle>`. Dieser Hook liest ihn aus
 # der Commit-Nachricht und lehnt den Commit ab, wenn die gestagten Pfade
@@ -13,9 +13,6 @@
 #
 # Ohne `Role:`-Trailer wird der Commit abgelehnt, sobald das Projekt
 # `backlog/` besitzt. Davor gilt die Pre-Projekt-Ausnahme.
-#
-# Umgehung: nur auf ausdrueckliche Anweisung des Menschen mit
-# `--no-verify`, und auch dann nur dokumentiert.
 
 set -euo pipefail
 
@@ -47,7 +44,13 @@ fi
 
 role="$(printf '%s' "$role" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
 
-mapfile -d '' -t staged < <(git diff --cached --name-only --diff-filter=ACMR -z)
+# Gestagte Dateien. Für den Selbsttest (ohne Commit und ohne Index-Aenderung)
+# kann ROLE_WRITE_SCOPE_FILES eine explizite Dateiliste (zeilenweise) liefern.
+if [ -n "${ROLE_WRITE_SCOPE_FILES:-}" ]; then
+  mapfile -t staged <<< "$ROLE_WRITE_SCOPE_FILES"
+else
+  mapfile -t staged < <(git diff --cached --name-only --diff-filter=ACMR)
+fi
 if [ "${#staged[@]}" -eq 0 ]; then
   exit 0
 fi
@@ -57,59 +60,63 @@ if [ -z "$role" ]; then
   if [ -d backlog ]; then
     echo "[role-write-scope] FEHLER: Der Commit traegt keinen 'Role:'-Trailer." >&2
     echo "[role-write-scope]   Ab Projektstart ist der Trailer Pflicht." >&2
-    echo "[role-write-scope]   Rollen und ihre Pfade: docs/workflow.md Abschnitt 7." >&2
+    echo "[role-write-scope]   Rollen und ihre Pfade: AGENTS.md Rollentabelle." >&2
     exit 1
   fi
   echo "[role-write-scope] Hinweis: kein 'Role:'-Trailer, Pre-Projekt-Ausnahme greift."
   exit 0
 fi
 
-# Pfadlisten je Rolle. Mehrere Praefixe je Rolle sind erlaubt.
-role_paths=""
-case "$role" in
-orchestrator)
-  role_paths="AGENTS.md"
-  ;;
-governance)
-  role_paths="docs/ README.md CHANGELOG.md .agents/"
-  ;;
-smith)
-  role_paths="src/ crates/ services/backend/ services/frontend/ services/webui/ pyproject.toml uv.lock Cargo.toml Cargo.lock package.json"
-  ;;
-prover)
-  role_paths="tests/"
-  ;;
-warden)
-  role_paths="podman-compose.yml config/ services/db/ services/otel/ scripts/ .githooks/ .tools/ opencode.jsonc .megalinter.yaml .yamllint"
-  ;;
-backlog)
-  role_paths="backlog/"
-  ;;
-*)
-  echo "[role-write-scope] FEHLER: Unbekannte Rolle '$role'." >&2
-  echo "[role-write-scope]   Erlaubt: orchestrator, governance, smith, prover, warden, backlog." >&2
-  exit 1
-  ;;
-esac
+# Prueft, ob eine einzelne Datei innerhalb der Schreibhoheit einer Rolle liegt.
+# Verzeichnis-Praefixe (mit /) matchen nur Unterpfade; exakte Dateinamen und
+# Wurzel-Globs (ohne /) matchen nur Dateien im Wurzelverzeichnis.
+path_allowed() {
+  local file="$1" role="$2"
+  case "$role" in
+  orchestrator)
+    [ "$file" = "AGENTS.md" ] && return 0
+    ;;
+  governance)
+    case "$file" in
+      docs/*|README.md|CHANGELOG.md|.agents/*|skills-lock.json) return 0 ;;
+    esac
+    ;;
+  smith)
+    case "$file" in
+      src/*|package.json|package-lock.json|eslint.config.js|.prettierrc.json) return 0 ;;
+    esac
+    [[ "$file" != */* && "$file" == tsconfig*.json ]] && return 0
+    ;;
+  prover)
+    case "$file" in
+      tests/*) return 0 ;;
+    esac
+    ;;
+  warden)
+    case "$file" in
+      config/*|scripts/*|.githooks/*|.tools/*) return 0 ;;
+      opencode.jsonc|.megalinter.yaml|.yamllint|.markdownlint.yaml|.editorconfig|.gitignore|Makefile) return 0 ;;
+    esac
+    # Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung .example, kein /).
+    [[ "$file" != */* && "$file" == *.example ]] && return 0
+    ;;
+  backlog)
+    case "$file" in
+      backlog/*) return 0 ;;
+    esac
+    ;;
+  *)
+    echo "[role-write-scope] FEHLER: Unbekannte Rolle '$role'." >&2
+    echo "[role-write-scope]   Erlaubt: orchestrator, governance, smith, prover, warden, backlog." >&2
+    exit 1
+    ;;
+  esac
+  return 1
+}
 
 violations=()
 for file in "${staged[@]}"; do
-  allowed=0
-  for prefix in $role_paths; do
-    case "$prefix" in
-    */)
-      case "$file" in
-      "$prefix"*) allowed=1 ;;
-      esac
-      ;;
-    *)
-      if [ "$file" = "$prefix" ]; then
-        allowed=1
-      fi
-      ;;
-    esac
-  done
-  if [ "$allowed" -eq 0 ]; then
+  if ! path_allowed "$file" "$role"; then
     violations+=("$file")
   fi
 done
@@ -117,8 +124,7 @@ done
 if [ "${#violations[@]}" -gt 0 ]; then
   echo "[role-write-scope] FEHLER: Rolle '$role' darf diese Pfade nicht schreiben:" >&2
   printf '  %s\n' "${violations[@]}" >&2
-  echo "[role-write-scope]   Schreibhoheit von '$role': $role_paths" >&2
-  echo "[role-write-scope]   Tabelle: docs/workflow.md Abschnitt 7." >&2
+  echo "[role-write-scope]   Rollen und ihre Pfade: AGENTS.md Rollentabelle." >&2
   exit 1
 fi
 

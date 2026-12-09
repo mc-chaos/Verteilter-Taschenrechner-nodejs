@@ -1,0 +1,28 @@
+#!/bin/bash
+# Linting: shellcheck .githooks/hooks/post-checkout/010-npm-ci
+# Testing: bash -n; manuell nach git checkout
+# Frameworks: npm (optional)
+#
+# Ohne package.json ist der Hook ein No-Op. Fehler von npm ci werden bewusst
+# geschluckt, damit der Checkout nicht nachtraeglich fehlschlaegt.
+
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+if [ ! -f package.json ]; then
+  exit 0
+fi
+
+if ! command -v npm > /dev/null 2>&1; then
+  echo "[post-checkout] Hinweis: npm fehlt, Abhaengigkeitssync uebersprungen." >&2
+  exit 0
+fi
+
+echo "[post-checkout] Installiere Abhaengigkeiten (npm ci)..."
+if ! npm ci --ignore-scripts --quiet; then
+  echo "[post-checkout] Hinweis: npm ci fehlgeschlagen." >&2
+fi
+
+exit 0

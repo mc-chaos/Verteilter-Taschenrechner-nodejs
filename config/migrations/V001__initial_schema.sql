@@ -1,0 +1,9 @@
+CREATE TABLE calculation (
+  seq BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  request_id UUID NOT NULL UNIQUE,
+  operand_a INTEGER NOT NULL CHECK (operand_a BETWEEN 1 AND 9999),
+  operand_b INTEGER NOT NULL CHECK (operand_b BETWEEN 1 AND 9999),
+  operator TEXT NOT NULL CHECK (operator IN ('+','-','*','/')),
+  result BIGINT NOT NULL CHECK (result BETWEEN -9998 AND 99980001),
+  created_at TIMESTAMPTZ NOT NULL
+);

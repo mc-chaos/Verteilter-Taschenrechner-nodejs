@@ -1,16 +1,15 @@
 #!/bin/bash
 # Linting: shellcheck -x .githooks/hooks/pre-push/020-tag-version-consistency
 # Testing: bash -n; manuell mit gueltigem/ungueltigem Tag
-# Frameworks: python3 (optional), jq (optional), git
+# Frameworks: node (optional), python3 (optional), git
 #
 # Die Versionsquelle ist die erste vorhandene Datei in dieser Reihenfolge:
 #   1. pyproject.toml -> [project].version (python3 + tomllib)
-#   2. package.json   -> .version (jq)
+#   2. package.json   -> .version (node)
 #   3. VERSION        -> erste nichtleere Zeile, Leerraum entfernt
 # Geprueft wird nur, wenn tatsaechlich ein refs/tags/v*-Ref gepusht wird.
 # Fehlt die Quelle oder das noetige Werkzeug, wird der Check mit Hinweis
-# uebersprungen (Exit 0), damit Pushes in sprachneutralen Repos nicht
-# scheitern.
+# uebersprungen (Exit 0).
 
 set -euo pipefail
 
@@ -19,9 +18,6 @@ version=""
 version_source=""
 version_loaded=0
 
-# Liest die Version aus der ersten vorhandenen Quelle. Gibt bei fehlender
-# Quelle, fehlendem Werkzeug oder unlesbarer Version einen Hinweis aus und
-# liefert 1, damit der Aufrufer den Check ueberspringt.
 read_version() {
   local source_file=""
   local version_value=""
@@ -43,11 +39,12 @@ read_version() {
   elif [ -f "$repo_root/package.json" ]; then
     version_source="package.json"
     source_file="$repo_root/package.json"
-    if ! command -v jq > /dev/null 2>&1; then
-      echo "[pre-push] Hinweis: Versionsquelle package.json, aber jq fehlt; Tag-Versionscheck uebersprungen." >&2
+    if ! command -v node > /dev/null 2>&1; then
+      echo "[pre-push] Hinweis: Versionsquelle package.json, aber node fehlt; Tag-Versionscheck uebersprungen." >&2
       return 1
     fi
-    if ! version_value="$(jq -r '.version // empty' "$source_file" 2>/dev/null)"; then
+    if ! version_value="$(node -p 'try{require(process.argv[1]).version||""}catch(_){""}' "$source_file" 2>/dev/null)" \
+      || [ -z "$version_value" ]; then
       echo "[pre-push] Hinweis: Version aus package.json nicht lesbar, Tag-Versionscheck uebersprungen." >&2
       return 1
     fi

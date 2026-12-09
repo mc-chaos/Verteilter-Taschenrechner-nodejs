@@ -8,14 +8,10 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
 
-[*.py]
-indent_size = 4
-max_line_length = 88
-
-[*.{yml,yaml}]
+[*.{ts,tsx,js,mjs,cjs,json}]
 indent_size = 2
 
-[*.json]
+[*.{yml,yaml}]
 indent_size = 2
 
 [*.md]
