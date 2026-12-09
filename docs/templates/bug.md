@@ -1,35 +1,30 @@
-# Bug: {{titel}}
+# Fehleraufgabe
 
-Vor einer Umsetzung erstelle einen Plan im Feld `--plan` des Backlog-Tasks oder
-ergänze ihn direkt im Task. Er umfasst betroffene Dateien, Vorgehen, Risiken und
-Randfälle. Der Plan gehört nicht nach `docs/SPECS.md`. Nur der Haupt-Agent klärt
-offene Fragen mit dem Menschen; Subagenten fragen nicht.
+## Beobachtung
 
-> Die eigentlichen Tasks werden im Task-Management-Tool **backlog.md** abgelegt
-> (CLI `backlog`). Siehe [Task-Management](../task-management.md).
-
-## Beschreibung
-
-{{was-ist-passiert}}
+Beschreibe den tatsächlich aufgetretenen Fehler.
 
 ## Erwartetes Verhalten
 
-{{was-sollte-passieren}}
+Verweise auf die passende Anforderung oder den Schnittstellenvertrag.
 
-## Schritte zur Reproduktion
+## Reproduktion
 
-1. {{schritt-1}}
-2. {{schritt-2}}
+1. Erster reproduzierbarer Schritt
+2. Nächster reproduzierbarer Schritt
 
 ## Umgebung
 
-- {{betriebssystem-version-branch-commit}}
+- Betriebssystem und Version: angeben
+- Branch und geprüfter Stand: angeben
+- Laufzeit: Node.js-Version angeben
 
 ## Akzeptanzkriterien
 
-- [ ] {{bug-tritt-nicht-mehr-auf}}
-- [ ] {{regressionstest-vorhanden}}
+- [ ] Der Fehler ist mit einem reproduzierbaren Test abgedeckt und behoben.
+- [ ] Bestehende relevante Tests bleiben erfolgreich.
 
 ## Referenzen
 
-- `docs/SPECS.md`
+- `docs/requirements/REQUIREMENTS.md`
+- Betroffener Vertrag in `docs/specs/`

@@ -14,8 +14,8 @@ if [ -n "${PGPASSFILE:-}" ]; then
   die "PGPASSFILE ist gesetzt. Trust-Auth über den Unix-Socket verbietet Passwörter."
 fi
 case "$PGHOST" in
-  /*) : ;;   # absoluter Pfad → Unix-Socket-Verzeichnis
-  *)  die "PGHOST=$PGHOST ist kein Unix-Socket-Pfad (TCP-Host nicht erlaubt)." ;;
+/*) : ;; # absoluter Pfad → Unix-Socket-Verzeichnis
+*) die "PGHOST=$PGHOST ist kein Unix-Socket-Pfad (TCP-Host nicht erlaubt)." ;;
 esac
 
 MIGRATIONS_DIR="${MIGRATIONS_DIR:-$SCRIPT_DIR/../config/migrations}"

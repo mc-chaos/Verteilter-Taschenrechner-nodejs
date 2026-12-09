@@ -1,17 +1,17 @@
-# Spezifikationsdelta: Ablage im Task oder als Delta in `docs/SPECS.md`
+# Spezifikationsdelta
 
-- **Task-ID:** `{{task-id}}`
+- **Task-ID:** auslösende Backlog-ID
+- **Betroffener Vertrag:** Dokumentpfad und Abschnitt
 - **Vorher (wortgleich):**
 
-  > {{bisherigen-wortlaut-unverändert-einfügen}}
+  > Bisherigen Wortlaut unverändert einfügen
 
 - **Nachher (vollständig):**
 
-  {{vollständigen-neuen-abschnitt-einfügen}}
+  Vollständigen neuen Abschnitt einfügen
 
-- **Grund:** {{grund}}
-- **Auswirkungen auf Verträge und Tests:**
-  {{auswirkungen}}
+- **Grund:** Begründung der Änderung
+- **Auswirkungen auf Verträge und Tests:** Auswirkungen oder ausdrücklich keine
 
-> Hinweis: Eine stille Neufassung ohne wortgleichen Vorher-Text ist Drift und
-> ein Befund.
+> Eine stille Neufassung ohne wortgleichen Vorher-Text ist Drift und ein
+> Befund.
