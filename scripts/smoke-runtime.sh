@@ -48,7 +48,7 @@ fi
 mkdir -p "$SMOKE_DIR"
 if [ ! -d "$SMOKE_DIR/node_modules/pg" ] || [ ! -d "$SMOKE_DIR/node_modules/mqtt" ]; then
   log "Installiere pg und mqtt nach $SMOKE_DIR ..."
-  ( cd "$SMOKE_DIR" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund pg mqtt >/dev/null 2>&1 )
+  (cd "$SMOKE_DIR" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund pg mqtt >/dev/null 2>&1)
 fi
 
 # Port 1883 muss für den Smoke-Broker frei sein (kein laufender Haupt-Broker).
@@ -69,7 +69,7 @@ start_mqtt
 
 # --- Nachweis 1: DB (Host-Node-22 über Unix-Socket, Trust-Auth) --------------
 DB_CHECK="$SMOKE_DIR/db-check.mjs"
-cat > "$DB_CHECK" <<'NODE'
+cat >"$DB_CHECK" <<'NODE'
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 const { Client } = pg;
@@ -83,7 +83,7 @@ const rid = randomUUID();
 await client.connect();
 const ins = await client.query(
   `INSERT INTO calculation (request_id, operand_a, operand_b, operator, result, created_at)
-   VALUES ($1, 6, 7, '*', 42, now()) RETURNING seq`,
+  VALUES ($1, 6, 7, '*', 42, now()) RETURNING seq`,
   [rid],
 );
 const seq = ins.rows[0].seq;
@@ -98,13 +98,13 @@ if (row.request_id !== rid || row.operand_a !== 6 || row.operand_b !== 7 || row.
 await client.end();
 console.log('NACHWEIS-DB: Host-Node ' + process.version + ' erreicht PostgreSQL über Unix-Socket (Trust-Auth), INSERT+SELECT ok (seq=' + seq + ').');
 NODE
-if ! ( cd "$SMOKE_DIR" && PGHOST="$PGHOST" PGPORT="$PGPORT" PGUSER="$PGUSER" PGDATABASE="$PGDATABASE" node "$DB_CHECK" ); then
+if ! (cd "$SMOKE_DIR" && PGHOST="$PGHOST" PGPORT="$PGPORT" PGUSER="$PGUSER" PGDATABASE="$PGDATABASE" node "$DB_CHECK"); then
   die "DB-Nachweis fehlgeschlagen."
 fi
 
 # --- Nachweis 2: MQTT-Roundtrip (publish + subscribe) ------------------------
 MQTT_CHECK="$SMOKE_DIR/mqtt-check.mjs"
-cat > "$MQTT_CHECK" <<'NODE'
+cat >"$MQTT_CHECK" <<'NODE'
 import mqtt from 'mqtt';
 const url = process.env['MQTT_URL'];
 const topic = 'taschenrechner/result';
@@ -140,7 +140,7 @@ sub.on('message', (t, buf) => {
 });
 sub.on('error', (e) => finish(1, 'MQTT: subscriber-Fehler: ' + e.message));
 NODE
-if ! ( cd "$SMOKE_DIR" && MQTT_URL="$MQTT_URL" node "$MQTT_CHECK" ); then
+if ! (cd "$SMOKE_DIR" && MQTT_URL="$MQTT_URL" node "$MQTT_CHECK"); then
   die "MQTT-Nachweis fehlgeschlagen."
 fi
 
