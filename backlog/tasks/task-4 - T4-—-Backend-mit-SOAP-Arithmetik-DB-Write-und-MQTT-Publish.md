@@ -4,7 +4,7 @@ title: T4 — Backend mit SOAP Arithmetik DB-Write und MQTT-Publish
 status: To Do
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 22:13'
+updated_date: '2026-12-09 22:37'
 labels: []
 milestone: m-0
 dependencies: []
@@ -71,5 +71,19 @@ Der Prover-Lauf (01d8f77) ist durch den Merge von main (4c4681c) ueberholt; die 
 Auflagen (einzeln pruefbar, vor Merge nach main):
 1. SOAP-Endpoint: Die Operation Calculate muss als erreichbarer SOAP-Endpoint existieren oder ausdruecklich einem benannten Folge-Task (inkl. SOAP-Library-ADR) zugeordnet werden, sodass die Task-Beschreibung „Backend-Dienst gemaess WSDL" erfuellt ist.
 2. MegaLinter: Der Befund auf src/backend/wsdl/calculator.wsdl muss vor dem Merge behoben sein — durch Mergen von TASK-12 (FILTER_REGEX_EXCLUDE um die Kopie erweitern), sodass `megalinter run` ueber den Baum Exit 0 liefert. Ohne TASK-12 im Baum ist der TASK-4-Merge blockiert (gruene Checks Pflicht).
+---
+
+author: orchestrator
+created: 2026-12-09 22:37
+---
+Auflagen des Judge-Votums zu TASK-4 erfuellt.
+
+Das Judge-Votum lautet "pass mit Auflagen" (zwei Auflagen). Beide Auflagen sind jetzt erfuellt.
+
+Auflage 1 (SOAP-Endpoint): Der SOAP-Endpoint ist nicht Teil von TASK-4, sondern ausdruecklich dem Folge-Task TASK-13 zugeordnet (Titel "T13 — SOAP-Endpoint und SOAP-Library-ADR anlegen", Status To Do, sechs Abnahmekriterien). Begruendung: Die Endpoint-Form ist in docs/specs/calculator.wsdl Zeilen 19-26 ausdruecklich PROVISIONAL und an eine ADR delegiert. Die ADR darf SOAP 1.1 vs. 1.2, document/literal vs. rpc/literal, Namespace, Pfad und Port anpassen, aber nicht die festgeschriebene Semantik. Ein Implementieren ohne ADR wuerde auf einer Form aufbauen, die die ADR spaeter aendern darf.
+
+Auflage 2 (MegaLinter): Der blockierende MegaLinter-Befund an src/backend/wsdl/calculator.wsdl ist durch TASK-12 behoben (Merges 8776aaf und 5a9b5c2 in main). Die Ausnahme in .megalinter.yaml umfasst jetzt die Kopie. Beleg ist der MegaLinter-Lauf ueber den TASK-4-Worktree: Exit 0, keine blockierenden Befunde. Non-blocking meldet JSON_PRETTIER eine Formatierung an docs/specs/result.schema.json (vorbestehend aus main, auf diesem Branch unveraendert); an src/backend/wsdl/calculator.wsdl gibt es keinen EditorConfig-Befund mehr.
+
+Hinweis: TASK-13 liegt zum Zeitpunkt dieses Kommentars als Task-Datei im Haupt-Checkout und kommt mit seiner Umsetzung nach main.
 ---
 <!-- COMMENTS:END -->
