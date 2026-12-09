@@ -1,0 +1,126 @@
+#!/bin/bash
+# Linting: shellcheck .githooks/hooks/pre-commit/060-role-write-scope
+# Testing: bash -n; manuell mit Commits je Rolle
+# Frameworks: git, bash
+#
+# Setzt die Schreibhoheit aus docs/workflow.md Abschnitt 7 technisch durch.
+#
+# Jeder Commit traegt den Trailer `Role: <rolle>`. Dieser Hook liest ihn aus
+# der Commit-Nachricht und lehnt den Commit ab, wenn die gestagten Pfade
+# ausserhalb der Schreibhoheit dieser Rolle liegen.
+#
+# `Role: orchestrator` darf genau eine Datei schreiben: `AGENTS.md`.
+#
+# Ohne `Role:`-Trailer wird der Commit abgelehnt, sobald das Projekt
+# `backlog/` besitzt. Davor gilt die Pre-Projekt-Ausnahme.
+#
+# Umgehung: nur auf ausdrueckliche Anweisung des Menschen mit
+# `--no-verify`, und auch dann nur dokumentiert.
+
+set -euo pipefail
+
+if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
+  echo "[role-write-scope] FEHLER: Bash 4 oder neuer wird benoetigt." >&2
+  exit 1
+fi
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+# Die Rolle steht in der Commit-Nachricht. Beim `pre-commit` ist sie noch
+# nicht geschrieben; deshalb liest der Hook sie aus einer der drei Quellen:
+#   1. der Umgebungsvariable ROLE (explizit gesetzt)
+#   2. dem vorbereiteten Commit-Nachrichten-Entwurf
+#   3. der juengsten Commit-Nachricht des HEAD
+role="${ROLE:-}"
+
+if [ -z "$role" ]; then
+  msg_file="$(git rev-parse --git-path COMMIT_EDITMSG 2>/dev/null || true)"
+  if [ -n "$msg_file" ] && [ -f "$repo_root/$msg_file" ]; then
+    role="$(sed -n 's/^[[:space:]]*Role:[[:space:]]*//p' "$repo_root/$msg_file" | tail -n 1)"
+  fi
+fi
+
+if [ -z "$role" ]; then
+  role="$(git log -1 --format=%B 2>/dev/null | sed -n 's/^[[:space:]]*Role:[[:space:]]*//p' | tail -n 1 || true)"
+fi
+
+role="$(printf '%s' "$role" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+
+mapfile -d '' -t staged < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if [ "${#staged[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+# Ohne Rolle: Pre-Projekt-Ausnahme, solange es kein Backlog gibt.
+if [ -z "$role" ]; then
+  if [ -d backlog ]; then
+    echo "[role-write-scope] FEHLER: Der Commit traegt keinen 'Role:'-Trailer." >&2
+    echo "[role-write-scope]   Ab Projektstart ist der Trailer Pflicht." >&2
+    echo "[role-write-scope]   Rollen und ihre Pfade: docs/workflow.md Abschnitt 7." >&2
+    exit 1
+  fi
+  echo "[role-write-scope] Hinweis: kein 'Role:'-Trailer, Pre-Projekt-Ausnahme greift."
+  exit 0
+fi
+
+# Pfadlisten je Rolle. Mehrere Praefixe je Rolle sind erlaubt.
+role_paths=""
+case "$role" in
+orchestrator)
+  role_paths="AGENTS.md"
+  ;;
+governance)
+  role_paths="docs/ README.md CHANGELOG.md .agents/"
+  ;;
+smith)
+  role_paths="src/ crates/ services/backend/ services/frontend/ services/webui/ pyproject.toml uv.lock Cargo.toml Cargo.lock package.json"
+  ;;
+prover)
+  role_paths="tests/"
+  ;;
+warden)
+  role_paths="podman-compose.yml config/ services/db/ services/otel/ scripts/ .githooks/ .tools/ opencode.jsonc .megalinter.yaml .yamllint"
+  ;;
+backlog)
+  role_paths="backlog/"
+  ;;
+*)
+  echo "[role-write-scope] FEHLER: Unbekannte Rolle '$role'." >&2
+  echo "[role-write-scope]   Erlaubt: orchestrator, governance, smith, prover, warden, backlog." >&2
+  exit 1
+  ;;
+esac
+
+violations=()
+for file in "${staged[@]}"; do
+  allowed=0
+  for prefix in $role_paths; do
+    case "$prefix" in
+    */)
+      case "$file" in
+      "$prefix"*) allowed=1 ;;
+      esac
+      ;;
+    *)
+      if [ "$file" = "$prefix" ]; then
+        allowed=1
+      fi
+      ;;
+    esac
+  done
+  if [ "$allowed" -eq 0 ]; then
+    violations+=("$file")
+  fi
+done
+
+if [ "${#violations[@]}" -gt 0 ]; then
+  echo "[role-write-scope] FEHLER: Rolle '$role' darf diese Pfade nicht schreiben:" >&2
+  printf '  %s\n' "${violations[@]}" >&2
+  echo "[role-write-scope]   Schreibhoheit von '$role': $role_paths" >&2
+  echo "[role-write-scope]   Tabelle: docs/workflow.md Abschnitt 7." >&2
+  exit 1
+fi
+
+echo "[role-write-scope] Rolle '$role': ${#staged[@]} Datei(en) innerhalb der Schreibhoheit."
+exit 0
