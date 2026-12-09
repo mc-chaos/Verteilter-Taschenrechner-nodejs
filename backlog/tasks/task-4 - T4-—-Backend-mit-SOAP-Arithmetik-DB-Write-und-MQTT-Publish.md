@@ -73,7 +73,7 @@ Auflagen (einzeln pruefbar, vor Merge nach main):
 2. MegaLinter: Der Befund auf src/backend/wsdl/calculator.wsdl muss vor dem Merge behoben sein — durch Mergen von TASK-12 (FILTER_REGEX_EXCLUDE um die Kopie erweitern), sodass `megalinter run` ueber den Baum Exit 0 liefert. Ohne TASK-12 im Baum ist der TASK-4-Merge blockiert (gruene Checks Pflicht).
 ---
 
-author: orchestrator
+author: backlog
 created: 2026-12-09 22:37
 ---
 Auflagen des Judge-Votums zu TASK-4 erfuellt.
