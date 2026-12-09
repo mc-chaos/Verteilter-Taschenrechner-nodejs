@@ -3,7 +3,7 @@
 // lastSeq wird verworfen); ungültige Payloads werden verworfen; der Speicher
 // wird nur bei gültigen, neueren Nachrichten aktualisiert. Der Broker ist ein
 // Testdouble, es läuft kein echter Stack.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   startResultSubscriber,
   type MqttClientLike,
@@ -49,6 +49,10 @@ function setup() {
   startResultSubscriber(client, store);
   return { client, store };
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("MQTT-Subscriber — Abonnement", () => {
   it("abonniert beim Start exakt das Topic taschenrechner/result mit QoS 1", () => {
@@ -155,10 +159,17 @@ describe("MQTT-Subscriber — ungültige Payloads", () => {
   it.each(cases)(
     "$name: wird verworfen, der Speicher bleibt leer",
     ({ payload }) => {
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
       const { client, store } = setup();
       client.emit(RESULT_TOPIC, payload);
       expect(store.getLatest()).toBeNull();
       expect(store.getLastSeq()).toBe(0);
+      // mqtt.md §5.3: invalid payload → discard + stdout log. Geloggt wird
+      // ausschließlich die feste Meldung, niemals der Payload-Inhalt.
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith(
+        "MQTT-Ergebnis verworfen: ungültiger Payload"
+      );
     }
   );
 
@@ -179,5 +190,35 @@ describe("MQTT-Subscriber — ungültige Payloads", () => {
     client.emit("taschenrechner/other", JSON.stringify(makeResult(42)));
     expect(store.getLatest()).toBeNull();
     expect(store.getLastSeq()).toBe(0);
+  });
+});
+
+describe("MQTT-Subscriber — Verwerfungs-Log (mqtt.md §5.3)", () => {
+  it("schreibt bei einem Duplikat (seq == lastSeq) kein Log", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { client } = setup();
+    client.emit(RESULT_TOPIC, JSON.stringify(makeResult(42)));
+    client.emit(
+      RESULT_TOPIC,
+      JSON.stringify(makeResult(42, { requestId: OTHER_REQUEST_ID }))
+    );
+    // QoS-1-Duplikat ist kein ungültiger Payload: stille Verwerfung.
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("schreibt bei einer älteren seq (seq < lastSeq) kein Log", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { client } = setup();
+    client.emit(RESULT_TOPIC, JSON.stringify(makeResult(42)));
+    client.emit(RESULT_TOPIC, JSON.stringify(makeResult(41)));
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("schreibt bei einer gültigen, neueren Nachricht kein Log", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { client, store } = setup();
+    client.emit(RESULT_TOPIC, JSON.stringify(makeResult(42)));
+    expect(store.getLastSeq()).toBe(42);
+    expect(log).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../src/frontend/src/app.js";
 import { createResultStore } from "../../../src/frontend/src/result-store.js";
 import type { ResultStore } from "../../../src/frontend/src/result-store.js";
+import { SOAP_TIMEOUT_MS } from "../../../src/frontend/src/soap-calculator.js";
 import type { SoapCalculator } from "../../../src/frontend/src/soap-calculator.js";
 import type { HistoryRepository } from "../../../src/frontend/src/history-repository.js";
 import {
@@ -311,5 +312,41 @@ describe("POST /api/calculation — Backend-Fehler (502)", () => {
     expect(await res.json()).toEqual({
       error: { code: "BACKEND_UNAVAILABLE" },
     });
+  });
+
+  it("bildet einen hängenden SOAP-Aufruf nach 5000 ms Zeitüberschreitung auf 502 BACKEND_UNAVAILABLE ab", async () => {
+    // Nur setTimeout/clearTimeout werden gefälscht: HTTP und fetch laufen
+    // über echte I/O-Ereignisse, der 5000-ms-Timer wird kontrolliert gestellt.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const soap: SoapCalculator = {
+        calculate: vi.fn(() => new Promise<void>(() => {})),
+      };
+      const { server } = await boot({ soap });
+      let settled = false;
+      const resPromise = postJson(server.baseUrl, validRequest()).then(
+        (res) => {
+          settled = true;
+          return res;
+        }
+      );
+      // Warten, bis die Anfrage die App erreicht hat (echtes setImmediate).
+      for (let i = 0; i < 1000 && soap.calculate.mock.calls.length === 0; i++) {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+      }
+      expect(soap.calculate).toHaveBeenCalledTimes(1);
+      // Vor Ablauf der 5000 ms darf keine Antwort kommen (rest.yaml I-2).
+      await vi.advanceTimersByTimeAsync(SOAP_TIMEOUT_MS - 1);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      const res = await resPromise;
+      expect(res.status).toBe(502);
+      expect(res.headers.get("content-type")).toMatch(/application\/json/);
+      expect(await res.json()).toEqual({
+        error: { code: "BACKEND_UNAVAILABLE" },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
