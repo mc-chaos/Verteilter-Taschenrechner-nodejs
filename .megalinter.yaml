@@ -41,8 +41,11 @@ APPLY_FIXES: none
 # - docs/specs/rest.yaml: EditorConfig-Einrückungen liegen in einem
 #   YAML-Block-Skalar (`description: |`); eine Korrektur ändert den geparsten
 #   Vertragstext, u. a. den byte-genauen WebUI-Timeout-Text.
-# - docs/specs/calculator.wsdl: Attribut-Alignment; byte-identische Vorlage
-#   für src/backend/wsdl/calculator.wsdl (wsdl.test.ts prüft Byte-Identität).
+# - docs/specs/calculator.wsdl: Attribut-Alignment; Vorlage, aus der TASK-4
+#   später src/backend/wsdl/calculator.wsdl byte-identisch kopiert. Der rote
+#   Test wsdl.test.ts im Worktree von TASK-4 verlangt diese Byte-Identität;
+#   weder Kopie noch Test existieren in main (vorausschauendes Erfordernis
+#   von TASK-4).
 # - docs/PROJECT.md, docs/architecture.md: die 21 Leerzeichen sind
 #   Ausrichtungsspalten eines ASCII-Diagramms im ```text-Block.
 # Hinweis: FILTER_REGEX_EXCLUDE schließt die Dateien von ALLEN MegaLinter-
