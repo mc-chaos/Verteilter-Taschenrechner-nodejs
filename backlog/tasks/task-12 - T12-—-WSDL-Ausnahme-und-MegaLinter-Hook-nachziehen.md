@@ -1,10 +1,10 @@
 ---
 id: TASK-12
 title: T12 — WSDL-Ausnahme und MegaLinter-Hook nachziehen
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09 21:53'
-updated_date: '2026-12-09 22:14'
+updated_date: '2026-12-09 22:24'
 labels: []
 milestone: m-0
 dependencies: []
@@ -28,11 +28,11 @@ Weitere Befunde des Laufs: shellcheck 0, shfmt 0, JS-ESLint 0, TS-ESLint 0 ueber
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Die Ausnahme in .megalinter.yaml umfasst src/backend/wsdl/calculator.wsdl; ein MegaLinter-Lauf ueber den Worktree von TASK-4 meldet fuer diese Datei keinen EditorConfig-Befund
-- [ ] #2 src/backend/wsdl/calculator.wsdl bleibt byte-identisch mit docs/specs/calculator.wsdl; tests/unit/backend/wsdl.test.ts bleibt gruen
-- [ ] #3 .githooks/hooks/pre-commit/010-lint-and-format findet MegaLinter in dieser Umgebung ueber einen Pfad-Fallback oder bricht bei Nichtverfuegbarkeit mit einem Fehler ab, statt stillschweigend zu ueberspringen
-- [ ] #4 Die bestehenden Ausnahmen in .megalinter.yaml bleiben unveraendert wirksam
-- [ ] #5 Die uebrigen Pruefungen im Hook 010 (ShellCheck, shfmt, ESLint, MarkdownLint) bleiben unveraendert wirksam
+- [x] #1 Die Ausnahme in .megalinter.yaml umfasst src/backend/wsdl/calculator.wsdl; ein MegaLinter-Lauf ueber den Worktree von TASK-4 meldet fuer diese Datei keinen EditorConfig-Befund
+- [x] #2 src/backend/wsdl/calculator.wsdl bleibt byte-identisch mit docs/specs/calculator.wsdl; tests/unit/backend/wsdl.test.ts bleibt gruen
+- [x] #3 .githooks/hooks/pre-commit/010-lint-and-format findet MegaLinter in dieser Umgebung ueber einen Pfad-Fallback oder bricht bei Nichtverfuegbarkeit mit einem Fehler ab, statt stillschweigend zu ueberspringen
+- [x] #4 Die bestehenden Ausnahmen in .megalinter.yaml bleiben unveraendert wirksam
+- [x] #5 Die uebrigen Pruefungen im Hook 010 (ShellCheck, shfmt, ESLint, MarkdownLint) bleiben unveraendert wirksam
 <!-- AC:END -->
 
 ## Comments
