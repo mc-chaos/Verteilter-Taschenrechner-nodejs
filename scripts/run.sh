@@ -5,6 +5,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib.sh
 source "$SCRIPT_DIR/lib.sh"
 
+# Sperre gegen Doppelstart: flock auf einer Datei unter der Git-Wurzel.
+# Die Sperre wird zuverlässig freigegeben, sobald dieser Prozess endet —
+# auch bei SIGINT/SIGTERM oder einem Fehler —, weil der Dateideskriptor
+# dabei geschlossen wird. Ein zweiter Start bricht sofort ab.
+RUN_LOCK="${MAIN_ROOT}/tmp/run.lock"
+mkdir -p "$(dirname "$RUN_LOCK")"
+exec 9>"$RUN_LOCK"
+if ! flock -n 9; then
+  die "Eine Instanz läuft bereits (Sperre '$RUN_LOCK' ist belegt) — kein Doppelstart."
+fi
+
 port_in_use() {
   (echo >/dev/tcp/"$1"/"$2") >/dev/null 2>&1
 }
@@ -33,24 +44,40 @@ cleanup() {
   for pid in "${PIDS[@]:-}"; do
     kill -KILL "$pid" 2>/dev/null || true
   done
-  stop_pg
-  stop_mqtt
+  # Nur Container abräumen, die dieser Lauf selbst gestartet hat. Fremde,
+  # bereits laufende Container werden weder ersetzt noch entfernt.
+  if [ "${STARTED_PG:-0}" -eq 1 ]; then
+    stop_pg
+  else
+    log "PostgreSQL wurde nicht von diesem Lauf gestartet — bleibt unangetastet."
+  fi
+  if [ "${STARTED_MQTT:-0}" -eq 1 ]; then
+    stop_mqtt
+  else
+    log "Mosquitto wurde nicht von diesem Lauf gestartet — bleibt unangetastet."
+  fi
   log "Aufgeräumt."
 }
 trap cleanup SIGINT SIGTERM
 
-# Container starten (nicht fatal, falls sie bereits laufen).
+# Container starten. Ein bereits laufender (fremder) Container wird nicht
+# ersetzt und nicht entfernt; nur selbst gestartete Container werden beim
+# Beenden wieder abgeräumt.
+STARTED_PG=0
+STARTED_MQTT=0
 if pg_running; then
-  log "PostgreSQL läuft bereits."
+  log "PostgreSQL läuft bereits (fremder Container — wird nicht ersetzt oder entfernt)."
 else
   start_pg
   wait_pg_ready
+  STARTED_PG=1
   log "PostgreSQL bereit (nur Unix-Socket, Trust-Auth)."
 fi
 if mqtt_running; then
-  log "Mosquitto läuft bereits."
+  log "Mosquitto läuft bereits (fremder Container — wird nicht ersetzt oder entfernt)."
 else
   start_mqtt
+  STARTED_MQTT=1
   log "Mosquitto bereit (${LOOPBACK}:1883)."
 fi
 
