@@ -6,6 +6,8 @@
 // Broker, ohne echte Datenbank und ohne echtes Backend prüfbar bleibt.
 
 import type { Server } from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
 import { createResultStore } from "./result-store.js";
 import { createHistoryRepository } from "./history-repository.js";
@@ -59,4 +61,21 @@ export function createFrontendService(
       }
     },
   };
+}
+
+// Produktiver Einstiegspunkt (TASK-7, Schritt 1): startet die Verdrahtung nur,
+// wenn dieses Modul direkt ausgeführt wird (npx tsx src/frontend/src/index.ts).
+// Beim Import aus Tests bleibt die Fabrik createFrontendService unverändert.
+const isMainModule =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) ===
+    path.resolve(fileURLToPath(import.meta.url));
+
+if (isMainModule) {
+  import("./bootstrap.js").then(({ bootstrap }) =>
+    bootstrap().catch((error: unknown) => {
+      console.error("Frontend-Start fehlgeschlagen:", error);
+      process.exit(1);
+    })
+  );
 }
