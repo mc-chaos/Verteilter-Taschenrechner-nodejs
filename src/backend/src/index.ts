@@ -116,3 +116,20 @@ export function createSoapServer(
     listen(httpServer, ENDPOINT_PATH, services, wsdl, onReady);
   });
 }
+
+// Produktiver Einstiegspunkt (TASK-7, Schritt 1): startet die Verdrahtung nur,
+// wenn dieses Modul direkt ausgeführt wird (npx tsx src/backend/src/index.ts).
+// Beim Import aus Tests bleibt die Fabrik createSoapServer unverändert.
+const isMainModule =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) ===
+    path.resolve(fileURLToPath(import.meta.url));
+
+if (isMainModule) {
+  import("./bootstrap.js").then(({ bootstrap }) =>
+    bootstrap().catch((error: unknown) => {
+      console.error("Backend-Start fehlgeschlagen:", error);
+      process.exit(1);
+    })
+  );
+}
