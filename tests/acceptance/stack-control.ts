@@ -253,9 +253,24 @@ export function startService(entry: string, logName: string): ChildProcess {
   return child;
 }
 
+// Signal an die Prozessgruppe, nicht nur an das direkte Kind: startService
+// startet mit detached: true, das Kind ist also Gruppenführer (pgid = pid).
+// Ein Signal an die negative PID trifft den npx-Wrapper UND den tsx-Prozess
+// mit dem eigentlichen Server — auch wenn der Wrapper nichts weiterreicht.
+// Fremde Prozesse liegen nicht in dieser Gruppe und werden nicht getroffen.
+function signalGroup(child: ChildProcess, signal: NodeJS.Signals): void {
+  const pid = child.pid;
+  if (pid === undefined) return;
+  try {
+    process.kill(-pid, signal);
+  } catch {
+    // Gruppe existiert nicht mehr (ESRCH) — nichts zu beenden.
+  }
+}
+
 export async function killOwned(child: ChildProcess): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) return;
-  child.kill("SIGTERM");
+  signalGroup(child, "SIGTERM");
   await waitFor(
     function () {
       return child.exitCode !== null || child.signalCode !== null;
@@ -263,7 +278,7 @@ export async function killOwned(child: ChildProcess): Promise<void> {
     15000,
     "selbst gestarteter Dienst beendet sich nicht"
   ).catch(function () {
-    child.kill("SIGKILL");
+    signalGroup(child, "SIGKILL");
   });
 }
 
