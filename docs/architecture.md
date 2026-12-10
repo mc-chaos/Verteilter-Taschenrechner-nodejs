@@ -30,6 +30,10 @@ Das aktuelle Ergebnis erreicht den Browser nur über MQTT → Frontend →
 REST-Polling. Der SOAP-Response trägt nur eine Annahmebestätigung. Das Frontend
 liest den Verlauf direkt aus PostgreSQL.
 
+Die WebUI-Assets liegen unter `src/frontend/public`. Der produktive
+Frontend-Bootstrap übergibt dieses Verzeichnis als `publicDir`, sodass die
+WebUI vom Frontend-Dienst ausgeliefert wird.
+
 ## Datenmodell und Verträge
 
 Ein Datensatz enthält Operanden, Operator, Ergebnis und Zeitstempel. Die
@@ -45,14 +49,27 @@ siehe [result.schema.json](specs/result.schema.json).
 
 ## Betrieb
 
-Frontend und Backend laufen als Node.js-Prozesse auf dem Host. PostgreSQL und
-Mosquitto laufen als rootless Podman-Container. Migrationen und die
-Broker-Konfiguration befinden sich unter `config/`; Betriebsabläufe gehören
-unter `scripts/`.
+Frontend und Backend sind für Node.js-Prozesse auf dem Host vorgesehen.
+PostgreSQL und Mosquitto laufen als rootless Podman-Container. Migrationen und
+die Broker-Konfiguration befinden sich unter `config/`; die Betriebsabläufe
+liegen unter `scripts/`.
 
 PostgreSQL bleibt über Unix-Socket mit Trust-Authentifizierung ohne Passwort
-angebunden. MQTT bleibt unter `127.0.0.1:1883`. Die Containerisierung der
+angebunden. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
+gebunden. Der Frontend-Dienst verwendet Port 8080; der SOAP-Endpoint lauscht
+auf Port 8081 unter `/soap/calculator`. Die Containerisierung der
 Infrastrukturdienste verändert keine Schnittstellenverträge.
+
+Der Laufzeit-Supervisor in `scripts/run.sh` startet PostgreSQL und Mosquitto
+sowie die beiden `index.ts`-Einstiegspunkte. Bei direkter Ausführung rufen
+diese ihre Bootstrap-Module auf: Das Backend startet SOAP auf Port 8081 unter
+`/soap/calculator`; das Frontend startet REST und die WebUI auf Port 8080.
+PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung angesprochen.
+Der MQTT-Broker und die ausgehende SOAP-Verbindung sind auf Loopback begrenzt.
+Die Bootstraps lesen `BACKEND_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,
+`PGUSER`, `PGDATABASE`, `MQTT_URL` und frontendseitig `BACKEND_SOAP_URL`.
+Die Konfigurationsprüfungen und Tests gegen den echten Stack sind im
+[TASK-7-Nachweis](nachweise/TASK-7.md) dokumentiert.
 
 ## Laufzeitverzeichnisse
 
@@ -60,14 +77,13 @@ Unter der Git-Wurzel liegen Laufzeit- und Arbeitsverzeichnisse:
 
 | Verzeichnis | Zweck |
 |---|---|
-| `var/` | Persistente Laufzeitdaten und PostgreSQL-Socket |
-| `tmp/` | Temporäre Laufzeit- und Arbeitsdateien |
+| `tmp/` | PostgreSQL-Daten und -Socket sowie temporäre Laufzeitdateien |
 | `.tools/` | Projektlokale Werkzeuge |
 | `worktrees/` | Taskbezogene Git-Worktrees |
 
-Diese Verzeichnisse sollen durch `.gitignore` ausgeschlossen sein. TASK-3
-liefert die entsprechenden Ignore-Regeln; bis dahin wird hier kein vollständiger
-Ausschluss behauptet.
+Diese Laufzeit- und Arbeitsverzeichnisse werden durch die Projektregeln von
+Git ausgeschlossen. Der Socket-Pfad bleibt unter der Git-Wurzel, damit die
+Grenze für Unix-Socket-Pfade eingehalten werden kann.
 
 ## Fehlerverhalten und Sicherheitsgrenzen
 

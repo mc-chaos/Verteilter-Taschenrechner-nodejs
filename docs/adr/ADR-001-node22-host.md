@@ -15,36 +15,53 @@
 
 ## Kontext
 
-Die Referenzlösung verlangt Node.js 24 in einem Container. Für dieses Projekt
-steht auf dem Host nur Node.js `v22.23.1` zur Verfügung. Es gibt weder Root-
-Rechte noch einen installierten Versionsmanager. Die Anwendungen sollen als
-Host-Prozesse laufen.
+Die Referenzlösung verlangt Node.js 24 in einem Container. Bei der
+ursprünglichen Entscheidung am 2026-12-09 stand auf dem Host nur Node.js
+`v22.23.1` zur Verfügung; die Anwendungen sollten als Host-Prozesse laufen.
+Die damalige Annahme, Node.js 24 sei auf dem Host nicht verfügbar, gilt nicht
+mehr: Node.js `v24.23.0` ist über nvm vorhanden.
 
 ## Entscheidung
 
-Die Anwendung verwendet Node.js `v22.23.1` auf dem Host. npm-Pakete und
-Werkzeuge werden projektlokal verwaltet; globale Installationen sind nicht
-zulässig. Die Wahl begründet eine Abweichung von der Referenzlaufzeit, nicht
-von einem Schnittstellenvertrag.
+**Nachtrag vom 2026-12-10:** Node.js 24 ist über nvm verfügbar; die bisherige
+Annahme, es gebe keine Host-Version 24, wird damit korrigiert.
+
+Die Anwendungen verwenden Node.js auf dem Host. Das Wurzelmanifest erlaubt
+`>=22.23.1 <25`; damit bleiben Node.js 22 und 24 innerhalb des bestätigten
+Bereichs. Die Entscheidung ist keine Festlegung auf ausschließlich
+`v22.23.1`. npm-Pakete und Werkzeuge werden projektlokal verwaltet; globale
+Installationen sind nicht zulässig. Die Laufzeitwahl begründet eine
+Betriebsabweichung von der Container-Referenz, nicht von einem
+Schnittstellenvertrag.
+
+Node.js `v24.23.0` wurde zusätzlich verifiziert:
+
+- Befehl: `npm test`
+- Node.js: `v24.23.0`
+- Ergebnis: Exit 0; 20 Testdateien und 207 Tests
+
+Dieser Nachweis belegt den genannten Testlauf unter Node.js 24. Er ersetzt
+nicht die Mindestversion und den Bereich aus `package.json`.
 
 ## Konsequenzen
 
-- Positiv: Die Anwendung läuft mit der bereitgestellten Host-Laufzeit, ohne
-  privilegierte Installation oder externen Versionsmanager.
-- Negativ: Laufzeitkompatibilität und APIs unterscheiden sich gegebenenfalls
-  von Node.js 24; Abhängigkeiten müssen Node 22 unterstützen.
-- Risiken: Fehlt einer später benötigten Abhängigkeit Node-22-Kompatibilität,
-  ist eine neue, dokumentierte Entscheidung erforderlich.
+- Positiv: Node.js 22 und Node.js 24 werden vom Manifestbereich abgedeckt;
+  Node.js 24 ist auf dem Host verfügbar und mit dem dokumentierten Lauf
+  geprüft.
+- Negativ: Das Manifest erlaubt Node.js 23 ebenfalls, obwohl für diese Version
+  kein Prüfnachweis in dieser ADR festgehalten ist.
+- Risiken: Eine Abhängigkeit oder Laufzeitänderung außerhalb des erlaubten
+  Bereichs benötigt eine neue, dokumentierte Entscheidung.
 
 ## Alternativen
 
 - Node.js 24 im Container — verworfen, weil die Applikationsprozesse als
-  Host-Prozesse festgelegt sind und die erforderlichen Host-Voraussetzungen
-  (Root-Rechte oder Versionsmanager) fehlen.
-- Node.js 24 systemweit installieren — verworfen, weil kein Root-Zugriff und
-  kein Versionsmanager vorhanden sind.
+  Host-Prozesse festgelegt sind.
+- Node.js 24 systemweit installieren — nicht erforderlich; Node.js 24 ist
+  bereits über nvm verfügbar und wurde damit getestet.
 
 ## Referenzen
 
 - [AGENTS.md, technische Leitplanken](../../AGENTS.md#7-technische-leitplanken)
 - [Projektübersicht](../PROJECT.md)
+- [Wurzelmanifest mit engines-Bereich](../../package.json)

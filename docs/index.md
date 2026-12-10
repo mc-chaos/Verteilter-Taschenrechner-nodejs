@@ -14,10 +14,17 @@ thematischen Dokumente.
 | [SPECS.md](SPECS.md) | Spezifikationsübersicht |
 | [REQUIREMENTS.md](requirements/REQUIREMENTS.md) | Fachliche Anforderungen und AC-1 bis AC-8 |
 | [architecture.md](architecture.md) | Komponenten und Datenfluss |
-| [ADR-001](adr/ADR-001-node22-host.md) | Node.js 22 auf dem Host |
+| [ADR-001](adr/ADR-001-node22-host.md) | Node.js auf dem Host: unterstützter Bereich und Node-24-Nachweis |
 | [ADR-002](adr/ADR-002-rootless-infrastructure.md) | Rootless Podman für PostgreSQL und Mosquitto |
 | [ADR-003](adr/ADR-003-centralized-tests.md) | Tests ausschließlich unter `tests/` |
 | [ADR-004](adr/ADR-004-local-merge.md) | Lokale Merge-Integration ohne Remote |
+| [ADR-005](adr/ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form |
+| [ADR-006](adr/ADR-006-frontend-runtime-decisions.md) | Datenbankschema und Frontend-Laufzeitentscheidungen |
+| [ADR-007](adr/ADR-007-webui-doma-ids-und-texte.md) | WebUI-DOM-IDs und Texte |
+| [ADR-008](adr/ADR-008-hook-role-source.md) | Rollenquelle des Schreibbereich-Hooks |
+| [ADR-009](adr/ADR-009-merge-hook-boundary.md) | Grenze der Merge-Plausibilisierung |
+| [ADR-010](adr/ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung |
+| [ADR-011](adr/ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen |
 
 ## Schnittstellenverträge
 
@@ -60,6 +67,7 @@ thematischen Dokumente.
 | [Vorlage: Spec-Delta](templates/spec-delta.md) | Vertragsänderung |
 | [Vorlage: Spezifikation](templates/spec.md) | Neue Spezifikation |
 | [TASK-1-Nachweis](nachweise/TASK-1.md) | Nachweis der Spezifikationsübernahme |
+| [TASK-7-Nachweis](nachweise/TASK-7.md) | Bootstrap-, Vertrags- und Abnahmetests gegen den echten Stack |
 | [Projektrichtlinien](../AGENTS.md) | Rollen und verbindliche Regeln |
 | [Judge-Skill](../.agents/skills/judge/SKILL.md) | Abnahmekriterien und Nachweise |
 

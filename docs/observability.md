@@ -19,10 +19,14 @@ Applikations-Logs gespeichert.
 
 ## Betrieb und Tests
 
-Frontend, Backend und Betriebsprozesse werden über projektlokale Skripte
-gestartet. Die Befehle werden in `scripts/` bereitgestellt und dort gepflegt;
-dieses Dokument erfindet keine Startkommandos, solange diese nicht feststehen.
+Die Betriebswerkzeuge unter `scripts/` sind `doctor.sh`, `setup.sh`,
+`db-migrate.sh`, `run.sh` und `smoke-runtime.sh`. `setup.sh` startet
+PostgreSQL und Mosquitto und wendet Migrationen an; `run.sh` startet die
+Container und die Frontend- und Backend-Dienste. Das Frontend läuft auf Port
+8080, das Backend stellt SOAP auf Port 8081 unter `/soap/calculator` bereit.
 PostgreSQL und Mosquitto werden als rootless Podman-Container betrieben.
+Details und Stack-Nachweise stehen in der
+[Projektübersicht](PROJECT.md) und im [TASK-7-Nachweis](nachweise/TASK-7.md).
 
 Tests prüfen die erwarteten Fehlerfälle anhand der Verträge. OpenTelemetry,
 Collector, externe Telemetrie-Backends und SLOs sind nicht festgelegt und

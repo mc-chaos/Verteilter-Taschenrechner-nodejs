@@ -7,7 +7,7 @@ andere Laufzeitumgebung; diese Einträge sind nicht auf dieses Projekt
 
 | Bereich | Entscheidung |
 |---|---|
-| Laufzeit | Node.js `v22.23.1` auf dem Host; siehe [ADR-001](../adr/ADR-001-node22-host.md) |
+| Laufzeit | Node.js `>=22.23.1 <25` auf dem Host; Node.js `v24.23.0` getestet; siehe [ADR-001](../adr/ADR-001-node22-host.md) |
 | Paketverwaltung | npm, projektlokal |
 | Sprache | TypeScript mit `strict` |
 | Linting | ESLint |

@@ -8,7 +8,8 @@ Diese Spezifikation bündelt fachliches Verhalten, Schnittstellen und
 Akzeptanzkriterien für das lokale Taschenrechner-System.
 
 - **Version:** 1.0
-- **Status:** übernommen; technische Umsetzung ist noch nicht dokumentiert
+- **Status:** Verträge übernommen; ausgewählte technische Entscheidungen und
+  Umsetzungsdetails sind in den ADRs und Projektdateien dokumentiert
 - **Geltungsbereich:** Frontend, Backend, PostgreSQL, Mosquitto und deren
   Schnittstellen
 
@@ -31,17 +32,30 @@ Laufzeit- und Betriebsabweichungen verändert.
 
 ## Technische Randbedingungen
 
-- Node.js `v22.23.1` auf dem Host, TypeScript `strict`, npm.
-- Express für die Anwendungsdienste; die konkrete Version ist nicht
-  festgelegt.
+- Node.js `>=22.23.1 <25` auf dem Host, TypeScript `strict`, npm. Node.js
+  `v24.23.0` wurde zusätzlich getestet; siehe
+  [ADR-001](adr/ADR-001-node22-host.md).
+- Express 5.3.0 für die Anwendungsdienste.
 - ESLint, Prettier und Vitest werden projektlokal verwendet.
 - Workspaces: `src/frontend` und `src/backend`.
 - Migrationen und Mosquitto-Konfiguration liegen in `config/`.
 - Alle Tests liegen ausschließlich unter `tests/`.
+- Projektprüfungen: `npm test`, `npm run lint`, `npm run typecheck`,
+  `npm run build` und `npm run format:check`.
 - Die Anwendungsprozesse laufen auf dem Host; PostgreSQL und Mosquitto laufen
   in rootless Podman-Containern.
 - PostgreSQL-Vertrag: Unix-Socket, Trust-Authentifizierung, kein Passwort.
-- MQTT-Vertrag: `127.0.0.1:1883`.
+- Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883 gebunden.
+- Frontend-HTTP-Port: 8080. SOAP-Endpoint: Port 8081 unter
+  `/soap/calculator`.
+
+Die Betriebsskripte liegen unter `scripts/`: `doctor.sh` prüft die Umgebung,
+`setup.sh` bereitet Infrastruktur und Datenbank vor, `db-migrate.sh` wendet
+Migrationen an, `run.sh` startet den Supervisor und `smoke-runtime.sh` prüft
+den PostgreSQL- und MQTT-Laufzeitweg. `run.sh` startet außerdem die beiden
+Anwendungsdienste: SOAP auf Port 8081 unter `/soap/calculator` und das
+Frontend mit WebUI auf Port 8080. Die produktive Verdrahtung und Tests gegen
+den echten Stack sind im [TASK-7-Nachweis](nachweise/TASK-7.md) belegt.
 
 ## Explizite Unklarheiten
 

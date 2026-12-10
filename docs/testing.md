@@ -22,10 +22,15 @@ Nichttriviale Änderungen beginnen mit einem Test, der vor der Implementierung
 fehlschlägt. Der Task-Nachweis hält Befehl, Exit-Code und aussagekräftige
 Ausgabe fest. Ein Lauf von einem anderen Stand gilt nicht als Nachweis.
 
-```text
-Befehl: npm test -- <Testauswahl>
-Erwartung vor der Änderung: Test fehlschlägt wegen des fehlenden Verhaltens
-Nach der Änderung: derselbe Test besteht
+Für gezielte Läufe wird Vitest über das npm-Skript aufgerufen. Die
+projektweiten Qualitätsbefehle sind:
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm run format:check
 ```
 
 ## Ablage und Stack
@@ -34,12 +39,29 @@ Nach der Änderung: derselbe Test besteht
 - **Sprache:** TypeScript.
 - **Runner:** Vitest.
 - **Assertions:** Vitest-Assertions.
-- **Ausführung:** über projektlokale npm-Skripte, deren Namen und Befehle in
-  den npm-Manifests festgelegt werden.
+- **Ausführung:** `npm test` startet `vitest run`; die übrigen
+  projektweiten Befehle stehen im Wurzelmanifest.
 - **Globale Installation:** nicht zulässig.
 
 Co-located Tests in `src/frontend` oder `src/backend` sind ausgeschlossen;
 Begründung siehe [ADR-003](adr/ADR-003-centralized-tests.md).
+
+## Vertrags- und Abnahmetests
+
+`tests/acceptance/contract.test.ts` prüft das REST-Schema, die
+Ergebnis-Payload und die WSDL-Form. `tests/acceptance/stack.test.ts` prüft
+den Cross-Test zwischen SOAP-Client und echtem Backend sowie die Abnahmekriterien
+AC-1 bis AC-8 und die Ausfallisolierung nach FR-16 gegen den echten
+Vier-Prozess-Stack.
+
+```bash
+npm test -- tests/acceptance/contract.test.ts
+npm test -- tests/acceptance/stack.test.ts
+```
+
+Die Gesamt-Suite umfasst 275 Tests in 22 Dateien. Die Vertragstests umfassen
+55 Tests; die Abnahmetests gegen den Stack umfassen 13 Tests. Der
+[TASK-7-Nachweis](nachweise/TASK-7.md) hält Läufe und Prüfinhalte fest.
 
 ## Testdaten und Coverage
 
@@ -50,6 +72,11 @@ in Testdateien noch in Ausgaben.
 Es ist keine Coverage-Mindestschwelle durch die fachliche Quelle festgelegt.
 Eine Schwelle wird erst verbindlich, wenn sie in einer bestätigten
 Projektentscheidung und der Testkonfiguration eingetragen wurde.
+
+Die WebUI-Verhaltenstests führen `app.js` in einer Node-VM mit einem
+minimalen DOM-Double aus. Eine DOM-Testumgebung wie jsdom wird nicht verwendet;
+die Entscheidung ist in [ADR-010](adr/ADR-010-webui-test-environment.md)
+dokumentiert.
 
 ## Test-Gate
 

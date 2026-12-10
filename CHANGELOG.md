@@ -3,39 +3,69 @@
 Änderungen dieses Projekts werden nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/)
 dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unreleased]
+## [0.1.0]
 
 ### Added
 
-- Fachliche Anforderungen einschließlich AC-1 bis AC-8 und die REST-, SOAP,
-  MQTT-, Ergebnis-Payload- und Datenbankverträge aus der Referenz übernommen.
-- Projektbezogene ADRs für Node.js 22 auf dem Host, rootless Podman,
-  zentralisierte Tests und lokale Merge-Integration ergänzt.
-- Erreichbaren SOAP-Endpoint `Calculate` unter `/soap/calculator` ergänzt;
-  er bindet an Loopback, verwendet den bestehenden Handler und antwortet
-  ausschließlich mit `accepted`.
-- SOAP-Library `soap` 1.14.2 und Endpoint-Form in ADR-005 festgelegt;
-  Vertragssemantik und WSDL bleiben unverändert.
-- 14 Tests für den SOAP-Endpoint über SOAP- und HTTP-Transport ergänzt;
-  der Backend-Testbestand wächst von 54 auf 68, der Gesamtbestand auf 142.
-- Produktives History-Repository mit paginierten SQL-Abfragen ergänzt; die
-  Abfrage sortiert nach `seq` absteigend und schließt bei `beforeSeq` die
-  aktuelle `seq` aus.
-- Konkreten SOAP-Client mit 5000-ms-Timeout und die Frontend-Startverdrahtung
-  mit HTTP-Server, MQTT-Subscriber und injiziertem PostgreSQL-Client ergänzt.
-- Konfigurierbare statische WebUI-Auslieferung für `/`, `/app.js` und
-  `/style.css` ergänzt; JavaScript erhält den Content-Type
-  `application/javascript`. Die Assets selbst folgen mit TASK-9.
-- ADR-006 zu physischem Datenbankschema, DB-Identity für `seq` und
-  MQTT-Reconnect ergänzt; die Vertragstexte bleiben unverändert.
-- 26 Frontend-Tests ergänzt; der Testbestand wächst von 74 auf 100 Tests.
+- **TASK-1:** Fachliche Anforderungen, Akzeptanzkriterien, REST-, SOAP-,
+  MQTT-, Ergebnis-Payload- und Datenbankverträge sowie projektspezifische
+  ADRs übernommen.
+- **TASK-3:** Rootless-Podman-Betrieb für PostgreSQL und Mosquitto,
+  Datenbankmigrationen und Betriebs- und Prüfskripte ergänzt.
+- **TASK-4:** Backend-Rechenkern mit Ganzzahlarithmetik, Validierung,
+  Datenbank-Schreibschnittstelle, MQTT-Publikation und Ack-only-Handler
+  ergänzt.
+- **TASK-5:** Frontend-REST-Kern, Ergebniszustand, MQTT-Abonnement und
+  History-Schnittstelle ergänzt.
+- **TASK-9:** Statische WebUI-Assets und Polling-Verhalten mit den vereinbarten
+  DOM-IDs und Texten ergänzt.
+- **TASK-13:** Erreichbaren SOAP-Endpoint für `Calculate` unter
+  `/soap/calculator` sowie ADR-005 zur SOAP-Library und Endpoint-Form ergänzt.
+  Die Antwort enthält ausschließlich `accepted`; der Cross-Test aus TASK-7
+  schließt AC #4 (siehe [TASK-7-Nachweis](docs/nachweise/TASK-7.md)).
+- **TASK-15:** Produktives History-Repository, konkreten SOAP-Client mit
+  5000-ms-Timeout, Frontend-Fabrikverdrahtung und statische Routen ergänzt;
+  ADR-006 dokumentiert die Laufzeitentscheidungen.
+- **TASK-7:** Produktive Bootstraps mit echten PostgreSQL-Clients über den
+  Unix-Socket, MQTT-Clients und SOAP-Client verdrahtet; die `index.ts`-
+  Einstiegspunkte von Frontend und Backend starten die Bootstraps nur bei
+  direkter Ausführung (`cbda496`). Vertragstests für REST-Schema,
+  Ergebnis-Payload und WSDL-Form sowie Abnahmetests AC-1 bis AC-8 gegen den
+  echten Stack ergänzt (`4a60ca6`). Der Cross-Test zwischen Frontend-SOAP-
+  Client und echtem Backend schließt TASK-13 AC #4; die Tests prüfen außerdem
+  die Ausfallisolierung nach FR-16. Insgesamt umfasst die Suite 275 Tests in
+  22 Dateien, darunter 55 Vertragstests und 13 Abnahmetests gegen den Stack.
 
 ### Changed
 
-- Projektdokumentation und Einstieg auf den Node.js-/TypeScript-Stack sowie
-  `src/frontend`, `src/backend`, `config/`, `tests/` und `scripts/` ausgerichtet.
+- **TASK-2:** Node.js-/TypeScript-Workspaces, Laufzeitbereich, npm-Manifests
+  sowie projektlokale Lint-, Format-, Test- und Build-Werkzeuge eingerichtet.
+- **TASK-6:** README und Projektdokumentation auf Version `0.1.0`, vorhandene
+  Betriebswerkzeuge, Projektprüfungen und den Node-24-Testnachweis ausgerichtet.
+- **TASK-16:** Vitest-Lauf von der Dateisuche in Git-Worktrees ausgeschlossen.
+
+### Fixed
+
+- **TASK-10:** Verwundbare Vitest-Abhängigkeiten behoben und ESLint auf eine
+  unterstützte Version aktualisiert.
+- **TASK-11:** ShellCheck-, shfmt-, EditorConfig- und Hook-Befunde bereinigt
+  oder mit dokumentierter Ausnahme versehen.
+- **TASK-12:** MegaLinter-Ausnahme für die byte-identische WSDL-Kopie und
+  MegaLinter-Erkennung im Prüf-Hook nachgezogen.
+- **TASK-17:** Vertragsdatei `docs/specs/rest.yaml` vom lokalen YAML-Lint
+  ausgenommen, ohne die Prüfung anderer YAML-Dateien abzuschwächen.
 
 ### Removed
 
-- Nicht übertragbare Referenz-Tooling-Deltas und Robot-Framework-ATDD-Dokumentation
-  entfernt.
+- **TASK-14:** Nicht existente Task- und Branch-Verweise aus den
+  Spezifikationsdateien entfernt; verbleibende nicht auflösbare Quellen als
+  bekannte Abweichung dokumentiert.
+
+### Security
+
+- **TASK-8:** Rollenprüfung auf die Umgebungsvariable `ROLE` gestützt,
+  Broker-Bindung auf Loopback begrenzt und den Supervisor gegen Doppelstart
+  abgesichert.
+- **TASK-7:** Bootstrap-Prüfungen erzwingen absolute PostgreSQL-Socket-Pfade,
+  lehnen `PGPASSWORD` und `PGPASSFILE` ab und begrenzen `MQTT_URL` sowie
+  `BACKEND_SOAP_URL` auf Loopback (`452f83e`).

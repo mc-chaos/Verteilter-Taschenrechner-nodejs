@@ -10,9 +10,10 @@ Zahlen. Sie besteht aus Frontend, Backend, PostgreSQL und Mosquitto.
 | Feld | Wert |
 |---|---|
 | Projektname | `Verteilter-Taschenrechner-nodejs` |
-| Status | Spezifikation und Schnittstellenverträge werden übernommen; Implementierung steht noch aus |
+| Version | `0.1.0` |
+| Status | Der Startpfad startet PostgreSQL, Mosquitto sowie die Frontend- und Backend-Dienste |
 | Repository | Lokales Repository ohne Git-Remote |
-| Laufzeitentscheidung | Node.js `v22.23.1` auf dem Host |
+| Laufzeitentscheidung | Node.js `>=22.23.1 <25` auf dem Host; Node.js `v24.23.0` getestet |
 | Startdatum / Zieltermin | Nicht festgelegt |
 
 ## Zweck, Ziele und Abgrenzung
@@ -63,34 +64,54 @@ kein Ergebnis. Details stehen in [architecture.md](architecture.md).
 | Bereich | Festlegung |
 |---|---|
 | Sprache | TypeScript mit `strict` |
-| Laufzeit | Node.js `v22.23.1` auf dem Host |
+| Laufzeit | Node.js `>=22.23.1 <25` auf dem Host |
 | Paketverwaltung | npm; keine globalen Installationen |
-| HTTP-Framework | Express; konkrete Version nicht festgelegt |
+| HTTP-Framework | Express 5.3.0 |
 | Qualität | ESLint und Prettier |
 | Tests | Vitest; Ablage ausschließlich unter `tests/` |
 | Datenbank | PostgreSQL, rootless Podman |
 | MQTT-Broker | Mosquitto, rootless Podman |
 
-Die konkrete Version der übrigen npm-Abhängigkeiten wird durch die Projektmanifeste
-und den Lockfile festgelegt. Diese Dateien sind im Dokumentationsstand noch
-nicht vorhanden.
+Die konkreten npm-Abhängigkeiten sind in den Projektmanifests und im Lockfile
+festgelegt.
 
 PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung ohne Passwort
-erreicht. Mosquitto lauscht auf `127.0.0.1:1883`. Die Anwendungen laufen als
-Host-Prozesse. Begründungen siehe [ADRs](adr/README.md).
+erreicht. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
+gebunden. Die Anwendungen laufen als Host-Prozesse. Frontend-HTTP verwendet
+Port 8080; der SOAP-Endpoint verwendet Port 8081 und den Pfad
+`/soap/calculator`. Begründungen siehe [ADRs](adr/README.md).
+
+Die Betriebswerkzeuge sind `scripts/doctor.sh`, `scripts/setup.sh`,
+`scripts/db-migrate.sh`, `scripts/run.sh` und `scripts/smoke-runtime.sh`.
+`setup.sh` richtet die Container ein und wendet Migrationen an. `run.sh`
+startet PostgreSQL über den Unix-Socket mit Trust-Authentifizierung und
+Mosquitto auf Loopback. Anschließend startet es die beiden Node.js-Dienste:
+Das Backend stellt den SOAP-Endpoint auf Port 8081 unter `/soap/calculator`
+bereit; das Frontend stellt auf Port 8080 REST und die WebUI aus
+`src/frontend/public` bereit.
+
+Die Bootstraps lesen `BACKEND_PORT` beziehungsweise `FRONTEND_PORT`,
+`PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` und `MQTT_URL`. Das Frontend liest
+zusätzlich `BACKEND_SOAP_URL`. PostgreSQL-Verbindungen erfordern einen
+absoluten Socket-Pfad; gesetzte `PGPASSWORD`- oder `PGPASSFILE`-Variablen
+führen zum Abbruch. `MQTT_URL` und `BACKEND_SOAP_URL` müssen auf Loopback
+zeigen. Details und Stack-Nachweise stehen in
+[TASK-7-Nachweis](nachweise/TASK-7.md).
 
 ## Qualität
 
 Die Tests liegen unter `tests/`; TypeScript wird im strikten Modus geprüft.
-Linting und Formatierung erfolgen mit ESLint und Prettier. Konkrete
-Ausführungsbefehle folgen mit den npm-Manifests. Die erforderlichen
-Projektentscheidungen sind in ADR-001 bis ADR-004 dokumentiert.
+Linting und Formatierung erfolgen mit ESLint und Prettier. Die Befehle sind
+`npm test`, `npm run lint`, `npm run typecheck`, `npm run build` und
+`npm run format:check`. Die Projektentscheidungen stehen im
+[ADR-Index](adr/README.md).
 
 ## Offene Angaben
 
 Nicht aus der Spezifikation ableitbar sind Projektverantwortliche, Termine,
-organisatorische Stakeholder, eine CI-Plattform und konkrete Versionen der
-Anwendungsbibliotheken. Diese Angaben bleiben offen, bis sie bestätigt sind.
+organisatorische Stakeholder und eine CI-Plattform. Diese Angaben bleiben
+offen, bis sie bestätigt sind. Abhängigkeitsversionen stehen in den
+Projektmanifests und im Lockfile.
 
 ## Referenzen
 
