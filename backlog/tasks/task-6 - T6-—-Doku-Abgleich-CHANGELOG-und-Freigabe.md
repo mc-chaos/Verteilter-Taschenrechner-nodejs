@@ -1,10 +1,10 @@
 ---
 id: TASK-6
-title: T7 — Doku-Abgleich CHANGELOG und Freigabe
+title: T6 — Doku-Abgleich CHANGELOG und Freigabe
 status: To Do
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 00:45'
+updated_date: '2026-12-10 14:35'
 labels: []
 milestone: m-0
 dependencies: []
