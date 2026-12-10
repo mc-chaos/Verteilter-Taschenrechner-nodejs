@@ -4,13 +4,13 @@ info:
   version: 1.0.0-draft
   description: |
     Contract I-1 between the WebUI (browser) and the Frontend-Service
-    (REQUIREMENTS §2.4, §2.2, FR-06, FR-09, FR-12..FR-14).
+    (REQUIREMENTS chapters "Schnittstellenvertraege" and "System und Datenfluss", FR-06, FR-09, FR-12..FR-14).
 
     Status: PROPOSED — part of the architecture package for the human
-    architecture review (AGENT-TEAM-PLAN 5.4). No implementation before approval.
-    Author: Architekt, TASK-5.1, milestone M01, branch task/TASK-3.
+    architecture review. No implementation before approval.
+    Author: Architekt, milestone M01.
 
-    Revision TASK-57 (2026-12-01, Devil R2-01 / Review N-1): display is
+    Revision dated 2026-12-01 (Devil R2-01 / Review N-1): display is
     acceptance-gated — a polled result is shown ONLY for a submission that
     received its own REST 202 (server-side acceptance); on 502/transport the
     assignment is discarded and nothing is displayed. requestId is constrained
@@ -18,19 +18,19 @@ info:
 
     Normative rules (from REQUIREMENTS, immutable [V]):
     - The calculation response (POST /api/calculation) NEVER carries the result
-      (§2.3, R3). It acknowledges acceptance and echoes the request's
+      (REQUIREMENTS chapter "System und Datenfluss", FR-06, R3). It acknowledges acceptance and echoes the request's
       `requestId` plus `baselineSeq` — the seq of the most recent result held
       BEFORE the SOAP call was dispatched. Both are correlation metadata,
       not result values (deviations.md IN-2/IN-5). The 202 is the server-side
       acceptance mark for THIS submission: without it the WebUI never displays
-      a polled result (TASK-57, Devil R2-01 — requestId reuse on the 502 path).
+      a polled result (Devil R2-01 — requestId reuse on the 502 path).
     - The current result reaches the browser only via
-      MQTT → Frontend-Service → GET /api/result polling (§2.2, FR-08, FR-09).
+      MQTT → Frontend-Service → GET /api/result polling (REQUIREMENTS chapter "System und Datenfluss", FR-08, FR-09).
     - The history is read from PostgreSQL by the Frontend-Service on each
       refresh (I-4, FR-14); it is never reconstructed from MQTT.
 
     WebUI polling protocol (FR-09, FR-10, AC-6; elaborated by this spec;
-    revision TASK-53 after Devil D-01/D-03):
+    Devil D-01/D-03):
     1. After client-side validation passes (FR-03), the WebUI generates a
        fresh `requestId` (UUID v4, crypto.randomUUID) and POSTs the
        calculation. t0 = the instant of this POST dispatch; the absolute
@@ -42,7 +42,7 @@ info:
        its OWN POST) and starts the 500 ms polling grid. On 502 or transport
        error it likewise enters waiting and polls until the deadline, but it
        holds NO acceptance: the requestId→display assignment is discarded
-       (TASK-57, Devil R2-01), so no polled payload can be displayed on this
+       (Devil R2-01), so no polled payload can be displayed on this
        path. On 400 it shows the mapped validation message and does NOT poll
        (error state). A late 202/502 belonging to an aborted or previous POST
        is never adopted as the active submission's acceptance.
@@ -57,7 +57,7 @@ info:
        requestId (requestId reuse — Devil R2-01 case C). A result with a
        different requestId is never displayed, even if its seq is newer
        (NFR-07: a late result of a previous request can never appear as the
-       answer to a newer one; ADR 0007 §3.6).
+       answer to a newer one; a project architecture decision).
     4. The polling deadline is ABSOLUTE: t0 + 10 s, measured from the POST
        dispatch — never from the receipt of the REST response. A late 202 or
        502 does not restart or extend the window. If the POST has not settled
@@ -69,12 +69,12 @@ info:
     5. After a new result is displayed, the WebUI refreshes the history with
        `beforeSeq` = seq of the displayed result (FR-13, L1). On page load it
        refreshes without `beforeSeq`. Whether the history is additionally read
-       on every poll is delegated (REQUIREMENTS §11 item 8, ADR TASK-5.2);
+       on every poll is delegated (REQUIREMENTS §11 item 8, a project ADR);
        FR-14 holds in every variant.
 
-    Provisional parameters (decided by ADR in TASK-5.2, REQUIREMENTS §11):
+    Provisional parameters (decided by a project ADR, REQUIREMENTS §11):
     port 8080 (§8.2 proposal, item 3). Exact German UI strings and operator
-    display symbols (item 6). Error `code`/`reason` values below are
+    display symbols (REQUIREMENTS chapter "Explizit nicht festgelegt"). Error `code`/`reason` values below are
     machine-readable contract constants; the UI maps them to German messages.
   contact:
     name: Architekt (agent role)
@@ -82,19 +82,19 @@ servers:
   - url: http://127.0.0.1:8080
     description: >-
       Provisional port from REQUIREMENTS §8.2 (proposal, [A]); final value by
-      ADR, TASK-5.2 (REQUIREMENTS §11 item 3). Localhost only (NFR-06).
+      a project ADR (REQUIREMENTS §11 item 3). Localhost only (NFR-06).
 paths:
   /:
     get:
       operationId: serveWebUi
-      summary: Serve the WebUI page (plain HTML, no build step — §6.1)
+      summary: Serve the WebUI page (plain HTML, no build step — REQUIREMENTS chapter "System und Datenfluss")
       description: >-
-        The WebUI is not a fifth service ([V], REQUIREMENTS §2.1, R1a).
+        The WebUI is not a fifth service ([V], REQUIREMENTS chapter "System und Datenfluss", R1a).
         This endpoint serves the single HTML page; scripts and styles are
         served as static assets below.
       responses:
         "200":
-          description: HTML page with two operand fields, operator selection, submit control, result area below the inputs, history block (§6.2).
+          description: HTML page with two operand fields, operator selection, submit control, result area below the inputs, history block (REQUIREMENTS chapter "Daten und Betriebsgrenzen").
           content:
             text/html:
               schema:
@@ -102,7 +102,7 @@ paths:
   /app.js:
     get:
       operationId: serveWebUiScript
-      summary: Serve the WebUI JavaScript (plain JS, no framework — §6.1)
+      summary: Serve the WebUI JavaScript (plain JS, no framework — REQUIREMENTS chapter "System und Datenfluss")
       responses:
         "200":
           description: JavaScript source.
@@ -133,14 +133,14 @@ paths:
         SOAP (I-2) and waits synchronously for the acknowledgement ONLY. SOAP
         client timeout: 5000 ms (spec decision, subject to review 5.4). Any
         SOAP fault, timeout or transport error maps to 502
-        BACKEND_UNAVAILABLE. The response never contains the result (§2.3).
+        BACKEND_UNAVAILABLE. The response never contains the result (REQUIREMENTS chapter "System und Datenfluss", FR-06).
         `baselineSeq` is the seq of the most recent result held at capture
         time (0 if none) — captured before the SOAP dispatch, so the
-        submission's own MQTT result can never become the baseline (ADR 0007
-        §3.6, Devil D-01 case A). `requestId` is echoed unchanged. This 202 is
+        submission's own MQTT result can never become the baseline (a project
+        architecture decision, Devil D-01 case A). `requestId` is echoed unchanged. This 202 is
         the server-side acceptance for the submission: the WebUI displays a
         polled result only for a submission whose own POST returned 202
-        (TASK-57, Devil R2-01); a 502 discards the assignment.
+        (Devil R2-01); a 502 discards the assignment.
       requestBody:
         required: true
         content:
@@ -170,7 +170,7 @@ paths:
           description: >-
             Validation failed at the Frontend-Service (FR-02/FR-03 rules).
             No SOAP call was made, no DB record is written. The WebUI shows
-            the mapped German message (wording: ADR 0006 per REQUIREMENTS §11 item 6) and does not
+            the mapped German message (wording: a project ADR per REQUIREMENTS chapter "Explizit nicht festgelegt") and does not
             poll.
           content:
             application/json:
@@ -214,7 +214,7 @@ paths:
         Assignment to a submission is judged by the WebUI: it displays a
         polled payload only when the submission holds a server-side acceptance
         (its own POST returned 202) AND requestId matches AND seq > baselineSeq
-        (TASK-57, Devil R2-01). This endpoint itself has no freshness or
+        (Devil R2-01). This endpoint itself has no freshness or
         correlation filter and serves the newest held record regardless of
         requestId — a held record with a reused requestId is therefore NOT
         filtered here; the acceptance gate at the WebUI is what prevents it
@@ -301,14 +301,14 @@ components:
           description: >-
             UUID v4 generated by the WebUI per submission (crypto.randomUUID).
             The pattern is the same lowercase v4 form as calculator.wsdl
-            RequestIdType and system-spec §6.1 step 2 (TASK-57, Review N-1):
+            RequestIdType and system-spec §6.1 step 2 (Review N-1):
             a non-v4 id is rejected here with 400 VALIDATION_FAILED /
             not_uuid — it never reaches the SOAP endpoint and never becomes a
             later 502. Correlation metadata — carried unchanged through SOAP,
             the DB record and the MQTT payload; the WebUI accepts a polled
             result only on exact requestId match AND a server-side acceptance
-            for this submission (ADR 0007 §3.6, IN-2/IN-5). Never a result
-            value; not a user identifier (§4.3).
+            for this submission (a project architecture decision, IN-2/IN-5). Never a result
+            value; not a user identifier (REQUIREMENTS chapter "Daten und Betriebsgrenzen").
         operandA:
           type: integer
           minimum: 1
@@ -322,7 +322,7 @@ components:
         operator:
           type: string
           enum: ["+", "-", "*", "/"]
-          description: Exactly one of the four basic operations (FR-01). ASCII on the wire; UI symbols per ADR 0006 (REQUIREMENTS §11 item 6).
+          description: Exactly one of the four basic operations (FR-01). ASCII on the wire; UI symbols per a project ADR (REQUIREMENTS chapter "Explizit nicht festgelegt").
     Accepted:
       type: object
       additionalProperties: false
@@ -330,7 +330,7 @@ components:
       properties:
         status:
           const: accepted
-          description: Fixed acknowledgement token. Never a result (§2.3, R3).
+          description: Fixed acknowledgement token. Never a result (REQUIREMENTS chapter "System und Datenfluss", FR-06, R3).
         requestId:
           type: string
           format: uuid
@@ -339,9 +339,9 @@ components:
             Echo of the submitted requestId, unchanged (same lowercase v4 form
             as the request). Receiving this 202 as the response to its OWN POST
             is the WebUI's server-side acceptance mark for the submission
-            (TASK-57, Devil R2-01); the WebUI correlates polled results by
-            exact equality with this value (primary correlation; ADR 0007
-            §3.6). A 202 arriving for an aborted/previous POST is never adopted.
+            (Devil R2-01); the WebUI correlates polled results by
+            exact equality with this value (primary correlation; a project
+            architecture decision). A 202 arriving for an aborted/previous POST is never adopted.
         baselineSeq:
           type: integer
           minimum: 0
@@ -380,7 +380,7 @@ components:
             code:
               type: string
               enum: [VALIDATION_FAILED, BACKEND_UNAVAILABLE, HISTORY_UNAVAILABLE, INVALID_QUERY]
-              description: "Machine-readable error class. UI maps to German messages (exact wording: ADR 0006 per REQUIREMENTS §11 item 6)."
+              description: "Machine-readable error class. UI maps to German messages (exact wording: a project ADR per REQUIREMENTS chapter \"Explizit nicht festgelegt\")."
             field:
               type: string
               enum: [requestId, operandA, operandB, operator, body, beforeSeq]
@@ -394,4 +394,4 @@ components:
                 out_of_range; missing operator = missing; unknown operator =
                 unknown_operator; unparsable body = malformed_json; extra
                 properties = unexpected_property; requestId absent or not a
-                UUID v4 = not_uuid (TASK-53).
+                UUID v4 = not_uuid.
