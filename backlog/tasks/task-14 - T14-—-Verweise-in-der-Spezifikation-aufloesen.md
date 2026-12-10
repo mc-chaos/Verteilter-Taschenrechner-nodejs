@@ -1,10 +1,10 @@
 ---
 id: TASK-14
 title: T14 — Verweise in der Spezifikation aufloesen
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-09 22:27'
-updated_date: '2026-12-10 15:02'
+updated_date: '2026-12-10 15:15'
 labels: []
 milestone: m-0
 dependencies: []
@@ -34,12 +34,12 @@ Rolle fuer die Umsetzung: governance (docs/, README.md, CHANGELOG.md).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Jeder Verweis auf eine nicht existierende Task-Nummer in docs/specs/ ist aufgeloest oder entfernt, ohne dass die inhaltliche Aussage der PROVISIONAL-Marker verloren geht
-- [ ] #2 Die Verweise auf REQUIREMENTS-Abschnitte sind geprueft; existierende Ziele bleiben, nicht existierende werden als Befund im Task gemeldet statt stillschweigend entfernt
-- [ ] #3 Der Vertragstext selbst bleibt unveraendert; nur Verweise werden angepasst
-- [ ] #4 Die Aenderung ist im Task dokumentiert, sodass nachvollziehbar ist, was geaendert wurde und warum
-- [ ] #5 Nach einer Aenderung an docs/specs/calculator.wsdl ist src/backend/wsdl/calculator.wsdl wieder byte-identisch (cmp) und tests/unit/backend/wsdl.test.ts bleibt gruen
-- [ ] #6 docs/specs/calculator.wsdl bleibt wohlgeformt; docs/specs/rest.yaml und docs/specs/result.schema.json bleiben parsebar
+- [x] #1 Jeder Verweis auf eine nicht existierende Task-Nummer in docs/specs/ ist aufgeloest oder entfernt, ohne dass die inhaltliche Aussage der PROVISIONAL-Marker verloren geht
+- [x] #2 Die Verweise auf REQUIREMENTS-Abschnitte sind geprueft; existierende Ziele bleiben, nicht existierende werden als Befund im Task gemeldet statt stillschweigend entfernt
+- [x] #3 Der Vertragstext selbst bleibt unveraendert; nur Verweise werden angepasst
+- [x] #4 Die Aenderung ist im Task dokumentiert, sodass nachvollziehbar ist, was geaendert wurde und warum
+- [x] #5 Nach einer Aenderung an docs/specs/calculator.wsdl ist src/backend/wsdl/calculator.wsdl wieder byte-identisch (cmp) und tests/unit/backend/wsdl.test.ts bleibt gruen
+- [x] #6 docs/specs/calculator.wsdl bleibt wohlgeformt; docs/specs/rest.yaml und docs/specs/result.schema.json bleiben parsebar
 <!-- AC:END -->
 
 ## Comments
@@ -143,5 +143,36 @@ Stichprobenprüfung per `grep -n` (alle Angaben bestätigt, keine Korrektur nöt
 **Zusatzbefund NFR-IDs:** `REQUIREMENTS.md` enthält keine NFR-IDs (kein Treffer für "NFR"), obwohl die Vertragsdateien `NFR-01`, `NFR-06` und `NFR-07` verwenden. Fundstellen: `NFR-01` in `rest.yaml` Zeile 38; `NFR-06` in `result.schema.json` Zeile 5, `rest.yaml` Zeile 85, `mqtt.md` Zeilen 7/14/141, `database.md` Zeilen 136/147; `NFR-07` in `result.schema.json` Zeile 13, `rest.yaml` Zeilen 59/196/222/247, `mqtt.md` Zeilen 92/136, `database.md` Zeilen 7/92/134/164/167.
 
 Diese Verweise wurden nicht stillschweigend entfernt; ihre Auflösung braucht eine Entscheidung, die nicht Teil von TASK-14 ist.
+---
+
+author: judge
+created: 2026-12-10 15:15
+---
+Judge: pass mit Auflagen. Alle sechs Abnahmekriterien erfüllt (AC #1 Task-Nummern aufgelöst, AC #2 REQUIREMENTS-Verweise geprüft und als Befund gemeldet, AC #3 Vertragstext unverändert, AC #4 im Task dokumentiert, AC #5 WSDL-Kopie byte-identisch und Test grün, AC #6 wohlgeformt und parsebar). Auflage: Die verbleibenden, nicht auflösbaren Verweise außerhalb des AC-Scopes sind zu dokumentieren — siehe Kommentar zur Scope-Erklärung.
+---
+
+author: paladin
+created: 2026-12-10 15:15
+---
+Review (paladin): pass mit Auflagen. Keine semantische Drift; alle §-Zuordnungen decken dieselbe Aussage ab; die UI-Wortlaut-Verweise wurden neutralisiert und nicht auf die hiesige ADR-006 umgebogen; der Timeout-Text ist unangetastet; die WSDL-Kopie ist byte-identisch. Auflagen: Die Verweise auf system-spec, deviations.md, review 5.4 und plan (3.4) sind zu erfassen.
+---
+
+author: governance
+created: 2026-12-10 15:15
+---
+Scope-Erklärung zu den verbleibenden Verweisen
+
+Selbst per grep -n verifiziert (Branch-Stand 011da33). Je Fundstelle Datei und Zeile:
+
+- system-spec §6.1 — docs/specs/rest.yaml:304
+- system-spec §6.2 — docs/specs/database.md:71, docs/specs/mqtt.md:67
+- deviations.md IN-2/IN-5 — docs/specs/rest.yaml:24, docs/specs/result.schema.json:5
+- deviations.md IN-5 — docs/specs/calculator.wsdl:16, docs/specs/result.schema.json:13
+- subject to review 5.4 — docs/specs/calculator.wsdl:28, docs/specs/rest.yaml:134
+- The plan (3.4) — docs/specs/mqtt.md:122
+
+Korrektur gegenüber der Auflagenliste: calculator.wsdl:16 und result.schema.json:13 nennen nur IN-5, nicht IN-2/IN-5; die Kombination IN-2/IN-5 steht in rest.yaml:24 und result.schema.json:5. Die genannten Zeilennummern stimmen sonst.
+
+Diese Verweise fallen nicht unter die Abnahmekriterien #1 und #2 von TASK-14: Sie sind weder Task-Nummern (AC #1) noch REQUIREMENTS-Abschnitte (AC #2). Ein Dokument system-spec und eine Datei deviations.md existieren in diesem Projekt nicht; review 5.4 und plan (3.4) verweisen auf einen fremden Plan. Die Verweise wurden nicht stillschweigend entfernt. Ihre Bereinigung wird in TASK-6 (Doku-Abgleich) aufgegriffen.
 ---
 <!-- COMMENTS:END -->
