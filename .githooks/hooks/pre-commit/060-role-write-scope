@@ -1,70 +1,76 @@
 #!/bin/bash
 # Linting: shellcheck .githooks/hooks/pre-commit/060-role-write-scope
 # Testing: bash -n; Selbsttest über ROLE_WRITE_SCOPE_FILES (ohne Commit)
+#   Merge-Selbsttest: echte MERGE_HEAD (anderer Commit mit Merge-Basis) →
+#   Vereinigungsprüfung; vorgetäuschte MERGE_HEAD (= HEAD) → Einzel-Rollenmodus.
 # Frameworks: git, bash
 #
 # Setzt die Schreibhoheit aus AGENTS.md (Rollentabelle) technisch durch.
 #
-# Jeder Commit traegt den Trailer `Role: <rolle>`. Dieser Hook liest ihn aus
-# der Commit-Nachricht und lehnt den Commit ab, wenn die gestagten Pfade
-# ausserhalb der Schreibhoheit dieser Rolle liegen.
+# Jeder Commit trägt den Trailer `Role: <rolle>`. Für die Prüfung der
+# Schreibhoheit liest der Hook die Rolle ausschließlich aus der
+# Umgebungsvariable `ROLE`. Grund: Der pre-commit-Hook läuft, bevor Git die
+# Commit-Nachricht schreibt (gilt für `git commit -m`, `-F datei` und den
+# Editor gleichermaßen). Der `Role:`-Trailer der aktuellen Nachricht ist hier
+# also noch nicht sichtbar. COMMIT_EDITMSG und `git log -1 --format=%B`
+# enthalten in diesem Moment die Vorgänger-Nachricht und wären eine
+# unzuverlässige, falsche Rolle — beide Rückfälle sind deshalb entfernt.
 #
 # `Role: orchestrator` darf genau eine Datei schreiben: `AGENTS.md`.
 #
-# Ohne `Role:`-Trailer wird der Commit abgelehnt, sobald das Projekt
-# `backlog/` besitzt. Davor gilt die Pre-Projekt-Ausnahme.
+# Ohne Rolle wird der Commit abgelehnt, sobald das Projekt `backlog/`
+# besitzt. Davor gilt die Pre-Projekt-Ausnahme.
+#
+# Merge-Commits (MERGE_HEAD vorhanden) vereinen Dateien mehrerer Rollen.
+# Statt gegen eine einzelne Rolle wird geprüft, dass jeder gestagte Pfad in
+# der Schreibhoheit irgendeiner bekannten Rolle liegt.
 
 set -euo pipefail
 
-if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
-  echo "[role-write-scope] FEHLER: Bash 4 oder neuer wird benoetigt." >&2
+if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ] \
+  || { [ "${BASH_VERSINFO[0]:-0}" -eq 4 ] && [ "${BASH_VERSINFO[1]:-0}" -lt 4 ]; }; then
+  echo "[role-write-scope] FEHLER: Bash 4.4 oder neuer wird benoetigt (mapfile -d '')." >&2
   exit 1
 fi
 
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-# Die Rolle steht in der Commit-Nachricht. Beim `pre-commit` ist sie noch
-# nicht geschrieben; deshalb liest der Hook sie aus einer der drei Quellen:
-#   1. der Umgebungsvariable ROLE (explizit gesetzt)
-#   2. dem vorbereiteten Commit-Nachrichten-Entwurf
-#   3. der juengsten Commit-Nachricht des HEAD
+# Die Rolle stammt ausschließlich aus der Umgebungsvariable ROLE. Kein
+# Rückfall auf COMMIT_EDITMSG oder auf die Vorgänger-Commit-Nachricht.
 role="${ROLE:-}"
-
-if [ -z "$role" ]; then
-  msg_file="$(git rev-parse --git-path COMMIT_EDITMSG 2>/dev/null || true)"
-  if [ -n "$msg_file" ] && [ -f "$repo_root/$msg_file" ]; then
-    role="$(sed -n 's/^[[:space:]]*Role:[[:space:]]*//p' "$repo_root/$msg_file" | tail -n 1)"
-  fi
-fi
-
-if [ -z "$role" ]; then
-  role="$(git log -1 --format=%B 2>/dev/null | sed -n 's/^[[:space:]]*Role:[[:space:]]*//p' | tail -n 1 || true)"
-fi
-
 role="$(printf '%s' "$role" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
 
-# Gestagte Dateien. Für den Selbsttest (ohne Commit und ohne Index-Aenderung)
-# kann ROLE_WRITE_SCOPE_FILES eine explizite Dateiliste (zeilenweise) liefern.
+# Gestagte Dateien, NUL-getrennt (wie 020-hygiene), damit Dateinamen mit
+# Leerzeichen oder Sonderzeichen korrekt gelesen werden. Für den Selbsttest
+# (ohne Commit und ohne Index-Aenderung) kann ROLE_WRITE_SCOPE_FILES eine
+# explizite Dateiliste (zeilenweise) liefern.
 if [ -n "${ROLE_WRITE_SCOPE_FILES:-}" ]; then
   mapfile -t staged <<< "$ROLE_WRITE_SCOPE_FILES"
 else
-  mapfile -t staged < <(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+  mapfile -d '' -t staged < <(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -z)
 fi
 if [ "${#staged[@]}" -eq 0 ]; then
   exit 0
 fi
 
-# Ohne Rolle: Pre-Projekt-Ausnahme, solange es kein Backlog gibt.
-if [ -z "$role" ]; then
-  if [ -d backlog ]; then
-    echo "[role-write-scope] FEHLER: Der Commit traegt keinen 'Role:'-Trailer." >&2
-    echo "[role-write-scope]   Ab Projektstart ist der Trailer Pflicht." >&2
-    echo "[role-write-scope]   Rollen und ihre Pfade: AGENTS.md Rollentabelle." >&2
-    exit 1
+# Merge-Commit erkennen: MERGE_HEAD liegt vor, wenn ein Merge mit Konflikten
+# manuell über `git commit` abgeschlossen wird. Ein solcher Commit vereint
+# Dateien mehrerer Rollen und wird deshalb anders geprüft.
+#
+# Plausibilisierung gegen einen vorgetäuschten Merge (bloße .git/MERGE_HEAD-
+# Datei oder `git merge --no-commit` mit Nachstagen): Nur wenn HEAD und
+# MERGE_HEAD unterschiedliche Commits sind und eine gemeinsame Merge-Basis
+# existiert, gilt der Commit als echter Merge. Schlägt die Plausibilisierung
+# fehl, fällt der Hook in den normalen Einzel-Rollenmodus zurück.
+merge_commit=0
+if git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
+  merge_head="$(git rev-parse -q --verify MERGE_HEAD)"
+  head_commit="$(git rev-parse -q --verify HEAD)"
+  if [ -n "$merge_head" ] && [ -n "$head_commit" ] && [ "$merge_head" != "$head_commit" ] \
+    && git merge-base "$head_commit" "$merge_head" >/dev/null 2>&1; then
+    merge_commit=1
   fi
-  echo "[role-write-scope] Hinweis: kein 'Role:'-Trailer, Pre-Projekt-Ausnahme greift."
-  exit 0
 fi
 
 # Prueft, ob eine einzelne Datei innerhalb der Schreibhoheit einer Rolle liegt.
@@ -113,6 +119,51 @@ path_allowed() {
   esac
   return 1
 }
+
+# Merge-Commits: Jeder gestagte Pfad muss in der Schreibhoheit irgendeiner
+# bekannten Rolle liegen. Eine einzelne Rolle wird nicht geprüft.
+if [ "$merge_commit" -eq 1 ]; then
+  known_roles=(orchestrator governance smith prover warden backlog)
+  violations=()
+  for file in "${staged[@]}"; do
+    allowed_by_some=0
+    for r in "${known_roles[@]}"; do
+      if path_allowed "$file" "$r"; then
+        allowed_by_some=1
+        break
+      fi
+    done
+    if [ "$allowed_by_some" -eq 0 ]; then
+      violations+=("$file")
+    fi
+  done
+  if [ "${#violations[@]}" -gt 0 ]; then
+    echo "[role-write-scope] FEHLER (Merge-Commit): diese Pfade liegen in keiner Rollen-Schreibhoheit:" >&2
+    printf '  %s\n' "${violations[@]}" >&2
+    echo "[role-write-scope]   Ein Merge-Commit vereint Dateien mehrerer Rollen; jeder Pfad muss" >&2
+    echo "[role-write-scope]   mindestens einer Rolle zugeordnet sein (AGENTS.md Rollentabelle)." >&2
+    exit 1
+  fi
+  echo "[role-write-scope] Merge-Commit: ${#staged[@]} Datei(en) innerhalb der Rollen-Schreibhoheit."
+  exit 0
+fi
+
+# Ohne Rolle: Pre-Projekt-Ausnahme, solange es kein Backlog gibt.
+if [ -z "$role" ]; then
+  if [ -d backlog ]; then
+    echo "[role-write-scope] FEHLER: Keine Rolle angegeben." >&2
+    echo "[role-write-scope]   Setze die Rolle über die Umgebungsvariable ROLE, z. B.:" >&2
+    echo "[role-write-scope]     ROLE=warden git commit -m '...' -m 'Role: warden'" >&2
+    echo "[role-write-scope]   Grund: Der pre-commit-Hook läuft, bevor Git die Commit-Nachricht" >&2
+    echo "[role-write-scope]   schreibt. Der 'Role:'-Trailer der Nachricht ist hier noch nicht" >&2
+    echo "[role-write-scope]   sichtbar, und COMMIT_EDITMSG kann eine veraltete Rolle eines" >&2
+    echo "[role-write-scope]   früheren Commits enthalten. ROLE in der Umgebung ist deshalb die" >&2
+    echo "[role-write-scope]   einzige zuverlässige Quelle für die Rolle." >&2
+    exit 1
+  fi
+  echo "[role-write-scope] Hinweis: kein 'Role:'-Trailer, Pre-Projekt-Ausnahme greift."
+  exit 0
+fi
 
 violations=()
 for file in "${staged[@]}"; do
