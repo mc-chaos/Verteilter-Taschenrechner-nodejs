@@ -11,6 +11,13 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   MQTT-, Ergebnis-Payload- und Datenbankverträge aus der Referenz übernommen.
 - Projektbezogene ADRs für Node.js 22 auf dem Host, rootless Podman,
   zentralisierte Tests und lokale Merge-Integration ergänzt.
+- Erreichbaren SOAP-Endpoint `Calculate` unter `/soap/calculator` ergänzt;
+  er bindet an Loopback, verwendet den bestehenden Handler und antwortet
+  ausschließlich mit `accepted`.
+- SOAP-Library `soap` 1.14.2 und Endpoint-Form in ADR-005 festgelegt;
+  Vertragssemantik und WSDL bleiben unverändert.
+- 14 Tests für den SOAP-Endpoint über SOAP- und HTTP-Transport ergänzt;
+  der Backend-Testbestand wächst von 54 auf 68, der Gesamtbestand auf 142.
 - Produktives History-Repository mit paginierten SQL-Abfragen ergänzt; die
   Abfrage sortiert nach `seq` absteigend und schließt bei `beforeSeq` die
   aktuelle `seq` aus.

@@ -1,2 +1,118 @@
-// Die Fachlogik des Backends entsteht in TASK-4.
-export {};
+// SOAP-Endpoint (TASK-13): verdrahtet die Vertrags-WSDL mit dem
+// Verarbeitungskern aus service.ts über die Library `soap` 1.14.2 (ADR-005).
+// Der Server bindet ausschließlich an Loopback (NFR-06) und beantwortet die
+// Operation Calculate unter /soap/calculator mit einer Ack-only-Antwort, die
+// niemals ein Ergebnis trägt (R3, §2.3).
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { listen } from "soap";
+import type { IServices, ISoapFault11 } from "soap";
+import { ClientFault } from "./faults.js";
+import {
+  createCalculateHandler,
+  type CalculateHandlerDeps,
+} from "./service.js";
+
+const HOST = "127.0.0.1";
+const ENDPOINT_PATH = "/soap/calculator";
+const SERVICE_NAME = "CalculatorService";
+const PORT_NAME = "CalculatorPort";
+const WSDL_PATH = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "wsdl",
+  "calculator.wsdl"
+);
+
+export interface SoapEndpointHandle {
+  url: string;
+  host: string;
+  port: number;
+  close: () => Promise<void>;
+}
+
+export interface SoapServerOptions {
+  port: number;
+  deps: CalculateHandlerDeps;
+}
+
+// node-soap liefert die Operanden als Strings. Ein parseInt würde 1.5 zu 1
+// trunkieren und einen ungültigen Operanden als gültig durchgehen lassen.
+// Number() coerct, und die Ganzzahligkeit prüft anschließend der Handler.
+function coerceOperands(
+  request: Record<string, unknown>
+): Record<string, unknown> {
+  return {
+    requestId: request.requestId,
+    operandA: Number(request.operandA),
+    operandB: Number(request.operandB),
+    operator: request.operator,
+  };
+}
+
+interface FaultError extends Error {
+  Fault: ISoapFault11;
+}
+
+// ClientFault → soap:Client, jeder andere Fehler (u. a. ServerFault) →
+// soap:Server. Das Fault-Objekt im SOAP-1.1-Stil (faultcode/faultstring)
+// lässt node-soap einen echten SOAP-1.1-Fault auf dem Draht erzeugen.
+function toFaultError(error: unknown): FaultError {
+  const faultCode =
+    error instanceof ClientFault ? "soap:Client" : "soap:Server";
+  const message = error instanceof Error ? error.message : String(error);
+  return Object.assign(new Error(message), {
+    Fault: { faultcode: faultCode, faultstring: message },
+  });
+}
+
+export function createSoapServer(
+  options: SoapServerOptions
+): Promise<SoapEndpointHandle> {
+  const { port, deps } = options;
+  const wsdl = readFileSync(WSDL_PATH, "utf8");
+  const handler = createCalculateHandler(deps);
+  const httpServer = createServer();
+
+  const services: IServices = {
+    [SERVICE_NAME]: {
+      [PORT_NAME]: {
+        Calculate: async (request: Record<string, unknown>) => {
+          try {
+            return await handler(coerceOperands(request));
+          } catch (error) {
+            throw toFaultError(error);
+          }
+        },
+      },
+    },
+  };
+
+  return new Promise<SoapEndpointHandle>((resolve, reject) => {
+    const onReady = (error: unknown) => {
+      if (error) {
+        reject(error instanceof Error ? error : new Error(String(error)));
+        return;
+      }
+      httpServer.listen(port, HOST, () => {
+        const address = httpServer.address();
+        const actualPort =
+          typeof address === "object" && address !== null ? address.port : port;
+        resolve({
+          url: `http://${HOST}:${actualPort}${ENDPOINT_PATH}`,
+          host: HOST,
+          port: actualPort,
+          close: () =>
+            new Promise<void>((res, rej) => {
+              httpServer.closeAllConnections();
+              httpServer.close((err) => (err ? rej(err) : res()));
+            }),
+        });
+      });
+    };
+
+    listen(httpServer, ENDPOINT_PATH, services, wsdl, onReady);
+  });
+}
