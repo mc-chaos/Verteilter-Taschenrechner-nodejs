@@ -9,13 +9,12 @@ Berechnungsverlauf.
 
 Version `0.1.0`.
 
-Die Workspaces, Schnittstellenkerne, WebUI-Assets und Betriebsskripte sind
-vorhanden. Die Betriebsskripte starten PostgreSQL und Mosquitto; `run.sh`
-startet anschließend die Module `src/backend/src/index.ts` und
-`src/frontend/src/index.ts`. In diesem Stand exportieren diese Module
-Abhängigkeits-Fabriken, starten aber selbst keine HTTP-Dienste. Die produktiven
-Bootstrap-Dateien sind in diesem Arbeitsstand nicht vorhanden. Deshalb ist die
-Anwendung über `run.sh` noch nicht als startbarer Gesamtdienst belegt.
+`run.sh` startet PostgreSQL und Mosquitto sowie die Backend- und
+Frontend-Dienste. Das Backend stellt SOAP auf Port 8081 unter
+`/soap/calculator` bereit; das Frontend stellt auf Port 8080 die WebUI aus
+`src/frontend/public` und die REST-Schnittstelle bereit. Die Tests gegen den
+echten Stack und ihre Ergebnisse sind im
+[TASK-7-Nachweis](docs/nachweise/TASK-7.md) festgehalten.
 Anforderungen und Akzeptanzkriterien:
 [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md).
 
@@ -62,9 +61,8 @@ bash scripts/setup.sh
 bash scripts/run.sh
 ```
 
-Wegen der fehlenden produktiven Bootstrap-Dateien startet `run.sh` im
-gegenwärtigen Quellstand keine HTTP-Dienste. Die Fabriken in den beiden
-`index.ts`-Dateien bleiben für die Dienstverdrahtung vorgesehen.
+`run.sh` startet die Anwendungsdienste über die `index.ts`-Einstiegspunkte,
+die ihre Bootstrap-Verdrahtung bei direkter Ausführung aufrufen.
 
 Die verfügbaren Projektprüfungen sind:
 
@@ -79,6 +77,9 @@ npm run format:check
 Die Node-24-Prüfung mit `npm test` ist in
 [ADR-001](docs/adr/ADR-001-node22-host.md) festgehalten. Für eine separate
 Migrationsausführung steht `bash scripts/db-migrate.sh` zur Verfügung.
+Die gesamte Suite umfasst 275 Tests in 22 Dateien. Darunter sind 55
+Vertragstests und 13 Abnahmetests gegen den echten Stack; gezielte Befehle und
+Ergebnisse stehen in [testing.md](docs/testing.md).
 
 ## Dokumentation
 

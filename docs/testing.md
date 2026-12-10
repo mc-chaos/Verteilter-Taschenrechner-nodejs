@@ -46,6 +46,23 @@ npm run format:check
 Co-located Tests in `src/frontend` oder `src/backend` sind ausgeschlossen;
 Begründung siehe [ADR-003](adr/ADR-003-centralized-tests.md).
 
+## Vertrags- und Abnahmetests
+
+`tests/acceptance/contract.test.ts` prüft das REST-Schema, die
+Ergebnis-Payload und die WSDL-Form. `tests/acceptance/stack.test.ts` prüft
+den Cross-Test zwischen SOAP-Client und echtem Backend sowie die Abnahmekriterien
+AC-1 bis AC-8 und die Ausfallisolierung nach FR-16 gegen den echten
+Vier-Prozess-Stack.
+
+```bash
+npm test -- tests/acceptance/contract.test.ts
+npm test -- tests/acceptance/stack.test.ts
+```
+
+Die Gesamt-Suite umfasst 275 Tests in 22 Dateien. Die Vertragstests umfassen
+55 Tests; die Abnahmetests gegen den Stack umfassen 13 Tests. Der
+[TASK-7-Nachweis](nachweise/TASK-7.md) hält Läufe und Prüfinhalte fest.
+
 ## Testdaten und Coverage
 
 Testdaten sind deterministisch und synthetisch. Tests erzeugen und entfernen

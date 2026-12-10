@@ -67,6 +67,7 @@ thematischen Dokumente.
 | [Vorlage: Spec-Delta](templates/spec-delta.md) | Vertragsänderung |
 | [Vorlage: Spezifikation](templates/spec.md) | Neue Spezifikation |
 | [TASK-1-Nachweis](nachweise/TASK-1.md) | Nachweis der Spezifikationsübernahme |
+| [TASK-7-Nachweis](nachweise/TASK-7.md) | Bootstrap-, Vertrags- und Abnahmetests gegen den echten Stack |
 | [Projektrichtlinien](../AGENTS.md) | Rollen und verbindliche Regeln |
 | [Judge-Skill](../.agents/skills/judge/SKILL.md) | Abnahmekriterien und Nachweise |
 

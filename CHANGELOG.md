@@ -21,10 +21,20 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   DOM-IDs und Texten ergänzt.
 - **TASK-13:** Erreichbaren SOAP-Endpoint für `Calculate` unter
   `/soap/calculator` sowie ADR-005 zur SOAP-Library und Endpoint-Form ergänzt.
-  Die Antwort enthält ausschließlich `accepted`.
+  Die Antwort enthält ausschließlich `accepted`; der Cross-Test aus TASK-7
+  schließt AC #4 (siehe [TASK-7-Nachweis](docs/nachweise/TASK-7.md)).
 - **TASK-15:** Produktives History-Repository, konkreten SOAP-Client mit
   5000-ms-Timeout, Frontend-Fabrikverdrahtung und statische Routen ergänzt;
   ADR-006 dokumentiert die Laufzeitentscheidungen.
+- **TASK-7:** Produktive Bootstraps mit echten PostgreSQL-Clients über den
+  Unix-Socket, MQTT-Clients und SOAP-Client verdrahtet; die `index.ts`-
+  Einstiegspunkte von Frontend und Backend starten die Bootstraps nur bei
+  direkter Ausführung (`cbda496`). Vertragstests für REST-Schema,
+  Ergebnis-Payload und WSDL-Form sowie Abnahmetests AC-1 bis AC-8 gegen den
+  echten Stack ergänzt (`4a60ca6`). Der Cross-Test zwischen Frontend-SOAP-
+  Client und echtem Backend schließt TASK-13 AC #4; die Tests prüfen außerdem
+  die Ausfallisolierung nach FR-16. Insgesamt umfasst die Suite 275 Tests in
+  22 Dateien, darunter 55 Vertragstests und 13 Abnahmetests gegen den Stack.
 
 ### Changed
 
@@ -56,3 +66,6 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 - **TASK-8:** Rollenprüfung auf die Umgebungsvariable `ROLE` gestützt,
   Broker-Bindung auf Loopback begrenzt und den Supervisor gegen Doppelstart
   abgesichert.
+- **TASK-7:** Bootstrap-Prüfungen erzwingen absolute PostgreSQL-Socket-Pfade,
+  lehnen `PGPASSWORD` und `PGPASSFILE` ab und begrenzen `MQTT_URL` sowie
+  `BACKEND_SOAP_URL` auf Loopback (`452f83e`).

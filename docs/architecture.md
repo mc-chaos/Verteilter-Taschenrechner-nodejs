@@ -30,9 +30,9 @@ Das aktuelle Ergebnis erreicht den Browser nur über MQTT → Frontend →
 REST-Polling. Der SOAP-Response trägt nur eine Annahmebestätigung. Das Frontend
 liest den Verlauf direkt aus PostgreSQL.
 
-Die WebUI-Assets liegen unter `src/frontend/public`. Die Frontend-Fabrik kann
-dieses Verzeichnis als `publicDir` erhalten; dann werden HTML als `text/html`,
-CSS als `text/css` und JavaScript als `application/javascript` ausgeliefert.
+Die WebUI-Assets liegen unter `src/frontend/public`. Der produktive
+Frontend-Bootstrap übergibt dieses Verzeichnis als `publicDir`, sodass die
+WebUI vom Frontend-Dienst ausgeliefert wird.
 
 ## Datenmodell und Verträge
 
@@ -60,11 +60,16 @@ gebunden. Der Frontend-Dienst verwendet Port 8080; der SOAP-Endpoint lauscht
 auf Port 8081 unter `/soap/calculator`. Die Containerisierung der
 Infrastrukturdienste verändert keine Schnittstellenverträge.
 
-Der Laufzeit-Supervisor in `scripts/run.sh` startet die Container und führt
-danach die `index.ts`-Module aus. In diesem Quellstand exportieren diese
-Module Fabriken, starten aber keine Listener. Die produktiven Bootstrap-Dateien
-liegen hier nicht vor, daher startet der Supervisor derzeit keinen vollständigen
-Anwendungsdienst.
+Der Laufzeit-Supervisor in `scripts/run.sh` startet PostgreSQL und Mosquitto
+sowie die beiden `index.ts`-Einstiegspunkte. Bei direkter Ausführung rufen
+diese ihre Bootstrap-Module auf: Das Backend startet SOAP auf Port 8081 unter
+`/soap/calculator`; das Frontend startet REST und die WebUI auf Port 8080.
+PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung angesprochen.
+Der MQTT-Broker und die ausgehende SOAP-Verbindung sind auf Loopback begrenzt.
+Die Bootstraps lesen `BACKEND_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,
+`PGUSER`, `PGDATABASE`, `MQTT_URL` und frontendseitig `BACKEND_SOAP_URL`.
+Die Konfigurationsprüfungen und Tests gegen den echten Stack sind im
+[TASK-7-Nachweis](nachweise/TASK-7.md) dokumentiert.
 
 ## Laufzeitverzeichnisse
 

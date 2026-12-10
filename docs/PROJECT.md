@@ -11,7 +11,7 @@ Zahlen. Sie besteht aus Frontend, Backend, PostgreSQL und Mosquitto.
 |---|---|
 | Projektname | `Verteilter-Taschenrechner-nodejs` |
 | Version | `0.1.0` |
-| Status | Schnittstellenkerne, WebUI-Assets und Betriebsskripte sind vorhanden; der Gesamtdienst ist über den derzeitigen Startpfad noch nicht startbar |
+| Status | Der Startpfad startet PostgreSQL, Mosquitto sowie die Frontend- und Backend-Dienste |
 | Repository | Lokales Repository ohne Git-Remote |
 | Laufzeitentscheidung | Node.js `>=22.23.1 <25` auf dem Host; Node.js `v24.23.0` getestet |
 | Startdatum / Zieltermin | Nicht festgelegt |
@@ -84,11 +84,19 @@ Port 8080; der SOAP-Endpoint verwendet Port 8081 und den Pfad
 Die Betriebswerkzeuge sind `scripts/doctor.sh`, `scripts/setup.sh`,
 `scripts/db-migrate.sh`, `scripts/run.sh` und `scripts/smoke-runtime.sh`.
 `setup.sh` richtet die Container ein und wendet Migrationen an. `run.sh`
-startet PostgreSQL und Mosquitto und führt anschließend die beiden
-`index.ts`-Module aus. Diese Module exportieren in diesem Quellstand
-Dienstfabriken, starten aber selbst keine HTTP-Dienste; produktive
-Bootstrap-Dateien sind hier nicht vorhanden. Der Gesamtdienst ist damit über
-den dokumentierten Startpfad nicht startbar.
+startet PostgreSQL über den Unix-Socket mit Trust-Authentifizierung und
+Mosquitto auf Loopback. Anschließend startet es die beiden Node.js-Dienste:
+Das Backend stellt den SOAP-Endpoint auf Port 8081 unter `/soap/calculator`
+bereit; das Frontend stellt auf Port 8080 REST und die WebUI aus
+`src/frontend/public` bereit.
+
+Die Bootstraps lesen `BACKEND_PORT` beziehungsweise `FRONTEND_PORT`,
+`PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` und `MQTT_URL`. Das Frontend liest
+zusätzlich `BACKEND_SOAP_URL`. PostgreSQL-Verbindungen erfordern einen
+absoluten Socket-Pfad; gesetzte `PGPASSWORD`- oder `PGPASSFILE`-Variablen
+führen zum Abbruch. `MQTT_URL` und `BACKEND_SOAP_URL` müssen auf Loopback
+zeigen. Details und Stack-Nachweise stehen in
+[TASK-7-Nachweis](nachweise/TASK-7.md).
 
 ## Qualität
 
