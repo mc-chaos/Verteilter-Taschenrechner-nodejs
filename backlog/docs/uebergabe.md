@@ -7,8 +7,8 @@ keine Sitzungsübergaben schreiben dürfen.
 ## Stand des Projekts
 
 - Repository: /home/sbrechmann/opencode/opencode-slim-test/Verteilter-Taschenrechner-nodejs
-- Branch main, HEAD f73bf4e (Merge TASK-6 Doku-Abgleich), kein Remote. Integriert wird
-  lokal mit `git merge --no-ff`.
+- Branch main; der aktuelle Stand ist mit `git log --oneline -3` prüfbar, kein Remote.
+  Integriert wird lokal mit `git merge --no-ff`.
 - Alle 17 Tasks TASK-1 bis TASK-17 sind umgesetzt, nach main gemergt und stehen auf
   Status Done. Der Meilenstein M1 "Walking Skeleton" ist damit abgeschlossen.
 - Gesamter Testbestand auf main: 22 Testdateien mit 275 Tests, alle bestanden.
@@ -73,6 +73,22 @@ keine Sitzungsübergaben schreiben dürfen.
 - TASK-17 (Hook 010: Vertragsdateien vom lokalen YAML-Lint ausnehmen): gemerged, Status
   Done, Merge 10f391b.
 
+## TASK-19 abgeschlossen
+
+TASK-19 (drei Mängel aus der Rundenendprüfung beheben) ist umgesetzt, nach main
+gemergt und steht auf Status Done. Die beiden Korrektur-Commits:
+
+- `849b6f0` (Rolle warden): Der Kommentar in `scripts/run.sh` beschreibt die
+  Einstiegsdateien jetzt so, wie sie sich tatsächlich verhalten;
+  `scripts/smoke-runtime.sh` nennt eine Node-Version, die zum Manifest
+  `>=22.23.1 <25` passt.
+- `63cf572` (Rolle prover): Die Test-Harness in `tests/acceptance/stack-control.ts`
+  beendet beim Aufräumen die Prozessgruppe des gestarteten Dienstes, nicht nur den
+  `npx`-Wrapper.
+
+Damit sind die drei zuvor offenen Mängel (run.sh-Kommentar, Test-Harness-Aufräumen,
+smoke-runtime.sh Node-Angabe) behoben.
+
 ## Bekannte offene Punkte
 
 Diese Punkte sind ausdrücklich **nicht behoben**. Ihre Behandlung ist eine Entscheidung
@@ -81,19 +97,10 @@ des Menschen.
 1. `scripts/clean-tmp.sh` liegt **untracked** im Haupt-Checkout. Die Datei gehört in
   den Schreibbereich der Rolle warden und ist nicht versioniert. Ob sie versioniert
   werden soll, ist eine Entscheidung des Menschen.
-2. Der Kommentar in `scripts/run.sh:97-98` ist veraltet: Er behauptet, die
-  Einstiegsdateien seien leere Gerüste. Sie starten inzwischen echte Dienste.
-  Zuständigkeit: warden.
-3. Die Test-Harness in `tests/acceptance/stack-control.ts` beendet beim Aufräumen
-  womöglich nur den `npx`-Wrapper und nicht den `tsx`-Prozess. Der `afterAll`-Port-Check
-  macht einen solchen Lauf rot statt still zu lecken.
-4. `scripts/smoke-runtime.sh` nennt in Kommentar und Text Node 22, während das
-  Wurzelmanifest `>=22.23.1 <25` erlaubt. Ein Lauf unter Node 24 ist für dieses Skript
-  nicht belegt.
-5. Der MegaLinter meldet einen nicht blockierenden JSON-Prettier-Befund an
+2. Der MegaLinter meldet einen nicht blockierenden JSON-Prettier-Befund an
   `docs/specs/result.schema.json` und `.opencode/oh-my-opencode-slim.json`. Beide sind
   vorbestehend.
-6. In `docs/specs/` verbleiben Fremdplan-Verweise (`system-spec`, `deviations.md`,
+3. In `docs/specs/` verbleiben Fremdplan-Verweise (`system-spec`, `deviations.md`,
   „review 5.4", „plan (3.4)"). Sie sind in ADR-011 als bekannte Abweichung dokumentiert.
 
 ## Bekannte Fallen
@@ -137,7 +144,7 @@ des Menschen.
 
 ## Nächste Schritte
 
-Das Projekt ist abgeschlossen. Offen sind nur die sechs bekannten Punkte oben; ihre
+Das Projekt ist abgeschlossen. Offen sind nur die drei bekannten Punkte oben; ihre
 Behandlung ist eine Entscheidung des Menschen. Ein neuer Task beginnt mit einem
 eigenen Branch und Worktree unter der Projektwurzel:
 

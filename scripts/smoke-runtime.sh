@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Smoke-Test (Nachweis für Abnahmekriterium 6):
-#   1) Ein Host-Node-22-Prozess erreicht den Container-PostgreSQL-Socket mit
+#   1) Ein Host-Node-Prozess (engines.node: >=22.23.1 <25) erreicht den
+#      Container-PostgreSQL-Socket mit
 #      Trust-Auth (INSERT + SELECT in calculation).
 #   2) Ein MQTT-Roundtrip (publish + subscribe) auf taschenrechner/result
 #      funktioniert (QoS 1, retain false).
@@ -41,7 +42,7 @@ fi
 
 require_podman
 if ! command -v node >/dev/null 2>&1; then
-  die "node ist nicht installiert (Smoke-Test braucht Node 22)."
+  die "node ist nicht installiert (Smoke-Test braucht Node >=22.23.1 <25, siehe package.json engines)."
 fi
 
 # npm-Pakete pg und mqtt projektlokal nach .tools/smoke (gitignored).
@@ -67,7 +68,7 @@ wait_pg_ready
 log "Starte Mosquitto (Smoke) ..."
 start_mqtt
 
-# --- Nachweis 1: DB (Host-Node-22 über Unix-Socket, Trust-Auth) --------------
+# --- Nachweis 1: DB (Host-Node >=22.23.1 <25 über Unix-Socket, Trust-Auth) ---
 DB_CHECK="$SMOKE_DIR/db-check.mjs"
 cat >"$DB_CHECK" <<'NODE'
 import { randomUUID } from 'node:crypto';
