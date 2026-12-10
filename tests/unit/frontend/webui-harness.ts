@@ -120,6 +120,18 @@ export class FakeClock {
     this.timers.delete(id);
   };
 
+  // Schreibgeschützte Sicht auf die aktiven Timer (Review-Befund TASK-9:
+  // Ressourcen-Leck bei überholter Einsendung). Erlaubt Tests, das
+  // Fortbestehen einzelner Timer zu prüfen, ohne die interne Map preiszugeben.
+  // period === null bedeutet setTimeout, sonst setInterval. Die Einträge sind
+  // Kopien — der Test kann den Uhrzustand darüber nicht verändern.
+  activeTimers(): Array<{ id: number; period: number | null }> {
+    return [...this.timers.values()].map((timer) => ({
+      id: timer.id,
+      period: timer.period,
+    }));
+  }
+
   // Führt einen Callback des Skripts aus und sammelt synchrone Fehler und
   // abgelehnte Promises, damit sie die Tests rot machen statt unbemerkt zu
   // verschwinden. Thenable-Ducktyping, weil VM-Promises eine andere Realm
