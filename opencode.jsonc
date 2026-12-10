@@ -15,5 +15,53 @@
       "command": ["npx", "typescript-language-server", "--stdio"],
       "extensions": [".ts", ".tsx", ".js", ".mjs", ".cjs"]
     }
+  },
+
+  // Der Orchestrator dieses Projekts bleibt eingeschränkt: Er liest, verteilt
+  // Arbeit und pflegt ausschliesslich AGENTS.md. Ohne diesen Block fällt das
+  // Projekt auf die Grundregel des Plugins zurück, die jede nicht abgedeckte
+  // Aktion erlaubt.
+  //
+  // Die Lesemuster für Statusbefehle entsprechen AGENTS.md Abschnitt 0. Sie
+  // greifen nur, wenn der Host sie für Befehlswerkzeuge auswertet.
+  "agent": {
+    "orchestrator": {
+      "permission": {
+        "*": "deny",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "skill": "allow",
+        "task": "allow",
+        "edit": {
+          "*": "deny",
+          "AGENTS.md": "allow",
+          "**/AGENTS.md": "allow"
+        },
+        "write": {
+          "*": "deny",
+          "AGENTS.md": "allow",
+          "**/AGENTS.md": "allow"
+        },
+        "apply_patch": "deny",
+        "bash": {
+          "*": "deny",
+          "*git status*": "allow",
+          "*git log*": "allow",
+          "*git diff*": "allow",
+          "*backlog task list*": "allow",
+          "*backlog task view*": "allow"
+        },
+        "shell": {
+          "*": "deny",
+          "*git status*": "allow",
+          "*git log*": "allow",
+          "*git diff*": "allow",
+          "*backlog task list*": "allow",
+          "*backlog task view*": "allow"
+        }
+      }
+    }
   }
 }

@@ -94,7 +94,7 @@ path_allowed() {
     ;;
   warden)
     case "$file" in
-      config/*|scripts/*|.githooks/*|.tools/*) return 0 ;;
+      .opencode/*|config/*|scripts/*|.githooks/*|.tools/*) return 0 ;;
       opencode.jsonc|.megalinter.yaml|.yamllint|.markdownlint.yaml|.editorconfig|.gitignore|Makefile) return 0 ;;
     esac
     # Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung .example, kein /).

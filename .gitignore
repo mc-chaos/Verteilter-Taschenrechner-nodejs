@@ -70,3 +70,5 @@ var/
 # Robot Framework: Ausgaben der Akzeptanztests (log.html, report.html,
 # output.xml); siehe docs/robotframework-atdd.md
 reports/
+# Projektlokale oh-my-opencode-Konfiguration ist Teil des Projekts
+!.opencode/oh-my-opencode-slim.json
