@@ -23,7 +23,8 @@ er korrigiert nicht, er formuliert nicht aus.
 Warum `AGENTS.md`: Die Regeldatei muss beim Projekt-Leiter liegen, sonst
 kann eine fehlerhafte Regel nie korrigiert werden. Der Preis ist bewusst —
 wer `AGENTS.md` schreiben darf, kann die Regeln ändern. Alle anderen Pfade
-bleiben gesperrt, und der Hook prüft zusätzlich den `Role:`-Trailer.
+bleiben gesperrt, und der Hook prüft zusätzlich die Rolle aus der
+Umgebungsvariable `ROLE`.
 
 ### Was der Orchestrator darf
 
@@ -129,10 +130,14 @@ Details: [docs/workflow.md](docs/workflow.md) Abschnitt 7.
 Eine Regel, die nur in einer Markdown-Datei steht, wird nicht eingehalten.
 Deshalb wird sie an drei Stellen erzwungen:
 
-1. **Hook:** `.githooks/hooks/pre-commit/060-role-write-scope` liest den
-    `Role:`-Trailer der Commit-Nachricht und lehnt jeden Commit ab, dessen
-    Pfade außerhalb der Schreibhoheit dieser Rolle liegen. Für
-    `Role: orchestrator` ist genau eine Datei erlaubt: `AGENTS.md`.
+1. **Hook:** `.githooks/hooks/pre-commit/060-role-write-scope` liest die
+    Rolle ausschließlich aus der Umgebungsvariable `ROLE` und lehnt jeden
+    Commit ab, dessen Pfade außerhalb der Schreibhoheit dieser Rolle liegen.
+    Ein Commit ohne gesetzte Rolle wird abgelehnt; der `Role:`-Trailer in der
+    Commit-Nachricht dokumentiert die Rolle, ist aber nicht mehr ihre Quelle.
+    Für `ROLE=orchestrator` ist genau eine Datei erlaubt: `AGENTS.md`. Bei
+    einem Merge-Commit prüft der Hook stattdessen, dass jeder gestagte Pfad in
+    der Schreibhoheit mindestens einer Rolle liegt.
 2. **Test-Gate:** Der Validator prüft, dass kein Commit eine Datei ändert,
     deren Rolle nicht die des Committers ist.
 3. **Host-Berechtigungen:** Der Orchestrator bekommt im Host `deny` auf
