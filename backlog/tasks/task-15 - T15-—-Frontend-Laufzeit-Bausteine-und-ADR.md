@@ -1,10 +1,10 @@
 ---
 id: TASK-15
 title: T15 — Frontend-Laufzeit-Bausteine und ADR
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-09 22:33'
-updated_date: '2026-12-09 23:44'
+updated_date: '2026-12-10 06:31'
 labels: []
 milestone: m-0
 dependencies: []
@@ -32,12 +32,12 @@ Rollen fuer die Umsetzung: ADR unter docs/adr/ (governance), Verdrahtung in src/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Eine ADR unter docs/adr/ entscheidet die PROVISIONAL-Anteile (physisches DB-Schema, seq-Vergabe, Reconnect- und Retry-Verhalten des MQTT-Subscribers) und haelt fest, dass der Vertragstext unveraendert bleibt
-- [ ] #2 Das produktive History-Repository setzt die Semantik aus docs/specs/database.md §4 um: maximal zehn Eintraege, absteigend nach seq, Ausschluss des aktuellen Ergebnisses ueber beforeSeq
-- [ ] #3 Ein konkreter SOAP-Client ruft das Backend auf, und die 5000-ms-Zeitueberschreitung greift auf einem echten Transport
-- [ ] #4 src/frontend/src/index.ts verdrahtet den Dienst: listen(), createApp, MQTT-Client und Datenbankverbindung
-- [ ] #5 Die statischen WebUI-Routen /, /app.js und /style.css aus docs/specs/rest.yaml Zeilen 87-123 werden ausgeliefert
-- [ ] #6 Die bestehenden Unit-Tests bleiben gruen, und die Schnittstellen bleiben kompatibel zu den injizierten Doubles
+- [x] #1 Eine ADR unter docs/adr/ entscheidet die PROVISIONAL-Anteile (physisches DB-Schema, seq-Vergabe, Reconnect- und Retry-Verhalten des MQTT-Subscribers) und haelt fest, dass der Vertragstext unveraendert bleibt
+- [x] #2 Das produktive History-Repository setzt die Semantik aus docs/specs/database.md §4 um: maximal zehn Eintraege, absteigend nach seq, Ausschluss des aktuellen Ergebnisses ueber beforeSeq
+- [x] #3 Ein konkreter SOAP-Client ruft das Backend auf, und die 5000-ms-Zeitueberschreitung greift auf einem echten Transport
+- [x] #4 src/frontend/src/index.ts verdrahtet den Dienst: listen(), createApp, MQTT-Client und Datenbankverbindung
+- [x] #5 Die statischen WebUI-Routen /, /app.js und /style.css aus docs/specs/rest.yaml Zeilen 87-123 werden ausgeliefert
+- [x] #6 Die bestehenden Unit-Tests bleiben gruen, und die Schnittstellen bleiben kompatibel zu den injizierten Doubles
 <!-- AC:END -->
 
 ## Comments
