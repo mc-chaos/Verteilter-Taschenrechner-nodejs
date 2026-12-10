@@ -208,7 +208,10 @@
     };
 
     deadlineTimer = setTimeout(() => {
-      if (!isCurrent()) return;
+      if (!isCurrent()) {
+        clearTimers();
+        return;
+      }
       showTimeout();
     }, DEADLINE_MS);
 
