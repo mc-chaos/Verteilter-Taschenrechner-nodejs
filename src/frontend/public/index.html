@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taschen-Rechner</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Taschen-Rechner</h1>
+      <form id="calculator-form">
+        <label for="operand-a">Operand A</label>
+        <input id="operand-a" type="text" inputmode="numeric" />
+        <label for="operand-b">Operand B</label>
+        <input id="operand-b" type="text" inputmode="numeric" />
+        <label for="operator">Operator</label>
+        <select id="operator">
+          <option value="">Bitte wählen …</option>
+          <option value="+">+</option>
+          <option value="-">-</option>
+          <option value="*">*</option>
+          <option value="/">/</option>
+        </select>
+        <button id="submit" type="submit">Berechnen</button>
+      </form>
+      <section id="result-area">
+        <p id="result-text"></p>
+      </section>
+      <section id="history-area">
+        <h2>Verlauf</h2>
+        <p id="history-message"></p>
+        <ul id="history-list"></ul>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
