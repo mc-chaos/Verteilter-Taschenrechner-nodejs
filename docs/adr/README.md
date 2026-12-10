@@ -33,6 +33,7 @@ Jeder Record enthält:
 | [ADR-004](ADR-004-local-merge.md) | Integration lokal ohne Git-Remote | accepted |
 | [ADR-005](ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form | accepted |
 | [ADR-006](ADR-006-frontend-runtime-decisions.md) | Physisches Datenbankschema und Frontend-Laufzeitentscheidungen | accepted |
+| [ADR-007](ADR-007-webui-doma-ids-und-texte.md) | WebUI-DOM-IDs und Texte | accepted |
 
 ## Vorlage
 
