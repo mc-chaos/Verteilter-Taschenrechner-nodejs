@@ -1,10 +1,10 @@
 ---
 id: TASK-7
-title: T6 — Vertrags- und Abnahmetests AC-1 bis AC-8
+title: T7 — Vertrags- und Abnahmetests AC-1 bis AC-8
 status: To Do
 assignee: []
 created_date: '2026-12-09 00:31'
-updated_date: '2026-12-09 00:31'
+updated_date: '2026-12-10 14:35'
 labels: []
 milestone: m-0
 dependencies: []

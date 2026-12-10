@@ -4,7 +4,7 @@ title: T13 — SOAP-Endpoint und SOAP-Library-ADR anlegen
 status: In Progress
 assignee: []
 created_date: '2026-12-09 22:27'
-updated_date: '2026-12-09 23:30'
+updated_date: '2026-12-10 14:35'
 labels: []
 milestone: m-0
 dependencies: []
@@ -30,12 +30,12 @@ Rollen fuer die Umsetzung: ADR unter docs/adr/ (governance), Verdrahtung in src/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Eine ADR unter docs/adr/ entscheidet die SOAP-Library und die Endpoint-Form (SOAP 1.1 vs. 1.2, document/literal vs. rpc/literal, Namespace, Pfad, Port) und haelt fest, dass die festgeschriebene Semantik unveraendert bleibt
-- [ ] #2 Der SOAP-Endpoint ist erreichbar und die Operation Calculate antwortet ausschliesslich mit accepted, ohne Ergebnis, seq oder Zeitstempel
-- [ ] #3 Ungueltiger Request erzeugt soap:Client; interner Fehler erzeugt soap:Server, in diesem Fall ohne MQTT-Publish
+- [x] #1 Eine ADR unter docs/adr/ entscheidet die SOAP-Library und die Endpoint-Form (SOAP 1.1 vs. 1.2, document/literal vs. rpc/literal, Namespace, Pfad, Port) und haelt fest, dass die festgeschriebene Semantik unveraendert bleibt
+- [x] #2 Der SOAP-Endpoint ist erreichbar und die Operation Calculate antwortet ausschliesslich mit accepted, ohne Ergebnis, seq oder Zeitstempel
+- [x] #3 Ungueltiger Request erzeugt soap:Client; interner Fehler erzeugt soap:Server, in diesem Fall ohne MQTT-Publish
 - [ ] #4 Ein Aufruf vom Frontend erreicht das Backend ueber einen echten Transport, sodass die 5000-ms-Zeitueberschreitung greift
-- [ ] #5 Die bestehenden Unit-Tests bleiben gruen
-- [ ] #6 docs/specs/calculator.wsdl und src/backend/wsdl/calculator.wsdl bleiben byte-identisch
+- [x] #5 Die bestehenden Unit-Tests bleiben gruen
+- [x] #6 docs/specs/calculator.wsdl und src/backend/wsdl/calculator.wsdl bleiben byte-identisch
 <!-- AC:END -->
 
 ## Comments
@@ -77,5 +77,29 @@ Auflagen (vor dem Merge nach main zu erfuellen und pruefbar):
 2. Gleichwertig: AC #4 wird in TASK-13 ausdruecklich als durch TASK-15 abgedeckt markiert und dort verifiziert abgehakt; die Task-Datei muss diesen Verweis dokumentieren, bevor TASK-13 abgeschlossen wird. Diese Umformulierung nimmt nicht der Judge vor, sondern die Rolle backlog.
 
 Kein Abnahmekriterium wurde abgehakt; der Status wurde nicht geaendert.
+---
+
+author: validator
+created: 2026-12-10 14:35
+---
+Test-Gate grün auf Branch M1/task-13-integration (HEAD 96ba655): typecheck, lint, format:check, build je Exit 0; 168/168 Tests (68 Backend, 100 Frontend). Nach dem Merge in main erneut 17 Dateien / 168 Tests grün.
+---
+
+author: judge
+created: 2026-12-10 14:35
+---
+Judge: pass mit zwei Auflagen. (1) TASK-13 wurde nach TASK-15 gemergt — erfüllt. (2) AC #4 bleibt offen, bis ein Cross-Test createSoapCalculator gegen den echten Backend-Endpoint ausführt; zugeordnet zu TASK-7.
+---
+
+author: paladin
+created: 2026-12-10 14:35
+---
+Review (paladin): pass, keine blockierenden Befunde. Hinweise: H-1 — Fallback im Fault-Mapping gibt error.message ungefiltert weiter, heute ohne erreichbaren Pfad (Verteidigung in der Tiefe). H-2 — keine Obergrenze für die Request-Body-Größe, unter Loopback-Bindung reine Härtung. Beide Hinweise sind offen und TASK-8 bzw. dem Bootstrap aus TASK-7 zugeordnet.
+---
+
+author: orchestrator
+created: 2026-12-10 14:35
+---
+Gemergt nach main mit ae1c792 (Merge TASK-13 SOAP-Endpoint).
 ---
 <!-- COMMENTS:END -->
