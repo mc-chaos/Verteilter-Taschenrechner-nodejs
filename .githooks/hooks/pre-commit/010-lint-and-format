@@ -57,8 +57,12 @@ if [ "${#ts_files[@]}" -gt 0 ]; then
 fi
 
 # --- YAML: nur gestagte *.yml/*.yaml ---
+# docs/specs/rest.yaml ist hier ausgenommen. Vertragstexte duerfen nicht
+# stillschweigend geaendert werden; ein Umformatieren aendert den geparsten
+# Vertragstext, u. a. den byte-genauen WebUI-Timeout-Text. Begruendung in
+# .megalinter.yaml (FILTER_REGEX_EXCLUDE, TASK-11).
 mapfile -t yaml_files < <(
-  printf '%s\n' "${staged[@]}" | grep -v '^\.agents/' | grep -E '\.ya?ml$' || true
+  printf '%s\n' "${staged[@]}" | grep -v '^\.agents/' | grep -vx 'docs/specs/rest.yaml' | grep -E '\.ya?ml$' || true
 )
 if [ "${#yaml_files[@]}" -gt 0 ]; then
   if command -v yamllint > /dev/null 2>&1; then
