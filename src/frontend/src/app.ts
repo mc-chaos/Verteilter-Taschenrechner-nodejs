@@ -2,6 +2,7 @@
 // GET /api/result und GET /api/history. Der Kern validiert vor dem
 // Backend-Kontakt und bildet Fehler byte-genau auf das ErrorBody-Schema ab.
 
+import path from "node:path";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 import type { ResultStore } from "./result-store.js";
@@ -25,13 +26,19 @@ interface AppDependencies {
   soap: SoapCalculator;
   history: HistoryRepository;
   store: ResultStore;
+  publicDir?: string;
 }
 
 type ValidationResult =
   | { ok: true; request: CalculationRequest }
   | { ok: false; field: string; reason: string };
 
-export function createApp({ soap, history, store }: AppDependencies) {
+export function createApp({
+  soap,
+  history,
+  store,
+  publicDir,
+}: AppDependencies) {
   const app = express();
   app.use(express.json());
 
@@ -102,6 +109,24 @@ export function createApp({ soap, history, store }: AppDependencies) {
       res.status(503).json({ error: { code: "HISTORY_UNAVAILABLE" } });
     }
   });
+
+  // Statische WebUI-Routen aus rest.yaml 87–123: GET / (text/html),
+  // GET /app.js (application/javascript), GET /style.css (text/css).
+  // Express liefert .js per Default als text/javascript; der Vertrag verlangt
+  // application/javascript, deshalb wird der Content-Type hier überschrieben.
+  // publicDir ist konfigurierbar, damit die Tests ihr Fixture injizieren
+  // können und TASK-9 die echten Assets nachliefert.
+  if (publicDir !== undefined) {
+    app.use(
+      express.static(path.resolve(publicDir), {
+        setHeaders(res, filePath) {
+          if (filePath.endsWith(".js")) {
+            res.setHeader("Content-Type", "application/javascript");
+          }
+        },
+      })
+    );
+  }
 
   const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     if (

@@ -4,6 +4,8 @@
 // Jeder SOAP-Fault, Timeout oder Transportfehler wird als Ablehnung der
 // Promise sichtbar; app.ts bildet ihn auf 502 BACKEND_UNAVAILABLE ab.
 
+import { createClientAsync } from "soap";
+
 export interface CalculationRequest {
   requestId: string;
   operandA: number;
@@ -17,6 +19,26 @@ export interface SoapCalculator {
 
 // SOAP-Client-Timeout aus rest.yaml (I-2): 5000 ms.
 export const SOAP_TIMEOUT_MS = 5000;
+
+export interface CreateSoapCalculatorOptions {
+  wsdl: string;
+  endpoint: string;
+}
+
+// Konkreter SOAP-Client auf einem echten Transport. Die WSDL ist der Vertrag;
+// nur der Endpoint wird überschrieben (Testserver statt Backend). Der Aufruf
+// wird mit withTimeout auf 5000 ms begrenzt: Fault, Timeout und
+// Transportfehler werden als Ablehnung der Promise sichtbar.
+export async function createSoapCalculator(
+  options: CreateSoapCalculatorOptions
+): Promise<SoapCalculator> {
+  const client = await createClientAsync(options.wsdl, {}, options.endpoint);
+  return {
+    async calculate(request: CalculationRequest): Promise<void> {
+      await withTimeout(client.CalculateAsync(request), SOAP_TIMEOUT_MS);
+    },
+  };
+}
 
 // Lässt eine Promise nach timeoutMs ablehnen, falls sie nicht vorher
 // settled. Die innere Promise bleibt behandelt (keine unhandled rejection),
