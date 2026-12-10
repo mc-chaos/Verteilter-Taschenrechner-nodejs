@@ -7,20 +7,30 @@ Berechnungsverlauf.
 
 ## Status
 
-Die fachliche Spezifikation und die Schnittstellenverträge sind dokumentiert.
-Die Workspaces und Betriebsimplementierung sind noch nicht bereitgestellt;
-deshalb ist die Anwendung derzeit noch nicht startbar. Anforderungen und
-Akzeptanzkriterien: [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md).
+Version `0.1.0`.
+
+Die Workspaces, Schnittstellenkerne, WebUI-Assets und Betriebsskripte sind
+vorhanden. Die Betriebsskripte starten PostgreSQL und Mosquitto; `run.sh`
+startet anschließend die Module `src/backend/src/index.ts` und
+`src/frontend/src/index.ts`. In diesem Stand exportieren diese Module
+Abhängigkeits-Fabriken, starten aber selbst keine HTTP-Dienste. Die produktiven
+Bootstrap-Dateien sind in diesem Arbeitsstand nicht vorhanden. Deshalb ist die
+Anwendung über `run.sh` noch nicht als startbarer Gesamtdienst belegt.
+Anforderungen und Akzeptanzkriterien:
+[docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md).
 
 ## Voraussetzungen und Entscheidungen
 
-- Node.js `v22.23.1` auf dem Host und npm.
+- Node.js `>=22.23.1 <25` auf dem Host und npm; Node.js `v24.23.0` wurde
+  zusätzlich getestet. Details: [ADR-001](docs/adr/ADR-001-node22-host.md).
 - TypeScript mit `strict`; Projektwerkzeuge werden lokal installiert, nicht
   global.
 - Rootless Podman für PostgreSQL und Mosquitto.
 - PostgreSQL-Verbindung über Unix-Socket mit Trust-Authentifizierung und ohne
   Passwort.
-- MQTT über `127.0.0.1:1883`.
+- Mosquitto wird ausschließlich an die IPv4-Loopback-Adresse und Port 1883
+  gebunden.
+- SOAP-Endpoint: Port 8081, Pfad `/soap/calculator`; Frontend-HTTP-Port: 8080.
 
 Die Gründe für Abweichungen zur Referenz sind in
 [docs/adr/](docs/adr/README.md) dokumentiert.
@@ -38,21 +48,37 @@ Die Gründe für Abweichungen zur Referenz sind in
 
 Die WebUI wird vom Frontend bereitgestellt und ist kein eigener Dienst.
 
-## Start und Prüfungen
+## Vorbereitung, Start und Prüfungen
 
-Start- und Testbefehle werden mit den npm-Manifests und Betriebsskripten
-festgelegt. Diese Implementierungsdateien liegen noch nicht vor. Bis dahin
-keine nicht vorhandenen Befehle als funktionierende Projektkommandos verwenden.
-
-Für den Dokumentationsstand lassen sich Platzhalter und Index-Links prüfen:
+Die Skripte prüfen und bereiten die Laufzeitumgebung vor. `setup.sh` startet
+PostgreSQL und Mosquitto und wendet die Migrationen an; `db-migrate.sh` kann
+Migrationen separat anwenden. `doctor.sh` prüft Voraussetzungen und
+Konfiguration, `smoke-runtime.sh` prüft PostgreSQL über den Unix-Socket sowie
+einen MQTT-Roundtrip.
 
 ```bash
-grep -rn "$(printf '\173\173')" docs README.md CHANGELOG.md
+bash scripts/doctor.sh
+bash scripts/setup.sh
+bash scripts/run.sh
 ```
 
-Bei leerer Ausgabe sind in diesen Dokumenten keine doppelten
-geschweiften Platzhalter verblieben. Die Linkprüfung des Index ist in
-`docs/nachweise/TASK-1.md` beschrieben.
+Wegen der fehlenden produktiven Bootstrap-Dateien startet `run.sh` im
+gegenwärtigen Quellstand keine HTTP-Dienste. Die Fabriken in den beiden
+`index.ts`-Dateien bleiben für die Dienstverdrahtung vorgesehen.
+
+Die verfügbaren Projektprüfungen sind:
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm run format:check
+```
+
+Die Node-24-Prüfung mit `npm test` ist in
+[ADR-001](docs/adr/ADR-001-node22-host.md) festgehalten. Für eine separate
+Migrationsausführung steht `bash scripts/db-migrate.sh` zur Verfügung.
 
 ## Dokumentation
 

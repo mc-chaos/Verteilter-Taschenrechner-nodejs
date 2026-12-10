@@ -27,6 +27,7 @@ Prüfungen zu umgehen.
 
 ## Prüfstatus
 
-Es wird kein erfolgreicher Lint-, Format- oder Testlauf behauptet, solange die
-entsprechenden Projektmanifeste und Prüfskripte nicht vorliegen und die
-Befehle nicht tatsächlich ausgeführt wurden.
+Die Projektmanifeste und Skripte legen `npm test`, `npm run lint`,
+`npm run typecheck`, `npm run build` und `npm run format:check` fest. Ein
+Prüfergebnis wird nur mit dem dazugehörigen Laufnachweis behauptet. Der
+Node-24-Testlauf ist in [ADR-001](adr/ADR-001-node22-host.md) dokumentiert.

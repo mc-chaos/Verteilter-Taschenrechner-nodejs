@@ -19,10 +19,13 @@ Applikations-Logs gespeichert.
 
 ## Betrieb und Tests
 
-Frontend, Backend und Betriebsprozesse werden über projektlokale Skripte
-gestartet. Die Befehle werden in `scripts/` bereitgestellt und dort gepflegt;
-dieses Dokument erfindet keine Startkommandos, solange diese nicht feststehen.
-PostgreSQL und Mosquitto werden als rootless Podman-Container betrieben.
+Die Betriebswerkzeuge unter `scripts/` sind `doctor.sh`, `setup.sh`,
+`db-migrate.sh`, `run.sh` und `smoke-runtime.sh`. `setup.sh` startet
+PostgreSQL und Mosquitto und wendet Migrationen an; `run.sh` startet die
+Container und führt anschließend die `index.ts`-Module aus. Im aktuellen
+Quellstand starten diese Module keine HTTP-Dienste. Details stehen in der
+[Projektübersicht](PROJECT.md). PostgreSQL und Mosquitto werden als rootless
+Podman-Container betrieben.
 
 Tests prüfen die erwarteten Fehlerfälle anhand der Verträge. OpenTelemetry,
 Collector, externe Telemetrie-Backends und SLOs sind nicht festgelegt und

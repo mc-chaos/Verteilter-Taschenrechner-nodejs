@@ -34,6 +34,10 @@ Jeder Record enthält:
 | [ADR-005](ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form | accepted |
 | [ADR-006](ADR-006-frontend-runtime-decisions.md) | Physisches Datenbankschema und Frontend-Laufzeitentscheidungen | accepted |
 | [ADR-007](ADR-007-webui-doma-ids-und-texte.md) | WebUI-DOM-IDs und Texte | accepted |
+| [ADR-008](ADR-008-hook-role-source.md) | Rollenquelle des Schreibbereich-Hooks | accepted |
+| [ADR-009](ADR-009-merge-hook-boundary.md) | Grenze der Merge-Plausibilisierung | accepted |
+| [ADR-010](ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung | accepted |
+| [ADR-011](ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen | accepted |
 
 ## Vorlage
 

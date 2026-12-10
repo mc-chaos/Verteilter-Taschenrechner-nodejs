@@ -33,11 +33,13 @@ Workspaces dienen kann.
 
 ## ADRs
 
-ADR-001 dokumentiert Node.js 22 auf dem Host statt Node.js 24 im Container.
-ADR-002 dokumentiert rootless Podman für PostgreSQL und Mosquitto ohne
-Vertragsänderung. ADR-003 dokumentiert Tests ausschließlich unter `tests/`.
-ADR-004 dokumentiert lokale Integration mit `git merge --no-ff` mangels
-Git-Remote.
+ADR-001 hielt ursprünglich Node.js 22 auf dem Host statt Node.js 24 im
+Container fest. Die aktuelle Laufzeitentscheidung und der Nachweis für
+Node.js 24 sind in der aktualisierten
+[ADR-001](../adr/ADR-001-node22-host.md) dokumentiert. ADR-002 dokumentiert
+rootless Podman für PostgreSQL und Mosquitto ohne Vertragsänderung. ADR-003
+dokumentiert Tests ausschließlich unter `tests/`. ADR-004 dokumentiert lokale
+Integration mit `git merge --no-ff` mangels Git-Remote.
 
 ## Platzhalter und Prüfung
 
@@ -66,14 +68,10 @@ verändert.
 - Die Skills-Auswahl unter `.agents/skills/` ist auf den Node.js-/
   TypeScript-Stack und dafür benötigte Projektaufgaben reduziert.
 
-## Offene Prüfung nach Merge
+## Nachprüfung nach Merge
 
-Nach dem Merge von TASK-3 prüfen, dass beide Laufzeitverzeichnisse in
-`.gitignore` ausgeschlossen sind:
-
-```bash
-grep -qx 'var/' .gitignore && grep -qx 'tmp/' .gitignore
-```
+Die Laufzeitverzeichnisse `var/` und `tmp/` sind in `.gitignore`
+ausgeschlossen.
 
 ## Nachprüfung Judge-Gate
 

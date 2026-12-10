@@ -22,10 +22,15 @@ Nichttriviale Änderungen beginnen mit einem Test, der vor der Implementierung
 fehlschlägt. Der Task-Nachweis hält Befehl, Exit-Code und aussagekräftige
 Ausgabe fest. Ein Lauf von einem anderen Stand gilt nicht als Nachweis.
 
-```text
-Befehl: npm test -- <Testauswahl>
-Erwartung vor der Änderung: Test fehlschlägt wegen des fehlenden Verhaltens
-Nach der Änderung: derselbe Test besteht
+Für gezielte Läufe wird Vitest über das npm-Skript aufgerufen. Die
+projektweiten Qualitätsbefehle sind:
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm run format:check
 ```
 
 ## Ablage und Stack
@@ -34,8 +39,8 @@ Nach der Änderung: derselbe Test besteht
 - **Sprache:** TypeScript.
 - **Runner:** Vitest.
 - **Assertions:** Vitest-Assertions.
-- **Ausführung:** über projektlokale npm-Skripte, deren Namen und Befehle in
-  den npm-Manifests festgelegt werden.
+- **Ausführung:** `npm test` startet `vitest run`; die übrigen
+  projektweiten Befehle stehen im Wurzelmanifest.
 - **Globale Installation:** nicht zulässig.
 
 Co-located Tests in `src/frontend` oder `src/backend` sind ausgeschlossen;
@@ -50,6 +55,11 @@ in Testdateien noch in Ausgaben.
 Es ist keine Coverage-Mindestschwelle durch die fachliche Quelle festgelegt.
 Eine Schwelle wird erst verbindlich, wenn sie in einer bestätigten
 Projektentscheidung und der Testkonfiguration eingetragen wurde.
+
+Die WebUI-Verhaltenstests führen `app.js` in einer Node-VM mit einem
+minimalen DOM-Double aus. Eine DOM-Testumgebung wie jsdom wird nicht verwendet;
+die Entscheidung ist in [ADR-010](adr/ADR-010-webui-test-environment.md)
+dokumentiert.
 
 ## Test-Gate
 
