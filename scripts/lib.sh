@@ -72,15 +72,16 @@ mqtt_running() {
 # validate_loopback: erzwingt die lokale Bindung des Brokers (NFR-06).
 # Der Betriebsvertrag lautet "Broker nur über die Loopback-Adresse, Port
 # 1883". Eine Nicht-Loopback-Adresse (z. B. 0.0.0.0 oder eine LAN-IP) würde
-# den MQTT-Dienst nach außen öffnen. Erlaubt sind ausschließlich 127.0.0.1
-# und ::1; alles andere bricht vor dem Container-Start ab, damit kein halb
-# gestarteter Zustand zurückbleibt.
+# den MQTT-Dienst nach außen öffnen. Der Stack ist IPv4-only: MQTT_URL,
+# BACKEND_SOAP_URL und das Port-Binding sind auf IPv4 ausgelegt, deshalb ist
+# ausschließlich 127.0.0.1 erlaubt und ::1 wird abgelehnt. Alles andere bricht
+# vor dem Container-Start ab, damit kein halb gestarteter Zustand zurückbleibt.
 validate_loopback() {
   local addr="${1:-}"
   case "$addr" in
-  127.0.0.1 | ::1) return 0 ;;
+  127.0.0.1) return 0 ;;
   esac
-  die "Ungültige Loopback-Adresse '$addr': erlaubt sind nur 127.0.0.1 und ::1 (NFR-06, lokale Bindung)."
+  die "Ungültige Loopback-Adresse '$addr': erlaubt ist nur 127.0.0.1 (IPv4-Loopback, NFR-06, lokale Bindung)."
 }
 
 # start_pg: PostgreSQL rootless, ausschließlich Unix-Socket (kein TCP).

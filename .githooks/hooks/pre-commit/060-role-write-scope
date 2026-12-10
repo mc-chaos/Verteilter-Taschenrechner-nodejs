@@ -1,6 +1,8 @@
 #!/bin/bash
 # Linting: shellcheck .githooks/hooks/pre-commit/060-role-write-scope
 # Testing: bash -n; Selbsttest über ROLE_WRITE_SCOPE_FILES (ohne Commit)
+#   Merge-Selbsttest: echte MERGE_HEAD (anderer Commit mit Merge-Basis) →
+#   Vereinigungsprüfung; vorgetäuschte MERGE_HEAD (= HEAD) → Einzel-Rollenmodus.
 # Frameworks: git, bash
 #
 # Setzt die Schreibhoheit aus AGENTS.md (Rollentabelle) technisch durch.
@@ -25,8 +27,9 @@
 
 set -euo pipefail
 
-if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
-  echo "[role-write-scope] FEHLER: Bash 4 oder neuer wird benoetigt." >&2
+if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ] \
+  || { [ "${BASH_VERSINFO[0]:-0}" -eq 4 ] && [ "${BASH_VERSINFO[1]:-0}" -lt 4 ]; }; then
+  echo "[role-write-scope] FEHLER: Bash 4.4 oder neuer wird benoetigt (mapfile -d '')." >&2
   exit 1
 fi
 
@@ -54,9 +57,20 @@ fi
 # Merge-Commit erkennen: MERGE_HEAD liegt vor, wenn ein Merge mit Konflikten
 # manuell über `git commit` abgeschlossen wird. Ein solcher Commit vereint
 # Dateien mehrerer Rollen und wird deshalb anders geprüft.
+#
+# Plausibilisierung gegen einen vorgetäuschten Merge (bloße .git/MERGE_HEAD-
+# Datei oder `git merge --no-commit` mit Nachstagen): Nur wenn HEAD und
+# MERGE_HEAD unterschiedliche Commits sind und eine gemeinsame Merge-Basis
+# existiert, gilt der Commit als echter Merge. Schlägt die Plausibilisierung
+# fehl, fällt der Hook in den normalen Einzel-Rollenmodus zurück.
 merge_commit=0
 if git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
-  merge_commit=1
+  merge_head="$(git rev-parse -q --verify MERGE_HEAD)"
+  head_commit="$(git rev-parse -q --verify HEAD)"
+  if [ -n "$merge_head" ] && [ -n "$head_commit" ] && [ "$merge_head" != "$head_commit" ] \
+    && git merge-base "$head_commit" "$merge_head" >/dev/null 2>&1; then
+    merge_commit=1
+  fi
 fi
 
 # Prueft, ob eine einzelne Datei innerhalb der Schreibhoheit einer Rolle liegt.
