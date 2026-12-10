@@ -49,6 +49,66 @@ function envInt(name: string, fallback: number): number {
   return Number.isInteger(parsed) ? parsed : fallback;
 }
 
+// --- Sicherheits-Schranken (docs/security.md, scripts/db-migrate.sh) ---------
+// Diese Prüfungen greifen VOR dem Erzeugen eines Clients, damit ein Abbruch
+// keinen halb gestarteten Zustand hinterlässt (kein Listener, keine offene
+// Verbindung). Sie erzwingen die verbindlichen Sicherheitsregeln, die die
+// Betriebsskripte für ihre eigenen Verbindungen bereits durchsetzen.
+
+// PGHOST muss ein absoluter Pfad sein: PostgreSQL wird ausschließlich über den
+// Unix-Socket mit Trust-Auth angesprochen. Ein Wert ohne führenden Schrägstrich
+// ist ein Hostname oder eine TCP-Adresse und wird abgelehnt.
+function requireSocketPath(host: string): string {
+  if (!host.startsWith("/")) {
+    throw new Error(
+      `PGHOST=${host} ist kein Unix-Socket-Pfad (TCP-Host nicht erlaubt). ` +
+        "PostgreSQL wird ausschließlich über den Unix-Socket mit Trust-Auth " +
+        "angesprochen (docs/security.md)."
+    );
+  }
+  return host;
+}
+
+// PGPASSWORD/PGPASSFILE widersprechen der Trust-Auth über den Unix-Socket.
+// node-postgres liest beide automatisch; sie werden deshalb aus der Umgebung
+// entfernt und als Konfigurationsfehler abgelehnt, nicht stillschweigend
+// ignoriert.
+function rejectPgPasswordEnv(): void {
+  const offending =
+    process.env["PGPASSWORD"] !== undefined
+      ? "PGPASSWORD"
+      : process.env["PGPASSFILE"] !== undefined
+        ? "PGPASSFILE"
+        : null;
+  delete process.env["PGPASSWORD"];
+  delete process.env["PGPASSFILE"];
+  if (offending !== null) {
+    throw new Error(
+      `${offending} ist gesetzt. Trust-Auth über den Unix-Socket verbietet ` +
+        "Passwörter (docs/security.md)."
+    );
+  }
+}
+
+// Wie validate_loopback in scripts/lib.sh (NFR-06): ausschließlich 127.0.0.1
+// ist erlaubt. Eine Nicht-Loopback-Adresse würde die ausgehende Verbindung
+// (Rechenergebnisse bzw. Operanden) nach außen tragen.
+function requireLoopbackUrl(value: string): string {
+  let hostname: string;
+  try {
+    hostname = new URL(value).hostname;
+  } catch {
+    hostname = value;
+  }
+  if (hostname !== LOOPBACK) {
+    throw new Error(
+      `Ungültige Loopback-Adresse '${hostname}': erlaubt ist nur 127.0.0.1 ` +
+        "(IPv4-Loopback, NFR-06, lokale Bindung)."
+    );
+  }
+  return value;
+}
+
 // Byte-identische Backend-Kopie der WSDL (ADR-005). Der Pfad wird relativ zum
 // Modul aufgelöst und funktioniert sowohl im Quell- als auch im dist-Layout
 // (src/backend/wsdl/calculator.wsdl).
@@ -68,15 +128,20 @@ const PUBLIC_DIR = path.resolve(
 );
 
 export async function bootstrap(): Promise<void> {
+  rejectPgPasswordEnv();
+
   const host = LOOPBACK;
   const port = envInt("FRONTEND_PORT", DEFAULT_FRONTEND_PORT);
-  const pgHost = process.env["PGHOST"] ?? defaultPgHost();
+  const pgHost = requireSocketPath(process.env["PGHOST"] ?? defaultPgHost());
   const pgPort = envInt("PGPORT", DEFAULT_PGPORT);
   const pgUser = process.env["PGUSER"] ?? DEFAULT_PGUSER;
   const pgDatabase = process.env["PGDATABASE"] ?? DEFAULT_PGDATABASE;
-  const mqttUrl = process.env["MQTT_URL"] ?? DEFAULT_MQTT_URL;
-  const soapEndpoint =
-    process.env["BACKEND_SOAP_URL"] ?? DEFAULT_BACKEND_SOAP_URL;
+  const mqttUrl = requireLoopbackUrl(
+    process.env["MQTT_URL"] ?? DEFAULT_MQTT_URL
+  );
+  const soapEndpoint = requireLoopbackUrl(
+    process.env["BACKEND_SOAP_URL"] ?? DEFAULT_BACKEND_SOAP_URL
+  );
 
   const pgClient = new Client({
     host: pgHost,
