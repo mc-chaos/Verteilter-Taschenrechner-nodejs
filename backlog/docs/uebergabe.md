@@ -1,6 +1,6 @@
 # Übergabe — Verteilter-Taschenrechner-nodejs
 
-Stand: 10. Dezember 2026, Projekt abgeschlossen. Diese Datei ersetzt eine Übergabe
+Stand: 11. Dezember 2026, Projekt abgeschlossen. Diese Datei ersetzt eine Übergabe
 im Chat. Sie liegt im Schreibbereich der Rolle backlog, weil die Dokumentationsrollen
 keine Sitzungsübergaben schreiben dürfen.
 
@@ -9,7 +9,7 @@ keine Sitzungsübergaben schreiben dürfen.
 - Repository: /home/sbrechmann/opencode/opencode-slim-test/Verteilter-Taschenrechner-nodejs
 - Branch main; der aktuelle Stand ist mit `git log --oneline -3` prüfbar, kein Remote.
   Integriert wird lokal mit `git merge --no-ff`.
-- Alle 17 Tasks TASK-1 bis TASK-17 sind umgesetzt, nach main gemergt und stehen auf
+- Alle 21 Tasks TASK-1 bis TASK-21 sind umgesetzt, nach main gemergt und stehen auf
   Status Done. Der Meilenstein M1 "Walking Skeleton" ist damit abgeschlossen.
 - Gesamter Testbestand auf main: 22 Testdateien mit 275 Tests, alle bestanden.
 - `npm audit` meldet 0 Schwachstellen.
@@ -72,6 +72,21 @@ keine Sitzungsübergaben schreiben dürfen.
 - TASK-16 (Testsuite von Worktrees entkoppeln): gemerged, Status Done, Merge c3dec5c.
 - TASK-17 (Hook 010: Vertragsdateien vom lokalen YAML-Lint ausnehmen): gemerged, Status
   Done, Merge 10f391b.
+- TASK-20 (OpenCode-Hostkonfiguration auf Live-Katalog umstellen, versioniert halten):
+  gemerged, Status Done, Merge 54977e2; Commits f76abf9 (Task), 9909438 (warden),
+  5cf2d08 (Abschluss). `preset` steht auf `free`; zwei deprecatete Modelle wurden
+  ersetzt (`opencode/flint-40b-free` → `opencode/flint-v1.1-free` bei `explorer` und
+  `fast-generic`, ohne `variant`; `opencode/tinsel-alpha-free` →
+  `opencode/subq-savant-1.4-free` bei `oracle`); die `warden`-Kette wurde getauscht.
+  `validate_config.py --preset free` meldet 0 Fehler. Die Datei
+  `.opencode/oh-my-opencode-slim.json` ist versioniert.
+- TASK-21 (clean-tmp.sh versionieren und Scratch-Verzeichnis leeren): gemerged, Status
+  Done, Merge 0953867; Commits 315d67f (Task), 760c3fd (warden), 707f369 (governance),
+  2d3ea6d (Testgate), f4c2de6 (Abschluss). `scripts/clean-tmp.sh` ist byte-identisch
+  übernommen (`sha256 0a0352e9b202d0a1bac14b0fcbb75972ceb5310c58c19deba1008dd550994f90`,
+  Index `100755`), dokumentiert in `docs/observability.md`, `docs/PROJECT.md` und
+  `docs/SPECS.md` sowie im CHANGELOG unter `[Unreleased]` / `Added`. Neun
+  Scratch-Kandidaten mit 51 355 B gelöscht.
 
 ## TASK-19 abgeschlossen
 
@@ -94,14 +109,29 @@ smoke-runtime.sh Node-Angabe) behoben.
 Diese Punkte sind ausdrücklich **nicht behoben**. Ihre Behandlung ist eine Entscheidung
 des Menschen.
 
-1. `scripts/clean-tmp.sh` liegt **untracked** im Haupt-Checkout. Die Datei gehört in
-  den Schreibbereich der Rolle warden und ist nicht versioniert. Ob sie versioniert
-  werden soll, ist eine Entscheidung des Menschen.
-2. Der MegaLinter meldet einen nicht blockierenden JSON-Prettier-Befund an
-  `docs/specs/result.schema.json` und `.opencode/oh-my-opencode-slim.json`. Beide sind
-  vorbestehend.
-3. In `docs/specs/` verbleiben Fremdplan-Verweise (`system-spec`, `deviations.md`,
-  „review 5.4", „plan (3.4)"). Sie sind in ADR-011 als bekannte Abweichung dokumentiert.
+1. **`scripts/clean-tmp.sh` kann mit `--dir` außerhalb der Git-Wurzel arbeiten.** Die
+  Standardziele liegen unter `tmp/` und damit unter der Wurzel, aber `--dir` akzeptiert
+  beliebige Pfade. Das berührt die Selbstgeschlossenheitsregel in `AGENTS.md`. In
+  `docs/observability.md` benannt. Nicht behoben — die Datei wurde bewusst unverändert
+  übernommen.
+2. **Bei Verzeichnis-Kandidaten prüft `clean-tmp.sh` den Inhalt nicht einzeln auf
+  git-getrackte Dateien.** Die Prüfung fragt nur den Kandidatenpfad selbst über
+  `git ls-files --error-unmatch` ab. In `docs/observability.md` benannt.
+3. **`shfmt` meldet Formatierungsdifferenzen in `scripts/clean-tmp.sh`.** Bewusst nicht
+  korrigiert, weil die Byte-Identität zur freigegebenen Fassung Vorrang hatte. Der
+  Befund ist nicht blockierend.
+4. **`warden` hat keine Host-Schreibberechtigung für `.opencode/**`.** Der Rollen-Hook
+  `060-role-write-scope` erlaubt `warden` den Pfad bereits (Zeile 103), die
+  `permission`-Blöcke in `.opencode/oh-my-opencode-slim.json` nicht. Bei TASK-20 hat
+  `warden` die Änderung deshalb über die Shell statt über `edit`/`write` vorgenommen.
+  Das ist ein Umweg um die Host-Schranke und wartet auf eine Entscheidung des
+  Menschen — eine Berechtigungsausweitung braucht ausdrückliche Freigabe.
+5. **JSON-Prettier-Befund an `.opencode/oh-my-opencode-slim.json` und
+  `docs/specs/result.schema.json`.** Vorbestehend, nicht blockierend.
+  `npm run format:check` erfasst beide Dateien nicht, weil es nur `src`,
+  `eslint.config.js`, `.prettierrc.json` und `tsconfig.json` prüft.
+6. **Fremdplan-Verweise in `docs/specs/`** (`system-spec`, `deviations.md`, „review
+  5.4", „plan (3.4)"). Dokumentiert in ADR-011.
 
 ## Bekannte Fallen
 
@@ -132,6 +162,11 @@ des Menschen.
   liegt unter der Git-Wurzel des Haupt-Checkouts.
 - Container-Mounts brauchen ein SELinux-Label.
 - Alle temporären Dateien gehören unter die Git-Wurzel, nicht nach /tmp.
+- Zwei Task-Titel tragen eine falsche laufende Nummer: TASK-20 heißt „T21 — …" und
+  TASK-21 heißt „T21 — …". Die IDs sind maßgeblich, nicht die Titel. Nicht korrigiert,
+  um keinen Dateinamen- und Verweisbruch zu erzeugen.
+- Der Host liefert Subagenten mitunter keine Shell (die Rolle `documenter` etwa).
+  Doku-Änderungen müssen dann von einer Rolle mit Shell geprüft und committet werden.
 
 ## Umgebung
 
@@ -144,7 +179,7 @@ des Menschen.
 
 ## Nächste Schritte
 
-Das Projekt ist abgeschlossen. Offen sind nur die drei bekannten Punkte oben; ihre
+Das Projekt ist abgeschlossen. Offen sind nur die sechs bekannten Punkte oben; ihre
 Behandlung ist eine Entscheidung des Menschen. Ein neuer Task beginnt mit einem
 eigenen Branch und Worktree unter der Projektwurzel:
 
