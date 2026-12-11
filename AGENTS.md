@@ -59,6 +59,17 @@ nicht im Workroot, in dem die Sitzung eventuell gestartet wurde.
   jedes Auftrags und bittet den Menschen, die Sitzung in der Projektwurzel zu
   starten.
 
+### Rundenstart: Modellzuordnung prüfen, Statusabfragen bündeln
+
+Vor dem ersten Delegieren einer Runde prüft der Orchestrator die
+Modellzuordnung des aktiven Presets mit `validate_config.py` (Skill
+`omoslim-free-model-config`) und aktualisiert bei Fehlern zuerst das Preset.
+Read-only-Statusabfragen (Git-Status, Log, Worktree-Liste, Task-Liste,
+Dry-Runs von Betriebsskripten) fasst er in **einem** Auftrag an eine Lane
+zusammen, statt für jeden Schritt eine neue Lane zu starten. Grund: Ein
+Subagent, dessen Modell aus dem Katalog rotiert ist, bricht ohne Ergebnis ab,
+und jede Einzelabfrage kostet eine eigene Subagenten-Runde.
+
 ### Der Orchestrator führt keine Befehle aus, die Zustand ändern
 
 Der Orchestrator hat **keine Shell für schreibende Befehle**. Er führt weder
@@ -280,6 +291,13 @@ Details: [docs/security.md](docs/security.md).
   `AGENTS.md`.
 - Ab Projektstart hat jede Änderung einen Task; jeder Branch und Worktree
   gehört genau zu einem Task.
+- Einen Task zuerst anlegen und die vergebene ID ablesen, dann Branch und
+  Worktree benennen. Eine ID wird nie vorhergesagt: Die höchste vorhandene ID
+  stammt aus `backlog task list --plain`, in Briefings steht `<id>` als
+  Platzhalter.
+- Berichte in mehreren Listen tragen eindeutige Präfixe (`F1`, `R3`) statt
+  mehrfacher Nummerierung `1.`/`2.`; sonst ist eine Antwort wie „1. ok" nicht
+  eindeutig zuzuordnen.
 - Die Hierarchie lautet Epic → Story → Task → Subtask. Die zulässigen
   Task-Typen sind **ausschließlich** in
   [docs/task-management.md](docs/task-management.md) Abschnitt 4 deklariert.

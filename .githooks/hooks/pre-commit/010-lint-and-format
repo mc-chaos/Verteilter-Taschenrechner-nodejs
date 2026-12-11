@@ -92,8 +92,11 @@ if [ "${#json_files[@]}" -gt 0 ]; then
 fi
 
 # --- Markdown: nur Hinweis, kein Blocker ---
+# backlog/ und .agents/ sind in .markdownlint.yaml unter ignores genannt.
+# markdownlint-cli wendet ignores nur auf Glob-Aufrufe an, nicht auf explizit
+# uebergebene Dateien; deshalb werden sie hier aus der Dateiliste gefiltert.
 mapfile -t md_files < <(
-  printf '%s\n' "${staged[@]}" | grep -v '^\.agents/' | grep -E '\.md$' || true
+  printf '%s\n' "${staged[@]}" | grep -v '^\.agents/' | grep -v '^backlog/' | grep -E '\.md$' || true
 )
 if [ "${#md_files[@]}" -gt 0 ]; then
   if [ -x "node_modules/.bin/markdownlint" ]; then
