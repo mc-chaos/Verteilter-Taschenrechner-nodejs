@@ -9,7 +9,7 @@ keine Sitzungsübergaben schreiben dürfen.
 - Repository: /home/sbrechmann/opencode/opencode-slim-test/Verteilter-Taschenrechner-nodejs
 - Branch main; der aktuelle Stand ist mit `git log --oneline -3` prüfbar, kein Remote.
   Integriert wird lokal mit `git merge --no-ff`.
-- Alle 21 Tasks TASK-1 bis TASK-21 sind umgesetzt, nach main gemergt und stehen auf
+- Alle 22 Tasks TASK-1 bis TASK-22 sind umgesetzt, nach main gemergt und stehen auf
   Status Done. Der Meilenstein M1 "Walking Skeleton" ist damit abgeschlossen.
 - Gesamter Testbestand auf main: 22 Testdateien mit 275 Tests, alle bestanden.
 - `npm audit` meldet 0 Schwachstellen.
@@ -88,6 +88,13 @@ keine Sitzungsübergaben schreiben dürfen.
   `docs/SPECS.md` sowie im CHANGELOG unter `[Unreleased]` / `Added`. Neun
   Scratch-Kandidaten mit 51 355 B gelöscht.
 
+- TASK-22 (Delegations- und Berichtskonventionen, markdownlint-Filter): gemerged, Status
+  Done, Merge c3603ea; Commits b19e1b3 (Task), de72f85 (Hook, warden), 4cd3260
+  (AGENTS.md, orchestrator), 70e04be (Abschluss). Vier Regeln in `AGENTS.md`:
+  Rundenstart prüft das Preset mit `validate_config.py`; Task-ID wird abgeleitet statt
+  vorhergesagt; Berichte tragen Präfixe (`F1`, `R3`); Statusabfragen werden gebündelt.
+  Hook 010 filtert `backlog/**` aus dem markdownlint-Aufruf.
+
 ## TASK-19 abgeschlossen
 
 TASK-19 (drei Mängel aus der Rundenendprüfung beheben) ist umgesetzt, nach main
@@ -120,17 +127,11 @@ des Menschen.
 3. **`shfmt` meldet Formatierungsdifferenzen in `scripts/clean-tmp.sh`.** Bewusst nicht
   korrigiert, weil die Byte-Identität zur freigegebenen Fassung Vorrang hatte. Der
   Befund ist nicht blockierend.
-4. **`warden` hat keine Host-Schreibberechtigung für `.opencode/**`.** Der Rollen-Hook
-  `060-role-write-scope` erlaubt `warden` den Pfad bereits (Zeile 103), die
-  `permission`-Blöcke in `.opencode/oh-my-opencode-slim.json` nicht. Bei TASK-20 hat
-  `warden` die Änderung deshalb über die Shell statt über `edit`/`write` vorgenommen.
-  Das ist ein Umweg um die Host-Schranke und wartet auf eine Entscheidung des
-  Menschen — eine Berechtigungsausweitung braucht ausdrückliche Freigabe.
-5. **JSON-Prettier-Befund an `.opencode/oh-my-opencode-slim.json` und
+4. **JSON-Prettier-Befund an `.opencode/oh-my-opencode-slim.json` und
   `docs/specs/result.schema.json`.** Vorbestehend, nicht blockierend.
   `npm run format:check` erfasst beide Dateien nicht, weil es nur `src`,
   `eslint.config.js`, `.prettierrc.json` und `tsconfig.json` prüft.
-6. **Fremdplan-Verweise in `docs/specs/`** (`system-spec`, `deviations.md`, „review
+5. **Fremdplan-Verweise in `docs/specs/`** (`system-spec`, `deviations.md`, „review
   5.4", „plan (3.4)"). Dokumentiert in ADR-011.
 
 ## Bekannte Fallen
@@ -141,8 +142,10 @@ des Menschen.
   Vereinigung aller Rollen. Ein `git merge --no-commit` mit anschließendem Nachstagen
   erfüllt die Plausibilisierung; abgefangen wird das durch die beiden anderen
   Durchsetzungsebenen (ADR-009).
-- Die Hooks werden über einen relativen Symlink aus dem Haupt-Checkout aufgelöst. Eine
-  Hook-Änderung im Worktree wirkt erst nach dem Merge nach main.
+- Hook-Änderungen sind in einem Worktree nicht prüfbar: Git führt über das gemeinsame
+  `.git/hooks`-Verzeichnis und dessen Symlink auf das `.githooks` des Haupt-Checkouts
+  immer den Hook von `main` aus. Ein Hook-Fix wird deshalb erst nach dem Merge wirksam
+  und muss danach auf `main` belegt werden.
 - `npm test` im Haupt-Checkout schließt `worktrees/**` aus (TASK-16).
 - Die `backlog`-CLI scannt alle Worktrees. Ein Worktree auf altem Stand kann eine
   Task-ID mehrdeutig machen.
