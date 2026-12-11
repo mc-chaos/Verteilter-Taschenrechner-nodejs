@@ -3,9 +3,10 @@ id: TASK-20
 title: >-
   T21 — OpenCode-Hostkonfiguration auf Live-Katalog umstellen und versioniert
   halten
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11 07:01'
+updated_date: '2026-12-11 07:27'
 labels: []
 dependencies: []
 type: task
@@ -20,8 +21,18 @@ Die OpenCode-Konfiguration in .opencode/oh-my-opencode-slim.json enthielt zwei d
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 .opencode/oh-my-opencode-slim.json nennt preset free und enthaelt kein deprecated Modell mehr
-- [ ] #2 validate_config.py meldet fuer das Preset free 0 Fehler
-- [ ] #3 Der Commit enthaelt ausschliesslich .opencode/oh-my-opencode-slim.json
-- [ ] #4 Der Haupt-Checkout ist nach dem Merge sauber bis auf tmp/ und die untracked scripts/clean-tmp.sh
+- [x] #1 .opencode/oh-my-opencode-slim.json nennt preset free und enthaelt kein deprecated Modell mehr
+- [x] #2 validate_config.py meldet fuer das Preset free 0 Fehler
+- [x] #3 Der Commit enthaelt ausschliesslich .opencode/oh-my-opencode-slim.json
+- [x] #4 Der Haupt-Checkout ist nach dem Merge sauber bis auf tmp/ und die untracked scripts/clean-tmp.sh
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: validator
+created: 2026-12-11 07:27
+---
+Test-Gate gruen: validate_config.py meldet fuer das Preset free 0 Fehler, die deprecated IDs flint-40b-free und tinsel-alpha-free sind aus der Datei verschwunden, preset steht auf free. Der Commit 9909438 enthaelt ausschliesslich .opencode/oh-my-opencode-slim.json. Die Datei im Haupt-Checkout war vor dem Merge byte-identisch zu diesem Commit (cmp_exit=0).
+---
+<!-- COMMENTS:END -->
