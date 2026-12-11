@@ -82,13 +82,15 @@ Port 8080; der SOAP-Endpoint verwendet Port 8081 und den Pfad
 `/soap/calculator`. Begründungen siehe [ADRs](adr/README.md).
 
 Die Betriebswerkzeuge sind `scripts/doctor.sh`, `scripts/setup.sh`,
-`scripts/db-migrate.sh`, `scripts/run.sh` und `scripts/smoke-runtime.sh`.
-`setup.sh` richtet die Container ein und wendet Migrationen an. `run.sh`
-startet PostgreSQL über den Unix-Socket mit Trust-Authentifizierung und
-Mosquitto auf Loopback. Anschließend startet es die beiden Node.js-Dienste:
-Das Backend stellt den SOAP-Endpoint auf Port 8081 unter `/soap/calculator`
-bereit; das Frontend stellt auf Port 8080 REST und die WebUI aus
-`src/frontend/public` bereit.
+`scripts/db-migrate.sh`, `scripts/run.sh`, `scripts/smoke-runtime.sh` und
+`scripts/clean-tmp.sh`. `setup.sh` richtet die Container ein und wendet
+Migrationen an. `run.sh` startet PostgreSQL über den Unix-Socket mit
+Trust-Authentifizierung und Mosquitto auf Loopback. Anschließend startet es
+die beiden Node.js-Dienste: Das Backend stellt den SOAP-Endpoint auf Port 8081
+unter `/soap/calculator` bereit; das Frontend stellt auf Port 8080 REST und die
+WebUI aus `src/frontend/public` bereit. `clean-tmp.sh` zeigt Scratch-Einträge
+älter als 60 Minuten an und löscht sie nur mit `--apply`; Einzelheiten und
+Sicherheitsgrenzen stehen unter [Observability](observability.md).
 
 Die Bootstraps lesen `BACKEND_PORT` beziehungsweise `FRONTEND_PORT`,
 `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` und `MQTT_URL`. Das Frontend liest

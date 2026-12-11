@@ -52,10 +52,12 @@ Laufzeit- und Betriebsabweichungen verändert.
 Die Betriebsskripte liegen unter `scripts/`: `doctor.sh` prüft die Umgebung,
 `setup.sh` bereitet Infrastruktur und Datenbank vor, `db-migrate.sh` wendet
 Migrationen an, `run.sh` startet den Supervisor und `smoke-runtime.sh` prüft
-den PostgreSQL- und MQTT-Laufzeitweg. `run.sh` startet außerdem die beiden
-Anwendungsdienste: SOAP auf Port 8081 unter `/soap/calculator` und das
-Frontend mit WebUI auf Port 8080. Die produktive Verdrahtung und Tests gegen
-den echten Stack sind im [TASK-7-Nachweis](nachweise/TASK-7.md) belegt.
+den PostgreSQL- und MQTT-Laufzeitweg. `clean-tmp.sh` zeigt veraltete
+Scratch-Einträge an. `run.sh` startet außerdem die beiden Anwendungsdienste:
+SOAP auf Port 8081 unter `/soap/calculator` und das Frontend mit WebUI auf
+Port 8080. Die produktive Verdrahtung und Tests gegen den echten Stack sind im
+[TASK-7-Nachweis](nachweise/TASK-7.md) belegt. Details zu `clean-tmp.sh`
+stehen unter [Observability](observability.md).
 
 ## Explizite Unklarheiten
 
