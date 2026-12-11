@@ -55,6 +55,9 @@ coverage/
 # Git-Worktrees
 worktrees/
 
+# Agent-Bus: Symlink auf die gemeinsame Ablage im Workroot, Laufzeitdaten
+.bus
+
 # Projekt-Temp
 .tmp/
 tmp/
