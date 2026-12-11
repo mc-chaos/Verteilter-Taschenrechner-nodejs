@@ -1,7 +1,7 @@
 ---
 id: TASK-21
 title: T21 — clean-tmp.sh versionieren und Scratch-Verzeichnis leeren
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-11 07:30'
 updated_date: '2026-12-11 07:38'
@@ -22,7 +22,7 @@ Der Mensch hat entschieden, dass scripts/clean-tmp.sh versioniert wird. Die Date
 - [x] #1 scripts/clean-tmp.sh ist versioniert und stimmt byte-identisch mit der bisher untracked Datei ueberein
 - [x] #2 Das Verhalten des Skripts ist belegt: Standardmodus loescht nichts, symbolische Links und git-getrackte Pfade werden uebersprungen
 - [x] #3 Die Dokumentation nennt das Skript und seine Wirkung, und das CHANGELOG traegt den Eintrag
-- [ ] #4 Der Haupt-Checkout ist nach dem Merge sauber bis auf tmp/, und die zuvor gemeldeten Scratch-Kandidaten sind geloescht
+- [x] #4 Der Haupt-Checkout ist nach dem Merge sauber bis auf tmp/, und die zuvor gemeldeten Scratch-Kandidaten sind geloescht
 - [x] #5 Die Testsuite und die vier Pruefungen laufen nach den Aenderungen gruen
 <!-- AC:END -->
 
