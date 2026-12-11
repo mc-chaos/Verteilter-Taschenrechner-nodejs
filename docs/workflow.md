@@ -40,6 +40,24 @@ Nach bestandenen Gates wird der Task-Branch lokal mit
 `git merge --no-ff <branch>` integriert. Review, Judge und sonstige Gates
 bleiben verpflichtend. Details und Begründung: [ADR-004](adr/ADR-004-local-merge.md).
 
+## Abräumen nach dem Merge
+
+Nach dem Merge wird der Worktree entfernt und der Branch gelöscht. Zwischen
+beiden Schritten steht `git worktree prune`: Ein entferntes
+Worktree-Verzeichnis bleibt sonst als prunable Eintrag in der
+Git-Administration, und `git branch -d` verweigert dann das Löschen des
+Branches.
+
+```bash
+git worktree remove worktrees/M1/task-1-spezifikation
+# prunable Einträge entfernen, bevor der Branch gelöscht wird
+git worktree prune
+git branch -d M1/task-1-spezifikation
+```
+
+Ein Worktree mit nicht versionierten Änderungen wird nicht mit `--force`
+entfernt; erst sichern, dann entfernen.
+
 ## Versionierung
 
 SemVer ist verbindlich. In diesem Node.js-Projekt ist `package.json` die
