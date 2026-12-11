@@ -3,6 +3,14 @@
 Änderungen dieses Projekts werden nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/)
 dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/clean-tmp.sh` versioniert: räumt veraltete Kratzdateien unter
+  `tmp/` auf, Standardmodus ist ein Dry-Run, `--apply` löscht; symbolische
+  Links und direkt git-getrackte Kandidatenpfade werden übersprungen (TASK-21).
+
 ## [0.1.0]
 
 ### Added
