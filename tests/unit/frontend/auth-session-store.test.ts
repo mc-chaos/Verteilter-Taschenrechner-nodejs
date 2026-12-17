@@ -26,6 +26,7 @@ import {
 
 interface FakeDao extends SessionDao {
   records: SessionRecord[];
+  deleteByUserId(userId: number): Promise<void>;
 }
 
 function createFakeDao(rows: SessionRecord[] = []): FakeDao {
@@ -43,6 +44,11 @@ function createFakeDao(rows: SessionRecord[] = []): FakeDao {
         (record) => record.tokenHash === tokenHash
       );
       if (index >= 0) records.splice(index, 1);
+    },
+    async deleteByUserId(userId) {
+      for (let index = records.length - 1; index >= 0; index -= 1) {
+        if (records[index].userId === userId) records.splice(index, 1);
+      }
     },
   };
 }
@@ -111,6 +117,35 @@ describe("createSessionStore", () => {
     ]);
     const store = makeStore(dao);
     expect(await store.find(DUMMY_SESSION_VALUE)).toBeNull();
+  });
+
+  // Review-Befund 8: abgelaufene Sessions aufräumen, alte entwerten.
+  it("entfernt eine abgelaufene Session aus der DAO", async () => {
+    const dao = createFakeDao([
+      {
+        tokenHash: sha256(DUMMY_SESSION_VALUE),
+        userId: 7,
+        expiresAt: new Date(NOW.getTime() - 1),
+      },
+    ]);
+    const store = makeStore(dao);
+    expect(await store.find(DUMMY_SESSION_VALUE)).toBeNull();
+    expect(dao.records).toHaveLength(0);
+  });
+
+  it("entwertet die alte Session desselben Nutzers beim Anlegen einer neuen", async () => {
+    const dao = createFakeDao();
+    let counter = 0;
+    const dummySessionValue = (): string => `s-${(counter += 1)}`;
+    const store = createSessionStore(dao, {
+      now: () => NOW,
+      generateToken: dummySessionValue,
+    });
+    const first = await store.create(7);
+    const second = await store.create(7);
+    expect(await store.find(first)).toBeNull();
+    expect(await store.find(second)).toEqual({ userId: 7 });
+    expect(dao.records).toHaveLength(1);
   });
 
   it("löscht eine Session über den Hash des Geheimnisses", async () => {

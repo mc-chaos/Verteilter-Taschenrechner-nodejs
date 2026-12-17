@@ -73,4 +73,25 @@ describe("createUserResultStore", () => {
     expect(store.getLatest(1)).toEqual(alice);
     expect(store.getLatest(2)).toEqual(bob);
   });
+
+  // Review-Befund 7: die Ownership-Map darf nicht unbegrenzt wachsen.
+  it("entfernt die Zuordnung nach dem Ergebnis", () => {
+    const store = createUserResultStore();
+    const first = makeResult(42);
+    store.claim(REQUEST_ID, 1);
+    store.update(first);
+    store.update(makeResult(43, { requestId: REQUEST_ID, result: 8 }));
+    expect(store.getLatest(1)).toEqual(first);
+  });
+
+  it("begrenzt offene Zuordnungen auf maxPending", () => {
+    const store = createUserResultStore({ maxPending: 2 });
+    store.claim("request-1", 1);
+    store.claim("request-2", 1);
+    store.claim("request-3", 1);
+    store.update(makeResult(1, { requestId: "request-1" }));
+    expect(store.getLatest(1)).toBeNull();
+    store.update(makeResult(3, { requestId: "request-3" }));
+    expect(store.getLatest(1)?.seq).toBe(3);
+  });
 });

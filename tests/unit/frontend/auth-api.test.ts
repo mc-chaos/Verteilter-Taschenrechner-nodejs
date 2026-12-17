@@ -143,6 +143,18 @@ async function login(
   });
 }
 
+async function loginWithHeaders(
+  baseUrl: string,
+  headers: Record<string, string>
+): Promise<Response> {
+  const pw = PASSWORT;
+  return fetch(`${baseUrl}/api/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify({ username: USER.username, password: pw }),
+  });
+}
+
 function cookiesFrom(response: Response): Record<string, string> {
   const cookies: Record<string, string> = {};
   for (const line of response.headers.getSetCookie()) {
@@ -208,6 +220,20 @@ describe("POST /api/login", () => {
     expect(
       setCookieLines(res).some((line) => line.startsWith("session="))
     ).toBe(false);
+  });
+
+  it("lehnt einen Cross-Origin-Login ab und erlaubt den gleichen Origin", async () => {
+    const { baseUrl } = await boot();
+    const cross = await loginWithHeaders(baseUrl, {
+      origin: "http://evil.test",
+      referer: "http://evil.test/",
+    });
+    expect(cross.status).toBe(403);
+    const same = await loginWithHeaders(baseUrl, {
+      origin: baseUrl,
+      referer: `${baseUrl}/`,
+    });
+    expect(same.status).toBe(200);
   });
 
   it("antwortet 429 nach fünf Fehlversuchen, auch mit richtigem Passwort", async () => {
@@ -351,5 +377,19 @@ describe("AUTH_MODE=off (Default ohne Auth-Abhängigkeit)", () => {
       body: JSON.stringify(validRequest()),
     });
     expect(calculation.status).toBe(202);
+  });
+
+  it("beantwortet Login, Logout und Session im Off-Modus mit 404", async () => {
+    const { baseUrl } = await boot({ auth: false });
+    const login = await fetch(`${baseUrl}/api/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username: "alice", password: "egal" }),
+    });
+    const logout = await fetch(`${baseUrl}/api/logout`, { method: "POST" });
+    const session = await fetch(`${baseUrl}/api/session`);
+    expect(login.status).toBe(404);
+    expect(logout.status).toBe(404);
+    expect(session.status).toBe(404);
   });
 });

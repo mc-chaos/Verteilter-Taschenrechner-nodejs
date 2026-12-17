@@ -183,4 +183,69 @@ describe("verifyJwt", () => {
     const compact = signToken(baseClaims(), { header: { alg: "HS256" } });
     expect(() => verifyJwt(compact, verifyOptions())).toThrow();
   });
+
+  // Review-Befund 5: kid, typ, iat/nbf und Lebensdauer-Obergrenze.
+  it("akzeptiert den bekannten kid und typ at+jwt", () => {
+    expect(() =>
+      verifyJwt(signToken(baseClaims()), verifyOptions({ kid: "kid-1" }))
+    ).not.toThrow();
+  });
+
+  it("lehnt einen unbekannten kid ab", () => {
+    const compact = signToken(baseClaims(), { header: { kid: "fremd" } });
+    expect(() => verifyJwt(compact, verifyOptions({ kid: "kid-1" }))).toThrow();
+  });
+
+  it("lehnt einen falschen typ ab", () => {
+    const compact = signToken(baseClaims(), { header: { typ: "JWT" } });
+    expect(() => verifyJwt(compact, verifyOptions())).toThrow();
+  });
+
+  it("lehnt ein fehlendes iat ab", () => {
+    const claims = baseClaims();
+    delete (claims as Record<string, unknown>).iat;
+    expect(() => verifyJwt(signToken(claims), verifyOptions())).toThrow();
+  });
+
+  it("lehnt ein iat in der Zukunft außerhalb der Toleranz ab", () => {
+    expect(() =>
+      verifyJwt(signToken(baseClaims({ iat: NOW + 3 })), verifyOptions())
+    ).toThrow();
+  });
+
+  it("akzeptiert ein iat in der Zukunft innerhalb der Toleranz", () => {
+    expect(() =>
+      verifyJwt(signToken(baseClaims({ iat: NOW + 1 })), verifyOptions())
+    ).not.toThrow();
+  });
+
+  it("lehnt ein nbf in der Zukunft außerhalb der Toleranz ab", () => {
+    expect(() =>
+      verifyJwt(signToken(baseClaims({ nbf: NOW + 3 })), verifyOptions())
+    ).toThrow();
+  });
+
+  it("akzeptiert ein nbf in der Zukunft innerhalb der Toleranz", () => {
+    expect(() =>
+      verifyJwt(signToken(baseClaims({ nbf: NOW + 1 })), verifyOptions())
+    ).not.toThrow();
+  });
+
+  it("lehnt eine Lebensdauer über der Obergrenze ab", () => {
+    expect(() =>
+      verifyJwt(
+        signToken(baseClaims({ exp: NOW + 3600 })),
+        verifyOptions({ maxLifetimeSeconds: 300 })
+      )
+    ).toThrow();
+  });
+
+  it("akzeptiert eine Lebensdauer innerhalb der Obergrenze", () => {
+    expect(() =>
+      verifyJwt(
+        signToken(baseClaims({ exp: NOW + 120 })),
+        verifyOptions({ maxLifetimeSeconds: 300 })
+      )
+    ).not.toThrow();
+  });
 });
