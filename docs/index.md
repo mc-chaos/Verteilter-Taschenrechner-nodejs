@@ -25,6 +25,7 @@ thematischen Dokumente.
 | [ADR-009](adr/ADR-009-merge-hook-boundary.md) | Grenze der Merge-Plausibilisierung |
 | [ADR-010](adr/ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung |
 | [ADR-011](adr/ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen |
+| [ADR-012](adr/ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung |
 
 ## Schnittstellenverträge
 
@@ -48,6 +49,7 @@ thematischen Dokumente.
 | [testing.md](testing.md) | Teststrategie und Ablage |
 | [quality.md](quality.md) | Qualitätswerkzeuge und Prüfungen |
 | [security.md](security.md) | Sicherheitsgrundsätze |
+| [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb (optional) |
 | [observability.md](observability.md) | Protokollierung und Fehlerdiagnose |
 | [tools.md](tools.md) | Werkzeugquellen und lokale Installation |
 | [lsp.md](lsp.md) | Language-Server-Konfiguration |

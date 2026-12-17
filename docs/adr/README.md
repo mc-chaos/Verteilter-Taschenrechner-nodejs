@@ -38,6 +38,7 @@ Jeder Record enthält:
 | [ADR-009](ADR-009-merge-hook-boundary.md) | Grenze der Merge-Plausibilisierung | accepted |
 | [ADR-010](ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung | accepted |
 | [ADR-011](ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen | accepted |
+| [ADR-012](ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung | accepted |
 
 ## Vorlage
 
