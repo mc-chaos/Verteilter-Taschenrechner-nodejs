@@ -45,6 +45,12 @@ const CALCULATION_FIELDS = new Set([
 
 const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "DELETE", "PATCH"]);
 
+// Fester Dummy-Hash im echten scrypt-Format (16-Byte-Salt, 32-Byte-Digest):
+// bei unbekanntem Nutzer wird trotzdem ein vollständiger scrypt-Vergleich
+// gerechnet, damit die Antwortzeit die Existenz des Nutzers nicht verrät.
+const DUMMY_PASSWORD_HASH =
+  "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+
 export interface AuthUser {
   id: number;
   username: string;
@@ -129,6 +135,26 @@ function serializeCookie(
   return parts.join("; ");
 }
 
+// Login ist ein zustandsändernder POST: Ein fremder Origin darf keine Session
+// für den Nutzer erzeugen (Login-CSRF). Fehlt Origin/Referer ganz (nicht-
+// Browser-Client), wird der Request nicht blockiert.
+function isSameOrigin(req: Request): boolean {
+  const expected = `${req.protocol}://${req.get("host")}`;
+  const origin = req.get("origin");
+  if (origin !== undefined && origin !== "") {
+    return origin === expected;
+  }
+  const referer = req.get("referer");
+  if (referer !== undefined && referer !== "") {
+    try {
+      return new URL(referer).origin === expected;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function createApp({
   soap,
   history,
@@ -198,7 +224,11 @@ export function createApp({
 
   app.post("/api/login", async (req, res) => {
     if (!sessionMode || auth === undefined) {
-      res.status(401).json({ error: { code: "INVALID_CREDENTIALS" } });
+      res.status(404).end();
+      return;
+    }
+    if (!isSameOrigin(req)) {
+      res.status(403).json({ error: { code: "ORIGIN_FORBIDDEN" } });
       return;
     }
     const rateKey = req.ip ?? req.socket.remoteAddress ?? "unknown";
@@ -220,8 +250,13 @@ export function createApp({
 
     const record =
       username === "" ? null : await auth.users.findByUsername(username);
-    const valid =
-      record !== null && (await verifyPassword(password, record.passwordHash));
+    // Auch bei unbekanntem Nutzer läuft scrypt gegen einen festen Dummy-Hash:
+    // sonst verrät die Antwortzeit, ob der Nutzername existiert.
+    const passwordMatches = await verifyPassword(
+      password,
+      record === null ? DUMMY_PASSWORD_HASH : record.passwordHash
+    );
+    const valid = record !== null && passwordMatches;
 
     if (!valid) {
       auth.rateLimiter.recordFailure(rateKey);
@@ -255,9 +290,13 @@ export function createApp({
   });
 
   app.post("/api/logout", async (req, res) => {
+    if (!sessionMode || auth === undefined) {
+      res.status(404).end();
+      return;
+    }
     const cookies = parseCookies(req.headers.cookie);
     const sessionValue = cookies[SESSION_COOKIE];
-    if (sessionMode && auth !== undefined && sessionValue !== undefined) {
+    if (sessionValue !== undefined) {
       await auth.sessions.delete(sessionValue);
     }
     res.append(
@@ -276,6 +315,10 @@ export function createApp({
   });
 
   app.get("/api/session", async (req, res) => {
+    if (!sessionMode || auth === undefined) {
+      res.status(404).end();
+      return;
+    }
     const userId = requestUsers.get(req);
     const user = userId === undefined ? null : await resolveUser(userId);
     if (user === null) {

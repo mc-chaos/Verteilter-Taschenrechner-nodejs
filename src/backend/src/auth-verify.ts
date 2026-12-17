@@ -18,10 +18,14 @@ export interface VerifyOptions {
   audience: string;
   now?: () => number;
   clockToleranceSeconds?: number;
+  kid?: string;
+  maxLifetimeSeconds?: number;
 }
 
 interface JwtHeader {
   alg?: unknown;
+  typ?: unknown;
+  kid?: unknown;
 }
 
 function decodeSegment(segment: string): unknown {
@@ -51,6 +55,12 @@ export function verifyJwt(
   if (header.alg !== "RS256") {
     throw new Error("JWT-Algorithmus ist nicht RS256");
   }
+  if (header.typ !== "at+jwt") {
+    throw new Error("JWT-Typ ist nicht at+jwt");
+  }
+  if (options.kid !== undefined && header.kid !== options.kid) {
+    throw new Error("JWT-kid ist unbekannt");
+  }
 
   const verifier = createVerify("RSA-SHA256");
   verifier.update(`${headerSegment}.${payloadSegment}`);
@@ -78,10 +88,32 @@ export function verifyJwt(
   if (typeof exp !== "number" || !Number.isFinite(exp)) {
     throw new Error("JWT-exp fehlt");
   }
+  const iat = claims.iat;
+  if (typeof iat !== "number" || !Number.isFinite(iat)) {
+    throw new Error("JWT-iat fehlt");
+  }
   const now = options.now ? options.now() : Math.floor(Date.now() / 1000);
   const tolerance = options.clockToleranceSeconds ?? 2;
+  if (iat > now + tolerance) {
+    throw new Error("JWT-iat liegt in der Zukunft");
+  }
+  const nbf = claims.nbf;
+  if (nbf !== undefined) {
+    if (typeof nbf !== "number" || !Number.isFinite(nbf)) {
+      throw new Error("JWT-nbf ist ungültig");
+    }
+    if (nbf > now + tolerance) {
+      throw new Error("Access-Token ist noch nicht gültig");
+    }
+  }
   if (now > exp + tolerance) {
     throw new Error("Access-Token ist abgelaufen");
+  }
+  if (
+    options.maxLifetimeSeconds !== undefined &&
+    exp - iat > options.maxLifetimeSeconds
+  ) {
+    throw new Error("Access-Token lebt zu lange");
   }
 
   return claims as unknown as AccessTokenClaims;

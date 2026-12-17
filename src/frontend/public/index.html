@@ -32,6 +32,19 @@
         <p id="history-message"></p>
         <ul id="history-list"></ul>
       </section>
+      <form id="login-form">
+        <label for="login-username">Benutzername</label>
+        <input id="login-username" type="text" autocomplete="username" />
+        <label for="login-password">Passwort</label>
+        <input
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+        />
+        <button id="login-submit" type="submit">Anmelden</button>
+      </form>
+      <button id="logout" type="button">Abmelden</button>
+      <p id="auth-message"></p>
     </main>
     <script src="app.js"></script>
   </body>

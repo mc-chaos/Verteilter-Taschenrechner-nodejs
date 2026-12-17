@@ -214,6 +214,9 @@ function createAuthWiring(
         tokenHash,
       ]);
     },
+    async deleteByUserId(userId) {
+      await pgClient.query("DELETE FROM sessions WHERE user_id = $1", [userId]);
+    },
   };
 
   const sessions = createSessionStore(sessionDao, {

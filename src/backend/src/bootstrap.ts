@@ -129,12 +129,24 @@ function requireLoopbackUrl(value: string): string {
 // AUTH_MODE=session aktiviert die Token-Prüfung am SOAP-Endpoint. Der
 // öffentliche Schlüssel kommt aus JWT_PUBLIC_KEY_PATH (config/jwt-keys/ ist
 // gitignored); Issuer und Audience müssen zum Frontend passen.
-function loadBackendAuth(): BackendAuthOptions | undefined {
-  const mode = process.env["AUTH_MODE"] ?? "off";
+//
+// Ist das Frontend im Session-Modus (Signal: JWT_PUBLIC_KEY_PATH gesetzt),
+// das Backend aber off, wird das laut gemeldet, statt stillschweigend ohne
+// Prüfung weiterzulaufen.
+export function resolveBackendAuth(
+  env: NodeJS.ProcessEnv
+): BackendAuthOptions | undefined {
+  const mode = env["AUTH_MODE"] ?? "off";
+  const publicKeyPath = env["JWT_PUBLIC_KEY_PATH"];
   if (mode !== "session") {
+    if (publicKeyPath !== undefined && publicKeyPath !== "") {
+      console.warn(
+        "AUTH_MODE=off, aber JWT_PUBLIC_KEY_PATH ist gesetzt: Das Frontend " +
+          "läuft vermutlich im Session-Modus. Der SOAP-Endpoint prüft keine Tokens."
+      );
+    }
     return undefined;
   }
-  const publicKeyPath = process.env["JWT_PUBLIC_KEY_PATH"];
   if (publicKeyPath === undefined || publicKeyPath === "") {
     throw new Error(
       "JWT_PUBLIC_KEY_PATH fehlt (AUTH_MODE=session). Schlüssel: scripts/gen-jwt-keys.sh."
@@ -142,8 +154,10 @@ function loadBackendAuth(): BackendAuthOptions | undefined {
   }
   return {
     publicKey: readFileSync(publicKeyPath, "utf8"),
-    issuer: process.env["JWT_ISSUER"] ?? "http://localhost:8080",
-    audience: process.env["JWT_AUDIENCE"] ?? "backend",
+    issuer: env["JWT_ISSUER"] ?? "http://localhost:8080",
+    audience: env["JWT_AUDIENCE"] ?? "backend",
+    ...(env["JWT_KID"] === undefined ? {} : { kid: env["JWT_KID"] }),
+    maxLifetimeSeconds: Number(env["JWT_TTL_SECONDS"] ?? "60") + 2,
   };
 }
 
@@ -218,7 +232,7 @@ export async function bootstrap(): Promise<void> {
     now: () => new Date(),
   };
 
-  const auth = loadBackendAuth();
+  const auth = resolveBackendAuth(process.env);
   const handle = await createSoapServer({
     port,
     deps,

@@ -13,6 +13,7 @@ export interface SessionDao {
   insert(record: SessionRecord): Promise<void>;
   findByTokenHash(tokenHash: string): Promise<SessionRecord | null>;
   deleteByTokenHash(tokenHash: string): Promise<void>;
+  deleteByUserId(userId: number): Promise<void>;
 }
 
 export interface SessionStore {
@@ -44,6 +45,8 @@ export function createSessionStore(
 
   return {
     async create(userId: number): Promise<string> {
+      // Nur eine aktive Session pro Nutzer: die alte wird entwertet.
+      await dao.deleteByUserId(userId);
       const sessionValue = generateToken();
       const expiresAt = new Date(now().getTime() + ttlSeconds * 1000);
       await dao.insert({
@@ -54,11 +57,14 @@ export function createSessionStore(
       return sessionValue;
     },
     async find(sessionValue: string): Promise<{ userId: number } | null> {
-      const record = await dao.findByTokenHash(sha256Hex(sessionValue));
+      const tokenHash = sha256Hex(sessionValue);
+      const record = await dao.findByTokenHash(tokenHash);
       if (record === null) {
         return null;
       }
       if (record.expiresAt.getTime() <= now().getTime()) {
+        // Abgelaufene Session gleich aufräumen, nicht nur ausblenden.
+        await dao.deleteByTokenHash(tokenHash);
         return null;
       }
       return { userId: record.userId };

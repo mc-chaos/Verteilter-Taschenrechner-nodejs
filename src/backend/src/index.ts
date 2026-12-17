@@ -46,10 +46,25 @@ export interface BackendAuthOptions {
   issuer: string;
   audience: string;
   clockToleranceSeconds?: number;
+  kid?: string;
+  maxLifetimeSeconds?: number;
 }
 
 interface AuthedRequest extends IncomingMessage {
   userId?: number;
+}
+
+// Der sub-Claim ist eine positive Nutzer-ID. Number() allein würde "1e3",
+// " 42 " und "0" akzeptieren; deshalb strikt Ziffern und > 0.
+export function parseUserId(sub: unknown): number {
+  if (typeof sub !== "string" || !/^\d+$/.test(sub)) {
+    throw new Error("sub ist keine Nutzer-ID");
+  }
+  const userId = Number(sub);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    throw new Error("sub ist keine Nutzer-ID");
+  }
+  return userId;
 }
 
 // node-soap liefert die Operanden als Strings. Ein parseInt würde 1.5 zu 1
@@ -162,11 +177,12 @@ export function createSoapServer(
             ...(auth.clockToleranceSeconds === undefined
               ? {}
               : { clockToleranceSeconds: auth.clockToleranceSeconds }),
+            ...(auth.kid === undefined ? {} : { kid: auth.kid }),
+            ...(auth.maxLifetimeSeconds === undefined
+              ? {}
+              : { maxLifetimeSeconds: auth.maxLifetimeSeconds }),
           });
-          const userId = Number(claims.sub);
-          if (!Number.isInteger(userId)) {
-            throw new Error("sub ist keine Nutzer-ID");
-          }
+          const userId = parseUserId(claims.sub);
           (req as AuthedRequest).userId = userId;
           return true;
         } catch {
