@@ -59,8 +59,11 @@ if [ -z "$hash" ]; then
   die "Hash-Erzeugung fehlgeschlagen."
 fi
 
-exists="$(psql_in_container -At -v username="$admin_username" \
-  -c "SELECT 1 FROM users WHERE username = :'username';")"
+exists="$(
+  psql_in_container_stdin -At -v username="$admin_username" -f - <<'SQL'
+SELECT 1 FROM users WHERE username = :'username';
+SQL
+)"
 if [ "$exists" = "1" ]; then
   log "Admin '$admin_username' existiert bereits (unverändert)."
   exit 0
