@@ -9,11 +9,14 @@ import type { Server } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
+import type { AuthDependencies } from "./app.js";
 import { createResultStore } from "./result-store.js";
 import { createHistoryRepository } from "./history-repository.js";
 import type { HistoryPgClient } from "./history-repository.js";
 import { startResultSubscriber } from "./mqtt-subscriber.js";
 import type { MqttClientLike } from "./mqtt-subscriber.js";
+import { createUserResultStore } from "./result-ownership.js";
+import type { UserResultStore } from "./result-ownership.js";
 import type { SoapCalculator } from "./soap-calculator.js";
 
 export interface FrontendServiceDeps {
@@ -21,6 +24,8 @@ export interface FrontendServiceDeps {
   pgClient: HistoryPgClient;
   mqttClient: MqttClientLike;
   publicDir?: string;
+  auth?: AuthDependencies;
+  userResults?: UserResultStore;
 }
 
 export interface FrontendService {
@@ -32,11 +37,19 @@ export interface FrontendService {
 export function createFrontendService(
   deps: FrontendServiceDeps
 ): FrontendService {
-  const { soap, pgClient, mqttClient, publicDir } = deps;
+  const { soap, pgClient, mqttClient, publicDir, auth } = deps;
   const store = createResultStore();
+  const userResults = deps.userResults ?? createUserResultStore();
   const history = createHistoryRepository(pgClient);
-  const app = createApp({ soap, history, store, publicDir });
-  startResultSubscriber(mqttClient, store);
+  const app = createApp({
+    soap,
+    history,
+    store,
+    userResults,
+    ...(auth === undefined ? {} : { auth }),
+    ...(publicDir === undefined ? {} : { publicDir }),
+  });
+  startResultSubscriber(mqttClient, store, userResults);
 
   let server: Server | null = null;
 

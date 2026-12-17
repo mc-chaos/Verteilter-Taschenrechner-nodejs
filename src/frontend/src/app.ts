@@ -1,19 +1,40 @@
 // REST-Vertrag I-1 des Frontends (rest.yaml): POST /api/calculation,
 // GET /api/result und GET /api/history. Der Kern validiert vor dem
 // Backend-Kontakt und bildet Fehler byte-genau auf das ErrorBody-Schema ab.
+//
+// TASK-26 ergänzt die optionale Auth-Abhängigkeit. Ohne sie gilt
+// AUTH_MODE=off und alle bestehenden Routen verhalten sich unverändert. Mit
+// mode "session" schützt eine Middleware die /api-Routen (Session-Cookie,
+// CSRF-Double-Submit) und ergänzt Login, Logout, Session-Auskunft, JWKS und
+// OIDC-Discovery.
 
 import path from "node:path";
 import express from "express";
-import type { ErrorRequestHandler } from "express";
+import type { ErrorRequestHandler, Request } from "express";
+import type { KeyObject } from "node:crypto";
 import type { ResultStore } from "./result-store.js";
-import type { HistoryRepository } from "./history-repository.js";
+import type { CalculationResult } from "./result-store.js";
+import type { HistoryQuery, HistoryRepository } from "./history-repository.js";
 import { SOAP_TIMEOUT_MS, withTimeout } from "./soap-calculator.js";
 import type { CalculationRequest, SoapCalculator } from "./soap-calculator.js";
+import type { RateLimiter } from "./auth-rate-limit.js";
+import type { SessionStore } from "./auth-session-store.js";
+import { verifyPassword } from "./auth-password.js";
+import {
+  CSRF_COOKIE,
+  CSRF_HEADER,
+  generateCsrfToken,
+  verifyCsrfToken,
+} from "./auth-csrf.js";
+import { buildDiscoveryDocument, buildJwks } from "./auth-jwks.js";
+import { createUserResultStore } from "./result-ownership.js";
+import type { UserResultStore } from "./result-ownership.js";
 
 const UUID_V4_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const HISTORY_PATH = "/api/history";
+const SESSION_COOKIE = "session";
 
 const CALCULATION_FIELDS = new Set([
   "requestId",
@@ -22,25 +43,261 @@ const CALCULATION_FIELDS = new Set([
   "operator",
 ]);
 
+const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "DELETE", "PATCH"]);
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  role: string;
+}
+
+export interface AuthUserRecord extends AuthUser {
+  passwordHash: string;
+}
+
+export interface AuthUserRepository {
+  findByUsername(username: string): Promise<AuthUserRecord | null>;
+  findById?(id: number): Promise<AuthUser | null>;
+}
+
+export interface AuthDependencies {
+  mode: "session";
+  users: AuthUserRepository;
+  sessions: SessionStore;
+  rateLimiter: RateLimiter;
+  issuer: string;
+  publicKey: KeyObject | string;
+  kid: string;
+  secureCookies?: boolean;
+  jwksUri?: string;
+  signToken?: (input: { sub: string; jti: string }) => string;
+}
+
 interface AppDependencies {
   soap: SoapCalculator;
   history: HistoryRepository;
   store: ResultStore;
   publicDir?: string;
+  auth?: AuthDependencies;
+  userResults?: UserResultStore;
 }
 
 type ValidationResult =
   | { ok: true; request: CalculationRequest }
   | { ok: false; field: string; reason: string };
 
+interface CookieOptions {
+  httpOnly?: boolean;
+  secure?: boolean;
+  maxAge?: number;
+}
+
+function parseCookies(header: string | undefined): Record<string, string> {
+  const cookies: Record<string, string> = {};
+  if (header === undefined) {
+    return cookies;
+  }
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0) {
+      continue;
+    }
+    const name = part.slice(0, index).trim();
+    const value = part.slice(index + 1).trim();
+    if (name !== "") {
+      cookies[name] = value;
+    }
+  }
+  return cookies;
+}
+
+function serializeCookie(
+  name: string,
+  value: string,
+  options: CookieOptions = {}
+): string {
+  const parts = [`${name}=${value}`, "Path=/", "SameSite=Lax"];
+  if (options.maxAge !== undefined) {
+    parts.push(`Max-Age=${options.maxAge}`);
+  }
+  if (options.httpOnly === true) {
+    parts.push("HttpOnly");
+  }
+  if (options.secure === true) {
+    parts.push("Secure");
+  }
+  return parts.join("; ");
+}
+
 export function createApp({
   soap,
   history,
   store,
   publicDir,
+  auth,
+  userResults: injectedUserResults,
 }: AppDependencies) {
   const app = express();
   app.use(express.json());
+
+  const sessionMode = auth !== undefined && auth.mode === "session";
+  const userResults = injectedUserResults ?? createUserResultStore();
+  const requestUsers = new WeakMap<Request, number>();
+  const userCache = new Map<number, AuthUser>();
+  const secureCookies = auth?.secureCookies === true;
+
+  if (sessionMode && auth !== undefined) {
+    app.use((req, res, next) => {
+      void (async () => {
+        if (!req.path.startsWith("/api/") || req.path === "/api/login") {
+          next();
+          return;
+        }
+        const cookies = parseCookies(req.headers.cookie);
+        const sessionValue = cookies[SESSION_COOKIE];
+        const session =
+          sessionValue === undefined
+            ? null
+            : await auth.sessions.find(sessionValue);
+        if (session === null) {
+          res.status(401).json({ error: { code: "UNAUTHORIZED" } });
+          return;
+        }
+        requestUsers.set(req, session.userId);
+        if (STATE_CHANGING_METHODS.has(req.method)) {
+          if (!verifyCsrfToken(cookies[CSRF_COOKIE], req.get(CSRF_HEADER))) {
+            res.status(403).json({ error: { code: "CSRF_INVALID" } });
+            return;
+          }
+        }
+        next();
+      })().catch(next);
+    });
+  }
+
+  async function resolveUser(userId: number): Promise<AuthUser | null> {
+    const cached = userCache.get(userId);
+    if (cached !== undefined) {
+      return cached;
+    }
+    if (auth?.users.findById === undefined) {
+      return null;
+    }
+    const found = await auth.users.findById(userId);
+    if (found === null) {
+      return null;
+    }
+    const user: AuthUser = {
+      id: found.id,
+      username: found.username,
+      role: found.role,
+    };
+    userCache.set(userId, user);
+    return user;
+  }
+
+  app.post("/api/login", async (req, res) => {
+    if (!sessionMode || auth === undefined) {
+      res.status(401).json({ error: { code: "INVALID_CREDENTIALS" } });
+      return;
+    }
+    const rateKey = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    const decision = auth.rateLimiter.check(rateKey);
+    if (!decision.allowed) {
+      res.status(429).json({ error: { code: "TOO_MANY_REQUESTS" } });
+      return;
+    }
+
+    const body = req.body as Record<string, unknown> | undefined;
+    const username =
+      body !== undefined && typeof body.username === "string"
+        ? body.username
+        : "";
+    const password =
+      body !== undefined && typeof body.password === "string"
+        ? body.password
+        : "";
+
+    const record =
+      username === "" ? null : await auth.users.findByUsername(username);
+    const valid =
+      record !== null && (await verifyPassword(password, record.passwordHash));
+
+    if (!valid) {
+      auth.rateLimiter.recordFailure(rateKey);
+      res.status(401).json({ error: { code: "INVALID_CREDENTIALS" } });
+      return;
+    }
+
+    auth.rateLimiter.recordSuccess(rateKey);
+    const sessionValue = await auth.sessions.create(record.id);
+    const user: AuthUser = {
+      id: record.id,
+      username: record.username,
+      role: record.role,
+    };
+    userCache.set(user.id, user);
+
+    res.append(
+      "Set-Cookie",
+      serializeCookie(SESSION_COOKIE, sessionValue, {
+        httpOnly: true,
+        secure: secureCookies,
+      })
+    );
+    res.append(
+      "Set-Cookie",
+      serializeCookie(CSRF_COOKIE, generateCsrfToken(), {
+        secure: secureCookies,
+      })
+    );
+    res.status(200).json(user);
+  });
+
+  app.post("/api/logout", async (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const sessionValue = cookies[SESSION_COOKIE];
+    if (sessionMode && auth !== undefined && sessionValue !== undefined) {
+      await auth.sessions.delete(sessionValue);
+    }
+    res.append(
+      "Set-Cookie",
+      serializeCookie(SESSION_COOKIE, "", {
+        httpOnly: true,
+        secure: secureCookies,
+        maxAge: 0,
+      })
+    );
+    res.append(
+      "Set-Cookie",
+      serializeCookie(CSRF_COOKIE, "", { secure: secureCookies, maxAge: 0 })
+    );
+    res.status(200).json({ status: "ok" });
+  });
+
+  app.get("/api/session", async (req, res) => {
+    const userId = requestUsers.get(req);
+    const user = userId === undefined ? null : await resolveUser(userId);
+    if (user === null) {
+      res.status(401).json({ error: { code: "UNAUTHORIZED" } });
+      return;
+    }
+    res.status(200).json(user);
+  });
+
+  if (sessionMode && auth !== undefined) {
+    app.get("/auth/jwks", (_req, res) => {
+      res.status(200).json(buildJwks(auth.publicKey, auth.kid));
+    });
+    app.get("/.well-known/openid-configuration", (_req, res) => {
+      res.status(200).json(
+        buildDiscoveryDocument({
+          issuer: auth.issuer,
+          jwksUri: auth.jwksUri ?? `${auth.issuer}/auth/jwks`,
+        })
+      );
+    });
+  }
 
   app.post("/api/calculation", async (req, res) => {
     const validation = validateCalculationRequest(req.body);
@@ -55,9 +312,26 @@ export function createApp({
       return;
     }
 
+    const userId = requestUsers.get(req);
+    if (userId !== undefined) {
+      userResults.claim(validation.request.requestId, userId);
+    }
+
     const baselineSeq = store.getLastSeq();
+    const accessToken =
+      userId === undefined
+        ? undefined
+        : auth?.signToken?.({
+            sub: String(userId),
+            jti: validation.request.requestId,
+          });
     try {
-      await withTimeout(soap.calculate(validation.request), SOAP_TIMEOUT_MS);
+      await withTimeout(
+        accessToken === undefined
+          ? soap.calculate(validation.request)
+          : soap.calculate(validation.request, accessToken),
+        SOAP_TIMEOUT_MS
+      );
     } catch {
       res.status(502).json({ error: { code: "BACKEND_UNAVAILABLE" } });
       return;
@@ -70,8 +344,10 @@ export function createApp({
     });
   });
 
-  app.get("/api/result", (_req, res) => {
-    const latest = store.getLatest();
+  app.get("/api/result", (req, res) => {
+    const userId = requestUsers.get(req);
+    const latest: CalculationResult | null =
+      userId === undefined ? store.getLatest() : userResults.getLatest(userId);
     if (latest === null) {
       res.status(204).end();
       return;
@@ -81,6 +357,7 @@ export function createApp({
 
   app.get(HISTORY_PATH, async (req, res) => {
     const beforeSeqRaw = req.query.beforeSeq;
+    const userId = requestUsers.get(req);
     if (beforeSeqRaw !== undefined) {
       const beforeSeq = parseBeforeSeq(beforeSeqRaw);
       if (beforeSeq === null) {
@@ -94,7 +371,11 @@ export function createApp({
         return;
       }
       try {
-        const entries = await history.fetchPage({ beforeSeq, limit: 10 });
+        const query: HistoryQuery = { beforeSeq, limit: 10 };
+        if (userId !== undefined) {
+          query.userId = userId;
+        }
+        const entries = await history.fetchPage(query);
         res.status(200).json({ entries });
       } catch {
         res.status(503).json({ error: { code: "HISTORY_UNAVAILABLE" } });
@@ -103,7 +384,11 @@ export function createApp({
     }
 
     try {
-      const entries = await history.fetchPage({ limit: 10 });
+      const query: HistoryQuery = { limit: 10 };
+      if (userId !== undefined) {
+        query.userId = userId;
+      }
+      const entries = await history.fetchPage(query);
       res.status(200).json({ entries });
     } catch {
       res.status(503).json({ error: { code: "HISTORY_UNAVAILABLE" } });

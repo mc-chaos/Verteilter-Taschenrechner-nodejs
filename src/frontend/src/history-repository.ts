@@ -6,6 +6,7 @@ import type { CalculationResult } from "./result-store.js";
 export interface HistoryQuery {
   beforeSeq?: number;
   limit: number;
+  userId?: number;
 }
 
 export interface HistoryRepository {
@@ -43,12 +44,21 @@ export function createHistoryRepository(
 ): HistoryRepository {
   return {
     async fetchPage(query: HistoryQuery): Promise<CalculationResult[]> {
-      const { beforeSeq, limit } = query;
-      const text =
-        beforeSeq === undefined
-          ? `${HISTORY_SELECT} ORDER BY seq DESC LIMIT $1`
-          : `${HISTORY_SELECT} WHERE seq < $1 ORDER BY seq DESC LIMIT $2`;
-      const values = beforeSeq === undefined ? [limit] : [beforeSeq, limit];
+      const { beforeSeq, limit, userId } = query;
+      const conditions: string[] = [];
+      const values: unknown[] = [];
+      if (userId !== undefined) {
+        values.push(userId);
+        conditions.push(`user_id = $${values.length}`);
+      }
+      if (beforeSeq !== undefined) {
+        values.push(beforeSeq);
+        conditions.push(`seq < $${values.length}`);
+      }
+      values.push(limit);
+      const where =
+        conditions.length === 0 ? "" : ` WHERE ${conditions.join(" AND ")}`;
+      const text = `${HISTORY_SELECT}${where} ORDER BY seq DESC LIMIT $${values.length}`;
       const result = await pg.query(text, values);
       return result.rows.map(toCalculationResult);
     },

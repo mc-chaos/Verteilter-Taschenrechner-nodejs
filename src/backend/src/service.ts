@@ -18,6 +18,11 @@ export interface CalculationRecord {
   operator: string;
   result: number;
   timestamp: string;
+  userId?: number;
+}
+
+export interface CalculateContext {
+  userId?: number;
 }
 
 export interface DbWriter {
@@ -86,10 +91,13 @@ function validate(request: unknown): ValidatedRequest {
 
 export function createCalculateHandler(
   deps: CalculateHandlerDeps
-): (request: unknown) => Promise<{ status: "accepted" }> {
+): (
+  request: unknown,
+  context?: CalculateContext
+) => Promise<{ status: "accepted" }> {
   const { db, mqtt, now } = deps;
 
-  return async (request: unknown) => {
+  return async (request: unknown, context?: CalculateContext) => {
     const valid = validate(request);
 
     const result = calculate(valid.operandA, valid.operandB, valid.operator);
@@ -102,6 +110,7 @@ export function createCalculateHandler(
       operator: valid.operator,
       result,
       timestamp,
+      ...(context?.userId === undefined ? {} : { userId: context.userId }),
     };
 
     let seq: number;
