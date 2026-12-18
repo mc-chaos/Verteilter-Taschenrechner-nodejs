@@ -131,8 +131,8 @@ function requireLoopbackUrl(value: string): string {
 // gitignored); Issuer und Audience müssen zum Frontend passen.
 //
 // Ist das Frontend im Session-Modus (Signal: JWT_PUBLIC_KEY_PATH gesetzt),
-// das Backend aber off, wird das laut gemeldet, statt stillschweigend ohne
-// Prüfung weiterzulaufen.
+// das Backend aber off, bricht der Start ab: Sonst würde das Backend jede
+// Rechnung ablehnen, die das Frontend mit einem Token schickt.
 export function resolveBackendAuth(
   env: NodeJS.ProcessEnv
 ): BackendAuthOptions | undefined {
@@ -140,9 +140,10 @@ export function resolveBackendAuth(
   const publicKeyPath = env["JWT_PUBLIC_KEY_PATH"];
   if (mode !== "session") {
     if (publicKeyPath !== undefined && publicKeyPath !== "") {
-      console.warn(
-        "AUTH_MODE=off, aber JWT_PUBLIC_KEY_PATH ist gesetzt: Das Frontend " +
-          "läuft vermutlich im Session-Modus. Der SOAP-Endpoint prüft keine Tokens."
+      throw new Error(
+        `AUTH_MODE=${mode}, aber JWT_PUBLIC_KEY_PATH ist gesetzt: Das ` +
+          "Frontend läuft vermutlich im Session-Modus. Frontend und Backend " +
+          "müssen denselben AUTH_MODE nutzen (docs/auth.md)."
       );
     }
     return undefined;
