@@ -84,7 +84,7 @@ path_allowed() {
     ;;
   governance)
     case "$file" in
-      docs/*|README.md|CHANGELOG.md|.agents/*|skills-lock.json) return 0 ;;
+      docs/*|README.md|CHANGELOG.md|.agents/*|CLAUDE.md) return 0 ;;
     esac
     ;;
   smith)
@@ -101,7 +101,7 @@ path_allowed() {
   warden)
     case "$file" in
       .opencode/*|config/*|scripts/*|.githooks/*|.tools/*) return 0 ;;
-      opencode.jsonc|.megalinter.yaml|.yamllint|.markdownlint.yaml|.editorconfig|.gitignore|Makefile) return 0 ;;
+      opencode.jsonc|.megalinter.yaml|.yamllint|.markdownlint.yaml|.editorconfig|.gitignore|Makefile|skills-lock.json) return 0 ;;
     esac
     # Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung .example, kein /).
     [[ "$file" != */* && "$file" == *.example ]] && return 0
