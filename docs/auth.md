@@ -53,6 +53,27 @@ Im Off-Modus liefern die `/api`-Auth-Routen 404.
 - `/api/result` und `/api/history` liefern in `session` nur Daten des
   angemeldeten Nutzers; ohne Session antworten sie mit 401.
 
+### 6.1 Historie-Sichtbarkeit je Modus (TASK-30)
+
+| Modus | `GET /api/history` liefert |
+|---|---|
+| `off` | nur anonyme Zeilen (`user_id IS NULL`) |
+| `session` | nur Zeilen des angemeldeten Nutzers (`user_id = <id>`); ohne Session 401 |
+
+- **Umschalten:** Die Maske hängt am Modus, nicht an der Zeile. Eine im
+  Session-Betrieb entstandene Zeile ist im Off-Modus nicht sichtbar;
+  umgekehrt erscheinen anonyme Zeilen im Session-Modus nicht.
+- **Begründung:** Ein versehentlich abgeschalteter Auth-Modus darf keine
+  Fremdhistorie offenlegen. Im Off-Modus gibt es keinen angemeldeten
+  Nutzer, an dem eine Per-User-Maske ansetzen könnte; `user_id IS NULL`
+  ist die einzige Zeilenmenge ohne Besitz.
+- **Umsetzung:** `HistoryQuery.userId` unterscheidet `null` (Maske
+  `user_id IS NULL`) von `undefined` (keine Maske)
+  (`src/frontend/src/history-repository.ts:9-12`, `:53-58`); die Route setzt
+  `userId: userId ?? null` (`src/frontend/src/app.ts:437`, `:450`). Die
+  Maske gilt auch zusammen mit `beforeSeq`. Abgedeckt von
+  `tests/unit/frontend/history-scope.test.ts`.
+
 ## 7. Schlüssel
 
 `scripts/gen-jwt-keys.sh` erzeugt einmalig ein RS256-Paar unter

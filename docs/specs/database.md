@@ -160,16 +160,26 @@ ORDER BY seq DESC
 LIMIT 10;
 ```
 
-- Per-user mask (TASK-26, ADR-012): with `AUTH_MODE=session` the
-  Frontend-Service adds `AND user_id = :userId` for the authenticated user, so
-  each user sees only their own history. In `off` the queries above are
-  unchanged and no mask is applied.
+- Visibility mask (TASK-26/TASK-30, ADR-012): the Frontend-Service always
+  binds one. With `AUTH_MODE=session` it adds `AND user_id = :userId` for the
+  authenticated user, so each user sees only their own history. With
+  `AUTH_MODE=off` it adds `AND user_id IS NULL`: only anonymous rows are
+  visible, and rows owned by a user from an earlier session run stay hidden.
+  Switching auth off must never expose another user's history. The mask also
+  applies together with `:beforeSeq`.
 
 ```sql
 -- session: current result with sequence :beforeSeq displayed
 SELECT seq, request_id, operand_a, operand_b, operator, result, created_at
 FROM calculation
 WHERE user_id = :userId AND seq < :beforeSeq
+ORDER BY seq DESC
+LIMIT 10;
+
+-- off: current result with sequence :beforeSeq displayed
+SELECT seq, request_id, operand_a, operand_b, operator, result, created_at
+FROM calculation
+WHERE user_id IS NULL AND seq < :beforeSeq
 ORDER BY seq DESC
 LIMIT 10;
 ```
@@ -206,7 +216,8 @@ and ignores `requestId` for display.
 Auth is a mode switch, not a new default:
 
 - `AUTH_MODE=off` (default): the contract above applies unchanged; no session,
-  no CSRF, no `user_id` filter, `calculation.user_id` stays `NULL`.
+  no CSRF, history limited to anonymous rows (`user_id IS NULL`),
+  `calculation.user_id` stays `NULL`.
 - `AUTH_MODE=session`: session cookie `session` plus CSRF cookie `csrf`; the
   REST surface gains `/api/login`, `/api/logout`, `/api/session`, `/auth/jwks`
   and `/.well-known/openid-configuration`; the history is masked per user; the
