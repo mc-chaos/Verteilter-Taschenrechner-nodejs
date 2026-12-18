@@ -28,6 +28,13 @@ Im Off-Modus liefern die `/api`-Auth-Routen 404.
 - CSRF als Double-Submit-Cookie `csrf` plus Header `X-CSRF-Token` bei
   POST/PUT/DELETE unter `/api/`.
 - Der Login prüft zusätzlich den Origin.
+- **Cookie-Namen (TASK-31):** Bei `SESSION_COOKIE_SECURE=true` heißen die
+  Cookies `__Host-session` und `__Host-csrf`; bei `false` (Default) bleiben
+  es `session` und `csrf` (`src/frontend/src/app.ts:37-41`, `:177-181`).
+  Begründung: Der `__Host-`-Präfix verlangt nach RFC 6265bis `Secure`,
+  `Path=/` und kein `Domain` und verhindert, dass eine Subdomain das Cookie
+  überschreibt. Ohne HTTPS ist er nicht verwendbar, weil `Secure` Pflicht
+  ist (`app.ts:38-41`).
 
 ## 4. Tokens
 
@@ -42,6 +49,21 @@ Im Off-Modus liefern die `/api`-Auth-Routen 404.
 
 - `users`: `username` eindeutig, Passwort-Hash, Rolle.
 - `sessions`: nur der SHA-256 des Tokens, Ablauf.
+- **Passwort-Hashing (TASK-31):** scrypt mit 16-Byte-Salt und 32-Byte-Digest
+  im Format `scrypt$N$r$p$<salt-base64>$<hash-base64>`. Neue Hashes nutzen
+  die OWASP-Parameter N=2^17, r=8, p=1 (`SCRYPT_N = 131072`); zuvor galt der
+  Node-Default N=2^14 (`src/frontend/src/auth-password.ts:9-11`). Node
+  begrenzt scrypt standardmäßig auf 32 MiB, deshalb setzt der Code `maxmem`
+  explizit auf 128·N·r plus 1 MiB (`auth-password.ts:15-19`). Bestehende
+  Hashes bleiben gültig, weil `verifyPassword` N, r und p aus dem
+  gespeicherten Hash liest (`auth-password.ts:76-123`). Das Seed-Skript
+  erzeugt Hashes im selben Format mit denselben OWASP-Parametern.
+- **Kosten (F3):** Die OWASP-Parameter kosten etwa 128 MiB Speicher und etwa
+  0,7 s CPU je Hash/Verify (gemessen: 10 scrypt-Tests ≈ 7 s). Bei parallelen
+  Logins skaliert der Speicher mit der aktiven Anzahl: scrypt läuft im
+  Node-Threadpool (Default 4 Threads), also etwa 4 × 128 MiB ≈ 512 MiB Peak.
+  Im Loopback-Betrieb ist das kein akuter DoS, aber die Kostenfolge ist
+  bewusst.
 - `calculation.user_id`.
 - Eine Session pro Nutzer; abgelaufene Sessions werden bereinigt.
 
@@ -108,6 +130,14 @@ der Default-Start (`AUTH_MODE=off` ohne Schlüsselvariablen) bleibt grün.
 `scripts/seed-users.sh` legt einen Admin nur an, wenn
 `SEED_ADMIN_USERNAME` und `SEED_ADMIN_PASSWORD` gesetzt sind und er fehlt.
 
+- **Passwort-Policy (TASK-31):** `SEED_ADMIN_PASSWORD` muss mindestens 12
+  Zeichen lang sein; sonst bricht das Skript mit einer Meldung ab, bevor es
+  PostgreSQL anspricht (`scripts/seed-users.sh:33-36`). Abgedeckt von
+  `tests/scripts/seed-users.test.ts`.
+- **Hash-Parameter:** Seed-Hashes nutzen dieselben OWASP-Parameter
+  (N=2^17, r=8, p=1) und dasselbe Format wie die Anwendung, inklusive
+  explizitem `maxmem` (`scripts/seed-users.sh:45-53`, `:60`).
+
 ## 9. Konfiguration
 
 Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
@@ -172,3 +202,9 @@ Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
   (`auth-rate-limit.ts:75-79`), aber der Login-Pfad sendet keinen
   `Retry-After`-Header. Das ist bewusst nicht umgesetzt und eine offene
   Verbesserung.
+- **Unbegrenzte Hash-Parameter (F3, TASK-31):** `parseHash` prüft nur, dass
+  N, r und p positive ganze Zahlen sind (`auth-password.ts:84-93`), und
+  `maxmemFor` wächst linear mit N und r (`:15-19`). Eine manipulierte
+  DB-Zeile mit sehr großem N könnte damit sehr viel Speicher anfordern. Als
+  Restrisiko akzeptiert, weil die Datenbank als vertrauenswürdig gilt; ob
+  eine Code-Obergrenze ergänzt wird, entscheidet die Smith-Lane.

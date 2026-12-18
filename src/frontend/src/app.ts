@@ -20,6 +20,7 @@ import type { CalculationRequest, SoapCalculator } from "./soap-calculator.js";
 import type { RateLimiter } from "./auth-rate-limit.js";
 import type { SessionStore } from "./auth-session-store.js";
 import { verifyPassword } from "./auth-password.js";
+import { SCRYPT_N, SCRYPT_P, SCRYPT_R } from "./auth-scrypt-params.js";
 import {
   CSRF_COOKIE,
   CSRF_HEADER,
@@ -35,6 +36,10 @@ const UUID_V4_PATTERN =
 
 const HISTORY_PATH = "/api/history";
 const SESSION_COOKIE = "session";
+// RFC 6265bis: Der __Host-Präfix verlangt Secure, Path=/ und kein Domain.
+// Nur mit secureCookies=true zulässig, sonst verwirft der Browser das Cookie.
+const SECURE_SESSION_COOKIE = "__Host-session";
+const SECURE_CSRF_COOKIE = "__Host-csrf";
 
 const CALCULATION_FIELDS = new Set([
   "requestId",
@@ -48,8 +53,18 @@ const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "DELETE", "PATCH"]);
 // Fester Dummy-Hash im echten scrypt-Format (16-Byte-Salt, 32-Byte-Digest):
 // bei unbekanntem Nutzer wird trotzdem ein vollständiger scrypt-Vergleich
 // gerechnet, damit die Antwortzeit die Existenz des Nutzers nicht verrät.
-const DUMMY_PASSWORD_HASH =
-  "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+// Parameter kommen aus auth-scrypt-params, damit Dummy und echte Hashes immer
+// denselben Aufwand haben; maxmem leitet verifyPassword selbst aus den im
+// Hash gespeicherten Parametern ab. Kein scrypt-Lauf beim Start: Salt und
+// Digest sind feste Nullbytes, der Vergleich schlägt ohnehin fehl.
+export const DUMMY_PASSWORD_HASH = [
+  "scrypt",
+  SCRYPT_N,
+  SCRYPT_R,
+  SCRYPT_P,
+  Buffer.alloc(16).toString("base64"),
+  Buffer.alloc(32).toString("base64"),
+].join("$");
 
 export interface AuthUser {
   id: number;
@@ -171,6 +186,10 @@ export function createApp({
   const requestUsers = new WeakMap<Request, number>();
   const userCache = new Map<number, AuthUser>();
   const secureCookies = auth?.secureCookies === true;
+  const sessionCookieName = secureCookies
+    ? SECURE_SESSION_COOKIE
+    : SESSION_COOKIE;
+  const csrfCookieName = secureCookies ? SECURE_CSRF_COOKIE : CSRF_COOKIE;
 
   if (sessionMode && auth !== undefined) {
     app.use((req, res, next) => {
@@ -180,7 +199,7 @@ export function createApp({
           return;
         }
         const cookies = parseCookies(req.headers.cookie);
-        const sessionValue = cookies[SESSION_COOKIE];
+        const sessionValue = cookies[sessionCookieName];
         const session =
           sessionValue === undefined
             ? null
@@ -191,7 +210,7 @@ export function createApp({
         }
         requestUsers.set(req, session.userId);
         if (STATE_CHANGING_METHODS.has(req.method)) {
-          if (!verifyCsrfToken(cookies[CSRF_COOKIE], req.get(CSRF_HEADER))) {
+          if (!verifyCsrfToken(cookies[csrfCookieName], req.get(CSRF_HEADER))) {
             res.status(403).json({ error: { code: "CSRF_INVALID" } });
             return;
           }
@@ -290,14 +309,14 @@ export function createApp({
 
     res.append(
       "Set-Cookie",
-      serializeCookie(SESSION_COOKIE, sessionValue, {
+      serializeCookie(sessionCookieName, sessionValue, {
         httpOnly: true,
         secure: secureCookies,
       })
     );
     res.append(
       "Set-Cookie",
-      serializeCookie(CSRF_COOKIE, generateCsrfToken(), {
+      serializeCookie(csrfCookieName, generateCsrfToken(), {
         secure: secureCookies,
       })
     );
@@ -310,13 +329,13 @@ export function createApp({
       return;
     }
     const cookies = parseCookies(req.headers.cookie);
-    const sessionValue = cookies[SESSION_COOKIE];
+    const sessionValue = cookies[sessionCookieName];
     if (sessionValue !== undefined) {
       await auth.sessions.delete(sessionValue);
     }
     res.append(
       "Set-Cookie",
-      serializeCookie(SESSION_COOKIE, "", {
+      serializeCookie(sessionCookieName, "", {
         httpOnly: true,
         secure: secureCookies,
         maxAge: 0,
@@ -324,7 +343,7 @@ export function createApp({
     );
     res.append(
       "Set-Cookie",
-      serializeCookie(CSRF_COOKIE, "", { secure: secureCookies, maxAge: 0 })
+      serializeCookie(csrfCookieName, "", { secure: secureCookies, maxAge: 0 })
     );
     res.status(200).json({ status: "ok" });
   });

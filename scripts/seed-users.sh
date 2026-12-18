@@ -30,6 +30,11 @@ if [ -z "$admin_username" ] || [ -z "$admin_pw" ]; then
   exit 0
 fi
 
+# Passwort-Policy: erst prüfen, dann erst die Datenbank ansprechen.
+if [ "${#admin_pw}" -lt 12 ]; then
+  die "SEED_ADMIN_PASSWORD muss mindestens 12 Zeichen lang sein."
+fi
+
 # Kein Warten auf den Container: er muss bereits laufen.
 if ! pg_running; then
   die "PostgreSQL-Container '$PG_CONTAINER' läuft nicht. Vorher scripts/setup.sh ausführen."
@@ -38,18 +43,21 @@ fi
 command -v node >/dev/null 2>&1 || die "node fehlt (für den scrypt-Hash nötig)."
 
 # Passwort-Hash: scrypt$N$r$p$<salt-base64>$<hash-base64>
-# (16-Byte-Salt, 32-Byte-Hash, n=16384, r=8, p=1). Das Passwort kommt über
+# (16-Byte-Salt, 32-Byte-Hash, OWASP-Parameter N=2^17, r=8, p=1 wie in
+# src/frontend/src/auth-password.ts). maxmem explizit, weil Node scrypt sonst
+# auf 32 MiB begrenzt (128 * N * r + 1 MiB Puffer). Das Passwort kommt über
 # stdin, nicht über argv oder die Umgebung.
 # shellcheck disable=SC2016 # $ in der JS-Vorlage ist Absicht (Template-Literal).
 hash="$(
   printf '%s' "$admin_pw" | node -e '
-const { scryptSync, randomBytes } = require("node:crypto");const N = 16384, r = 8, p = 1;
+const { scryptSync, randomBytes } = require("node:crypto");const N = 131072, r = 8, p = 1;
+const maxmem = 128 * N * r + 1024 * 1024;
 let pw = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (d) => { pw += d; });
 process.stdin.on("end", () => {
   const salt = randomBytes(16);
-  const hash = scryptSync(pw, salt, 32, { N, r, p });
+  const hash = scryptSync(pw, salt, 32, { N, r, p, maxmem });
   process.stdout.write(`scrypt$${N}$${r}$${p}$${salt.toString("base64")}$${hash.toString("base64")}`);
 });
 '

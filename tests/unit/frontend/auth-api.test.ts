@@ -199,8 +199,9 @@ describe("POST /api/login", () => {
   it("setzt Secure nur, wenn es konfiguriert ist", async () => {
     const { baseUrl } = await boot({ secureCookies: true });
     const res = await login(baseUrl);
+    // TASK-31 N2: Mit Secure heißt das Cookie __Host-session.
     const sessionLine = setCookieLines(res).find((line) =>
-      line.startsWith("session=")
+      line.startsWith("__Host-session=")
     );
     expect(sessionLine).toMatch(/Secure/i);
   });

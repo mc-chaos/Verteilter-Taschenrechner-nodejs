@@ -58,7 +58,7 @@
   }
 
   function csrfHeaders() {
-    const csrfValue = readCookie("csrf");
+    const csrfValue = readCookie("__Host-csrf") || readCookie("csrf");
     return csrfValue === "" ? {} : { "x-csrf-token": csrfValue };
   }
 
