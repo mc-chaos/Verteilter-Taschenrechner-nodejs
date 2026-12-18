@@ -27,6 +27,12 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   `JWT_PUBLIC_KEY_PATH` (Backend) nicht-leer gesetzt ist; im Session-Modus
   verlangt das Backend `JWT_PUBLIC_KEY_PATH`. Kopplung, Grenze und
   Betriebsfolge in `docs/auth.md` dokumentiert.
+- **TASK-30:** Historie-Sichtbarkeit an den Auth-Modus gebunden: Im Off-Modus
+  liefert `GET /api/history` nur anonyme Zeilen (`user_id IS NULL`), im
+  Session-Modus nur die eigenen; beim Umschalten sind Session-Zeilen im
+  Off-Modus nicht sichtbar. So legt ein versehentlich abgeschalteter
+  Auth-Modus keine Fremdhistorie offen. Dokumentiert in `docs/auth.md` und
+  `docs/specs/database.md`.
 
 ## [0.1.0]
 

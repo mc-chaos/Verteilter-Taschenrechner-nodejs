@@ -50,7 +50,7 @@ describe("GET /api/history", () => {
     );
     expect(await res.json()).toEqual({ entries: expected });
     expect(repo.calls.length).toBe(1);
-    expect(repo.calls[0]).toEqual({ limit: 10 });
+    expect(repo.calls[0]).toEqual({ limit: 10, userId: null });
   });
 
   it("filtert mit beforeSeq exklusiv: das aktuelle Ergebnis (seq 42) ist nicht enthalten", async () => {
@@ -66,7 +66,7 @@ describe("GET /api/history", () => {
     expect(
       body.entries.some((entry: CalculationResult) => entry.seq === 42)
     ).toBe(false);
-    expect(repo.calls[0]).toEqual({ beforeSeq: 42, limit: 10 });
+    expect(repo.calls[0]).toEqual({ beforeSeq: 42, limit: 10, userId: null });
   });
 
   it("akzeptiert beforeSeq=0 und liefert dann eine leere Seite", async () => {
@@ -74,7 +74,7 @@ describe("GET /api/history", () => {
     const res = await fetch(`${server.baseUrl}/api/history?beforeSeq=0`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ entries: [] });
-    expect(repo.calls[0]).toEqual({ beforeSeq: 0, limit: 10 });
+    expect(repo.calls[0]).toEqual({ beforeSeq: 0, limit: 10, userId: null });
   });
 
   it("liefert weniger als zehn Einträge vollständig, wenn die DB weniger hält", async () => {

@@ -429,10 +429,13 @@ export function createApp({
         return;
       }
       try {
-        const query: HistoryQuery = { beforeSeq, limit: 10 };
-        if (userId !== undefined) {
-          query.userId = userId;
-        }
+        const query: HistoryQuery = {
+          beforeSeq,
+          limit: 10,
+          // Off-Modus (keine Session) sieht nur anonyme Zeilen; im
+          // Session-Modus ist userId durch die Middleware gesetzt.
+          userId: userId ?? null,
+        };
         const entries = await history.fetchPage(query);
         res.status(200).json({ entries });
       } catch {
@@ -442,10 +445,10 @@ export function createApp({
     }
 
     try {
-      const query: HistoryQuery = { limit: 10 };
-      if (userId !== undefined) {
-        query.userId = userId;
-      }
+      const query: HistoryQuery = {
+        limit: 10,
+        userId: userId ?? null,
+      };
       const entries = await history.fetchPage(query);
       res.status(200).json({ entries });
     } catch {
