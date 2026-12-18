@@ -3,7 +3,9 @@
 [README](../README.md) → [docs/index.md](index.md) → **task-management.md**
 
 Das Projekt verwaltet Aufgaben mit backlog.md. Jeder Branch und Worktree
-gehört ab Projektstart zu genau einem Task.
+gehört ab Projektstart zu genau einem Task. Backlog-Task-Dateien werden im
+Haupt-Checkout gepflegt und nie in einem Worktree angelegt oder committet;
+Worktrees dienen der Arbeit am Code, nicht der Verwaltung des Backlogs.
 
 ## 1. Werkzeug
 

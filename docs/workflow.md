@@ -40,6 +40,20 @@ Nach bestandenen Gates wird der Task-Branch lokal mit
 `git merge --no-ff <branch>` integriert. Review, Judge und sonstige Gates
 bleiben verpflichtend. Details und Begründung: [ADR-004](adr/ADR-004-local-merge.md).
 
+## Merge-Helfer
+
+`scripts/merge-task.sh <branch> <task-id>` kapselt die Integration für den
+dauerhaft dirty Haupt-Checkout:
+
+1. Sicherung nach `tmp/`,
+2. Stash der Änderungen,
+3. `git merge --no-ff` mit `Role:`- und `Task:`-Trailern,
+4. Stash-Pop,
+5. Vergleich des Arbeitsbaum-Status vor und nach dem Lauf.
+
+Weicht der Status ab, bricht das Skript ab und der Stash bleibt erhalten.
+Das Skript verwendet weder `--no-verify` noch `--force`.
+
 ## Abräumen nach dem Merge
 
 Nach dem Merge wird der Worktree entfernt und der Branch gelöscht. Zwischen
