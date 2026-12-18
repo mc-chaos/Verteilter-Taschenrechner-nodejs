@@ -20,6 +20,9 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-37:** Auth-ADRs aus `adr/` nach `docs/adr/` überführt: ADR-013
+  (JWT-Authentication) und ADR-014 (Auth-Design); die nicht indizierte Datei
+  `ADR-005-auth.md` wird ersetzt, Nummer 005 bleibt der SOAP-Library.
 - **TASK-26:** REST- und Datenbankverträge um Auth-Felder ergänzt (ADR-012).
 - **TASK-29:** `AUTH_MODE` hart an die Schlüsselvariablen gekoppelt: Bei
   `AUTH_MODE=off` bricht der Start ab, wenn `JWT_KEY_DIR`,
