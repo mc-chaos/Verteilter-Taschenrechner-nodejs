@@ -143,7 +143,9 @@ RETURNING seq;
   excludes it: only rows with `seq < s` (FR-13, L1). On page load / after
   restart (no current result): the latest 10 rows.
 - Statement shapes (provisional names; `:beforeSeq` bound only when the REST
-  call carries `beforeSeq`, see `rest.yaml`):
+  call carries `beforeSeq`, see `rest.yaml`). ADR-012's visibility mask
+  (see below) is bound in every query form; it is omitted here only for
+  readability:
 
 ```sql
 -- page load / no current result displayed
