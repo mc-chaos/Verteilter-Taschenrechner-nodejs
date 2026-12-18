@@ -6,7 +6,10 @@ import type { CalculationResult } from "./result-store.js";
 export interface HistoryQuery {
   beforeSeq?: number;
   limit: number;
-  userId?: number;
+  // Sichtbarkeit (TASK-30): eine Zahl beschränkt auf die Zeilen dieses
+  // Nutzers (Session-Modus), null auf anonyme Zeilen ohne Besitz
+  // (Off-Modus, user_id IS NULL). undefined lässt die Maske weg.
+  userId?: number | null;
 }
 
 export interface HistoryRepository {
@@ -47,7 +50,9 @@ export function createHistoryRepository(
       const { beforeSeq, limit, userId } = query;
       const conditions: string[] = [];
       const values: unknown[] = [];
-      if (userId !== undefined) {
+      if (userId === null) {
+        conditions.push("user_id IS NULL");
+      } else if (userId !== undefined) {
         values.push(userId);
         conditions.push(`user_id = $${values.length}`);
       }
