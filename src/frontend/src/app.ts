@@ -20,6 +20,7 @@ import type { CalculationRequest, SoapCalculator } from "./soap-calculator.js";
 import type { RateLimiter } from "./auth-rate-limit.js";
 import type { SessionStore } from "./auth-session-store.js";
 import { verifyPassword } from "./auth-password.js";
+import { SCRYPT_N, SCRYPT_P, SCRYPT_R } from "./auth-scrypt-params.js";
 import {
   CSRF_COOKIE,
   CSRF_HEADER,
@@ -52,8 +53,18 @@ const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "DELETE", "PATCH"]);
 // Fester Dummy-Hash im echten scrypt-Format (16-Byte-Salt, 32-Byte-Digest):
 // bei unbekanntem Nutzer wird trotzdem ein vollständiger scrypt-Vergleich
 // gerechnet, damit die Antwortzeit die Existenz des Nutzers nicht verrät.
-const DUMMY_PASSWORD_HASH =
-  "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+// Parameter kommen aus auth-scrypt-params, damit Dummy und echte Hashes immer
+// denselben Aufwand haben; maxmem leitet verifyPassword selbst aus den im
+// Hash gespeicherten Parametern ab. Kein scrypt-Lauf beim Start: Salt und
+// Digest sind feste Nullbytes, der Vergleich schlägt ohnehin fehl.
+export const DUMMY_PASSWORD_HASH = [
+  "scrypt",
+  SCRYPT_N,
+  SCRYPT_R,
+  SCRYPT_P,
+  Buffer.alloc(16).toString("base64"),
+  Buffer.alloc(32).toString("base64"),
+].join("$");
 
 export interface AuthUser {
   id: number;

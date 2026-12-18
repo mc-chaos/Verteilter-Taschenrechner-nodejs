@@ -5,18 +5,15 @@
 // selbsttragend und enthält niemals das Klartext-Passwort:
 // scrypt$N$r$p$<salt-base64>$<hash-base64>.
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import {
+  SCRYPT_N,
+  SCRYPT_P,
+  SCRYPT_R,
+  maxmemFor,
+} from "./auth-scrypt-params.js";
 
-const SCRYPT_N = 131072;
-const SCRYPT_R = 8;
-const SCRYPT_P = 1;
 const KEY_LENGTH = 32;
 const SALT_LENGTH = 16;
-
-// Node begrenzt scrypt standardmäßig auf 32 MiB. Der Speicherbedarf liegt bei
-// etwa 128 * N * r Byte; ein MiB Puffer deckt die internen Zusatzstrukturen ab.
-function maxmemFor(n: number, r: number): number {
-  return 128 * n * r + 1024 * 1024;
-}
 
 function deriveKey(
   password: string,
