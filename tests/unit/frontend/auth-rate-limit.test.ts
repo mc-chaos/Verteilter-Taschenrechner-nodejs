@@ -125,28 +125,31 @@ describe("createRateLimiter – Eviction schützt aktive Sperren (TASK-32)", () 
     expect(limiter.check("k3").allowed).toBe(false);
   });
 
-  it("zählt abgelaufene Fenster beim Einfügen nicht gegen maxKeys (Fake-Clock)", () => {
-    // Expiry-Zweig: k1 und k2 laufen bei t=1001 ab, k3 ist zu diesem Zeitpunkt
-    // noch gültig und gesperrt. Ohne Expiry-Aufräumen würde k3 bei weiterem
-    // Druck als ältester Eintrag verdrängt und wäre entsperrt.
+  it("entfernt abgelaufene Fenster beim Einfügen, statt gültige zu verdrängen (Fake-Clock)", () => {
+    // Diskriminierung (Review-Auflage A1): k1 ist gesperrt, k2 nur einmal
+    // fehlgeschlagen. Bei t=1001 ist k1 abgelaufen, k2 noch gültig.
+    //   mit Expiry-Zweig: k1 wird entfernt, k2 bleibt mit Zähler 1 stehen.
+    //   ohne Expiry-Zweig: die Priorität "nicht gesperrt zuerst" verdrängt k2
+    //                       (k1 ist gesperrt und bliebe), k2 beginnt danach
+    //                       wieder bei 0.
+    // Der Zählerstand von k2 nach dem Einfügen ist damit beobachtbar.
     let now = 0;
     const limiter = createRateLimiter({
-      maxKeys: 3,
+      maxKeys: 2,
       windowMs: 1_000,
       now: () => now,
     });
-    failTimes(limiter, "k1", 1); // t=0, läuft bei 1000 ab
-    failTimes(limiter, "k2", 1); // t=0, läuft bei 1000 ab
+    failTimes(limiter, "k1", 5); // t=0, gesperrt, läuft bei 1000 ab
     now = 500;
-    failTimes(limiter, "k3", 5); // gesperrt bis 1500
+    failTimes(limiter, "k2", 1); // gültig bis 1500
 
     now = 1_001;
-    failTimes(limiter, "k4", 1); // abgelaufene k1/k2 werden entfernt
-    failTimes(limiter, "k5", 1);
-    failTimes(limiter, "k6", 1);
+    failTimes(limiter, "k3", 1); // löst evictIfNeeded aus
 
-    // k3 ist bei t=1001 noch gültig (501 ms < 1000 ms) und bleibt gesperrt.
-    expect(limiter.check("k3").allowed).toBe(false);
+    // Vier weitere Fehlversuche: hat k2 überlebt, steht es bei 5 → gesperrt.
+    // Wurde k2 verdrängt, steht es bei 4 → noch erlaubt.
+    failTimes(limiter, "k2", 4);
+    expect(limiter.check("k2").allowed).toBe(false);
   });
 
   it("Grenzfall maxKeys=1: die einzige Sperre wird verdrängt (dokumentiertes Restrisiko)", () => {
