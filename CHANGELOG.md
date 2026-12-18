@@ -38,6 +38,13 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   `SESSION_COOKIE_SECURE=true` und eine Mindestlänge von 12 Zeichen für
   `SEED_ADMIN_PASSWORD`. Bestehende Hashes bleiben gültig. Dokumentiert in
   `docs/auth.md`.
+- **TASK-32:** Eviction des Login-Rate-Limits gehärtet: verdrängt zuerst
+  abgelaufene Fenster, dann den ältesten nicht gesperrten und erst zuletzt
+  den ältesten gesperrten Eintrag. Aktive Sperren können damit nicht mehr
+  durch neue Schlüssel zurückgesetzt werden, solange nicht die gesamte Map
+  aus gesperrten Einträgen besteht; das Restrisiko bleibt dokumentiert.
+  Abgedeckt durch Expiry- und Grenzfall-Tests, dokumentiert in
+  `docs/auth.md` §11.
 
 ## [0.1.0]
 
