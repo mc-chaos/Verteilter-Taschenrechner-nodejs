@@ -6,8 +6,10 @@
 //   - Bestehende 429-Semantik bleibt unverändert (alte Tests dürfen nicht rot werden)
 
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import http from "node:http";
 import { createApp } from "../../../src/frontend/src/app.js";
 import { createResultStore } from "../../../src/frontend/src/result-store.js";
+import { createRateLimiter } from "../../../src/frontend/src/auth-rate-limit.js";
 import { fakeHistory, startServer, type TestServer } from "./helpers.js";
 import { generateKeyPairSync, type KeyObject } from "node:crypto";
 import { hashPassword } from "../../../src/frontend/src/auth-password.js";
@@ -62,14 +64,9 @@ function createFakeUsers() {
   };
 }
 
-async function boot() {
+async function boot(options: { host?: string } = {}) {
   const sessions = createFakeSessions();
   const users = createFakeUsers();
-  // RateLimiter wird vom App-Code verwendet — hier muss er die neue Semantik implementieren.
-  // Dieser Test ist RED, weil die Implementierung die neuen Anforderungen noch nicht erfüllt.
-  // Der Smith implementiert createRateLimiter und die Login-Logik so, dass dieser Test grün wird.
-  const { createRateLimiter } =
-    await import("../../../src/frontend/src/auth-rate-limit.js");
   const rateLimiter = createRateLimiter({ now: () => Date.now() });
   const app = createApp({
     soap: { calculate: vi.fn(async () => {}) },
@@ -86,7 +83,7 @@ async function boot() {
       jwksUri: JWKS_URI,
     },
   });
-  const server = await startServer(app);
+  const server = await startServer(app, options.host);
   servers.push(server);
   return { server, sessions, users, baseUrl: server.baseUrl };
 }
@@ -104,17 +101,57 @@ async function login(
   });
 }
 
+// Login mit wählbarer Quell-IP (localhost ist ::1, deshalb binden diese Tests
+// den Server an 127.0.0.1 und sprechen ihn über 127.0.0.1/127.0.0.2 an).
+function loginFrom(
+  baseUrl: string,
+  localAddress: string,
+  username: string,
+  pw: string
+): Promise<{ status: number }> {
+  const url = new URL("/api/login", baseUrl);
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        host: url.hostname,
+        port: url.port,
+        path: url.pathname,
+        method: "POST",
+        localAddress,
+        headers: { "content-type": "application/json" },
+      },
+      (res) => {
+        res.resume();
+        res.on("end", () => resolve({ status: res.statusCode ?? 0 }));
+      }
+    );
+    req.on("error", reject);
+    req.end(JSON.stringify({ username, password: pw }));
+  });
+}
+
 describe("POST /api/login — gehärtetes Rate-Limit (TASK-28)", () => {
-  it("sperrt nach 5 Fehlversuchen mit GLEICHEM Username von GLEICHER IP", async () => {
-    const { baseUrl } = await boot();
-    // 5 Fehlversuche
+  it("sperrt nach 5 Fehlversuchen den Username auch von einer anderen IP", async () => {
+    const { baseUrl } = await boot({ host: "127.0.0.1" });
+    // 5 Fehlversuche für alice von 127.0.0.1
     for (let i = 0; i < 5; i += 1) {
-      const res = await login(baseUrl, USER.username, "falsch");
+      const res = await loginFrom(
+        baseUrl,
+        "127.0.0.1",
+        USER.username,
+        "falsch"
+      );
       expect(res.status).toBe(401);
     }
-    // 6. Versuch mit richtigem Passwort → 429 (Username-Zähler gesperrt)
-    const blocked = await login(baseUrl, USER.username, PASSWORT);
-    expect(blocked.status).toBe(429);
+    // Gleiche IP, richtiges Passwort → 429
+    expect(
+      (await loginFrom(baseUrl, "127.0.0.1", USER.username, PASSWORT)).status
+    ).toBe(429);
+    // ANDERE IP (frischer IP-Zähler), richtiges Passwort → 429 nur durch
+    // den Username-Zähler; ein reines IP-Limit ließe hier 200 durch.
+    expect(
+      (await loginFrom(baseUrl, "127.0.0.2", USER.username, PASSWORT)).status
+    ).toBe(429);
   });
 
   it("Username-Limit ist unabhängig vom IP-Limit (anderer Username, gleiche IP)", async () => {
@@ -222,5 +259,29 @@ describe("POST /api/login — gehärtetes Rate-Limit (TASK-28)", () => {
     expect(await blocked.json()).toEqual({
       error: { code: "TOO_MANY_REQUESTS" },
     });
+  });
+});
+
+// Review-Befund F1: Die Rate-Limit-Map wuchs unbegrenzt, weil abgelaufene
+// Einträge nur beim Zugriff auf genau diesen Schlüssel entfernt wurden. Ein
+// nicht authentifizierter Client konnte so beliebig viele Schlüssel anlegen.
+// Vertrag für die Implementierung: createRateLimiter({ maxKeys }) begrenzt die
+// Zahl gehaltener Schlüssel; beim Überschreiten wird der älteste Eintrag
+// verdrängt.
+describe("createRateLimiter – Speicherbegrenzung (Review-Befund F1)", () => {
+  it("begrenzt die Zahl der Schlüssel auf maxKeys und verdrängt den ältesten", () => {
+    const limiter = createRateLimiter({ maxKeys: 3, now: () => 0 });
+    for (const key of ["k1", "k2", "k3"]) {
+      for (let i = 0; i < 5; i += 1) {
+        limiter.recordFailure(key);
+      }
+    }
+    // Neuer Schlüssel überschreitet maxKeys → ältester Eintrag (k1) wird verdrängt.
+    limiter.recordFailure("k4");
+
+    expect(limiter.check("k1").allowed).toBe(true);
+    expect(limiter.check("k2").allowed).toBe(false);
+    expect(limiter.check("k3").allowed).toBe(false);
+    expect(limiter.check("k4").allowed).toBe(true);
   });
 });

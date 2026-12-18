@@ -89,16 +89,20 @@ export interface TestServer {
   close(): Promise<void>;
 }
 
-// Startet die Express-App auf einem ephemeren Port, nur am Loopback
-// (NFR-06: keine Bindung an externe Schnittstellen).
-export async function startServer(app: {
-  listen(port: number, host: string): Server;
-}): Promise<TestServer> {
-  const server = app.listen(0, "localhost");
+// Startet die Express-App auf einem ephemeren Port, standardmäßig am
+// Loopback (NFR-06: keine Bindung an externe Schnittstellen). Tests, die
+// verschiedene Quell-IPs brauchen, übergeben explizit 127.0.0.1.
+export async function startServer(
+  app: {
+    listen(port: number, host: string): Server;
+  },
+  host = "localhost"
+): Promise<TestServer> {
+  const server = app.listen(0, host);
   await new Promise<void>((resolve) => server.once("listening", resolve));
   const address = server.address() as AddressInfo;
   return {
-    baseUrl: `http://localhost:${address.port}`,
+    baseUrl: `http://${host}:${address.port}`,
     close: () =>
       new Promise<void>((resolve, reject) => {
         server.closeAllConnections();
