@@ -1,14 +1,22 @@
-// Passwort-Hashing für die Anmeldung (TASK-26): scrypt mit festen
-// Parametern (N=16384, r=8, p=1, 32 Byte Digest) und 16-Byte-Salt. Der
-// gespeicherte Hash ist selbsttragend und enthält niemals das Klartext-
-// Passwort: scrypt$N$r$p$<salt-base64>$<hash-base64>.
+// Passwort-Hashing für die Anmeldung (TASK-26): scrypt mit 16-Byte-Salt und
+// 32-Byte-Digest. Neue Hashes nutzen die OWASP-Parameter (TASK-31: N=2^17,
+// r=8, p=1); die Parameter stehen im Hash selbst, damit alte Hashes mit
+// kleinerem N weiter verifizierbar bleiben. Der gespeicherte Hash ist
+// selbsttragend und enthält niemals das Klartext-Passwort:
+// scrypt$N$r$p$<salt-base64>$<hash-base64>.
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 
-const SCRYPT_N = 16384;
+const SCRYPT_N = 131072;
 const SCRYPT_R = 8;
 const SCRYPT_P = 1;
 const KEY_LENGTH = 32;
 const SALT_LENGTH = 16;
+
+// Node begrenzt scrypt standardmäßig auf 32 MiB. Der Speicherbedarf liegt bei
+// etwa 128 * N * r Byte; ein MiB Puffer deckt die internen Zusatzstrukturen ab.
+function maxmemFor(n: number, r: number): number {
+  return 128 * n * r + 1024 * 1024;
+}
 
 function deriveKey(
   password: string,
@@ -19,13 +27,19 @@ function deriveKey(
   keyLength: number
 ): Promise<Buffer> {
   return new Promise<Buffer>((resolve, reject) => {
-    scrypt(password, salt, keyLength, { N: n, r, p }, (error, derivedKey) => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve(derivedKey);
+    scrypt(
+      password,
+      salt,
+      keyLength,
+      { N: n, r, p, maxmem: maxmemFor(n, r) },
+      (error, derivedKey) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(derivedKey);
+        }
       }
-    });
+    );
   });
 }
 

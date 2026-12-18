@@ -35,6 +35,10 @@ const UUID_V4_PATTERN =
 
 const HISTORY_PATH = "/api/history";
 const SESSION_COOKIE = "session";
+// RFC 6265bis: Der __Host-Präfix verlangt Secure, Path=/ und kein Domain.
+// Nur mit secureCookies=true zulässig, sonst verwirft der Browser das Cookie.
+const SECURE_SESSION_COOKIE = "__Host-session";
+const SECURE_CSRF_COOKIE = "__Host-csrf";
 
 const CALCULATION_FIELDS = new Set([
   "requestId",
@@ -171,6 +175,10 @@ export function createApp({
   const requestUsers = new WeakMap<Request, number>();
   const userCache = new Map<number, AuthUser>();
   const secureCookies = auth?.secureCookies === true;
+  const sessionCookieName = secureCookies
+    ? SECURE_SESSION_COOKIE
+    : SESSION_COOKIE;
+  const csrfCookieName = secureCookies ? SECURE_CSRF_COOKIE : CSRF_COOKIE;
 
   if (sessionMode && auth !== undefined) {
     app.use((req, res, next) => {
@@ -180,7 +188,7 @@ export function createApp({
           return;
         }
         const cookies = parseCookies(req.headers.cookie);
-        const sessionValue = cookies[SESSION_COOKIE];
+        const sessionValue = cookies[sessionCookieName];
         const session =
           sessionValue === undefined
             ? null
@@ -191,7 +199,7 @@ export function createApp({
         }
         requestUsers.set(req, session.userId);
         if (STATE_CHANGING_METHODS.has(req.method)) {
-          if (!verifyCsrfToken(cookies[CSRF_COOKIE], req.get(CSRF_HEADER))) {
+          if (!verifyCsrfToken(cookies[csrfCookieName], req.get(CSRF_HEADER))) {
             res.status(403).json({ error: { code: "CSRF_INVALID" } });
             return;
           }
@@ -290,14 +298,14 @@ export function createApp({
 
     res.append(
       "Set-Cookie",
-      serializeCookie(SESSION_COOKIE, sessionValue, {
+      serializeCookie(sessionCookieName, sessionValue, {
         httpOnly: true,
         secure: secureCookies,
       })
     );
     res.append(
       "Set-Cookie",
-      serializeCookie(CSRF_COOKIE, generateCsrfToken(), {
+      serializeCookie(csrfCookieName, generateCsrfToken(), {
         secure: secureCookies,
       })
     );
@@ -310,13 +318,13 @@ export function createApp({
       return;
     }
     const cookies = parseCookies(req.headers.cookie);
-    const sessionValue = cookies[SESSION_COOKIE];
+    const sessionValue = cookies[sessionCookieName];
     if (sessionValue !== undefined) {
       await auth.sessions.delete(sessionValue);
     }
     res.append(
       "Set-Cookie",
-      serializeCookie(SESSION_COOKIE, "", {
+      serializeCookie(sessionCookieName, "", {
         httpOnly: true,
         secure: secureCookies,
         maxAge: 0,
@@ -324,7 +332,7 @@ export function createApp({
     );
     res.append(
       "Set-Cookie",
-      serializeCookie(CSRF_COOKIE, "", { secure: secureCookies, maxAge: 0 })
+      serializeCookie(csrfCookieName, "", { secure: secureCookies, maxAge: 0 })
     );
     res.status(200).json({ status: "ok" });
   });
