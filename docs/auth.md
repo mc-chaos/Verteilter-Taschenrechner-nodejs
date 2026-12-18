@@ -224,6 +224,10 @@ Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
   Grenzfall-Tests `tests/unit/frontend/auth-rate-limit.test.ts:152-172`.
 - **Expiry-Zweig (TASK-32):** Abgelaufene Fenster werden beim Einfügen
   entfernt (`auth-rate-limit.ts:47-51`) und belegen danach keine Plätze.
-  Ohne dieses Aufräumen würde bei vollem `maxKeys` ein noch gültiger
-  gesperrter Eintrag verdrängt. Testbelegt in
-  `tests/unit/frontend/auth-rate-limit.test.ts:128-150`.
+  Das ist Speicher-Hygiene: Ohne das Aufräumen könnte die Verdrängung bei
+  vollem `maxKeys` stattdessen einen noch gültigen, nicht gesperrten
+  Eintrag (Teilzähler) treffen, weil gesperrte Einträge unter der neuen
+  Priorität zuletzt verdrängt werden. Eine Sperre schützt der Zweig nicht
+  zusätzlich: Abgelaufene Einträge sind stets die ältesten, der Fallback
+  „ältester gesperrter" träfe sie zuerst. Durch einen Fake-Clock-Test
+  belegt (`tests/unit/frontend/auth-rate-limit.test.ts`, TASK-32-Block).
