@@ -67,6 +67,30 @@ export const DOM_IDS: readonly DomId[] = [
   "history-message",
 ];
 
+// TASK-26: Login/Logout und CSRF. Diese IDs stehen bewusst NICHT in DOM_IDS,
+// damit die bestehenden WebUI-Asset-Tests (sieben ADR-007-IDs) unverändert
+// bleiben. Der Auth-Vertrag: #login-username, #login-password, #login-submit,
+// #logout, #auth-message; das Login-Formular ist #login-form.
+export type AuthDomId =
+  | "login-username"
+  | "login-password"
+  | "login-submit"
+  | "logout"
+  | "auth-message";
+
+export const AUTH_DOM_IDS: readonly AuthDomId[] = [
+  "login-username",
+  "login-password",
+  "login-submit",
+  "logout",
+  "auth-message",
+];
+
+const ALL_DOM_IDS: readonly (DomId | AuthDomId)[] = [
+  ...DOM_IDS,
+  ...AUTH_DOM_IDS,
+];
+
 // ---------------------------------------------------------------------------
 // Manuelle Uhr. Timer werden nur durch advance() ausgelöst; nach jedem
 // Callback wird die Microtask-Queue geleert, damit async/await-Ketten des
@@ -346,13 +370,15 @@ export class FakeElement {
 }
 
 export interface WebUiDom {
-  elements: Record<DomId, FakeElement>;
+  elements: Record<DomId | AuthDomId, FakeElement>;
   form: FakeElement;
+  loginForm: FakeElement;
   body: FakeElement;
   document: {
     readyState: string;
     body: FakeElement;
     forms: FakeElement[];
+    cookie: string;
     getElementById(id: string): FakeElement | null;
     querySelector(selector: string): FakeElement | null;
     querySelectorAll(selector: string): FakeElement[];
@@ -363,42 +389,50 @@ export interface WebUiDom {
   addWindowListener(type: string, fn: Listener): void;
   fireReady(): void;
   clickSubmit(): Promise<void>;
-  textOf(id: DomId): string;
+  clickLogin(): Promise<void>;
+  clickLogout(): Promise<void>;
+  textOf(id: DomId | AuthDomId): string;
   anyText(): string;
+}
+
+function tagNameFor(id: DomId | AuthDomId): string {
+  if (id === "submit" || id === "login-submit" || id === "logout") {
+    return "button";
+  }
+  if (id === "operator") return "select";
+  if (id === "history-list") return "ul";
+  if (id === "login-username" || id === "login-password") return "input";
+  return "div";
 }
 
 function createDom(clock: FakeClock): WebUiDom {
   const elements = Object.fromEntries(
-    DOM_IDS.map((id) => [
-      id,
-      new FakeElement(
-        id,
-        id === "submit"
-          ? "button"
-          : id === "operator"
-            ? "select"
-            : id === "history-list"
-              ? "ul"
-              : "div"
-      ),
-    ])
-  ) as Record<DomId, FakeElement>;
+    ALL_DOM_IDS.map((id) => [id, new FakeElement(id, tagNameFor(id))])
+  ) as Record<DomId | AuthDomId, FakeElement>;
   const form = new FakeElement("", "form");
+  const loginForm = new FakeElement("login-form", "form");
   const body = new FakeElement("", "body");
   const documentListeners = new Map<string, Listener[]>();
   const windowListeners = new Map<string, Listener[]>();
+  const cookieJar = new Map<string, string>();
 
   function byId(id: string): FakeElement | null {
-    return (DOM_IDS as readonly string[]).includes(id)
-      ? elements[id as DomId]
+    return (ALL_DOM_IDS as readonly string[]).includes(id)
+      ? elements[id as DomId | AuthDomId]
       : null;
   }
 
   function bySelector(selector: string): FakeElement | null {
+    if (selector === "#login-form") {
+      return loginForm;
+    }
     if (selector.startsWith("#")) {
       return byId(selector.slice(1));
     }
     if (selector === "form") {
+      return form;
+    }
+    if (selector === "#calculator-form") {
       return form;
     }
     return null;
@@ -417,7 +451,25 @@ function createDom(clock: FakeClock): WebUiDom {
     document: {
       readyState: "loading",
       body,
-      forms: [form],
+      forms: [form, loginForm],
+      get cookie(): string {
+        return [...cookieJar.entries()]
+          .map(([name, value]) => `${name}=${value}`)
+          .join("; ");
+      },
+      set cookie(value: string) {
+        const [pair] = String(value).split(";");
+        const index = pair.indexOf("=");
+        if (index < 0) return;
+        const name = pair.slice(0, index).trim();
+        const cookieValue = pair.slice(index + 1).trim();
+        const expired = /max-age=0/i.test(value) || cookieValue === "";
+        if (expired) {
+          cookieJar.delete(name);
+        } else {
+          cookieJar.set(name, cookieValue);
+        }
+      },
       getElementById: byId,
       querySelector: bySelector,
       querySelectorAll(selector: string): FakeElement[] {
@@ -466,12 +518,24 @@ function createDom(clock: FakeClock): WebUiDom {
       await clock.flush();
       clock.throwErrors();
     },
-    textOf(id: DomId): string {
+    async clickLogin(): Promise<void> {
+      elements["login-submit"].emit("click", clock);
+      loginForm.emit("submit", clock);
+      await clock.flush();
+      clock.throwErrors();
+    },
+    async clickLogout(): Promise<void> {
+      elements.logout.emit("click", clock);
+      await clock.flush();
+      clock.throwErrors();
+    },
+    textOf(id: DomId | AuthDomId): string {
       return elements[id].textContent;
     },
     anyText(): string {
-      const parts = DOM_IDS.map((id) => elements[id].textContent);
+      const parts = ALL_DOM_IDS.map((id) => elements[id].textContent);
       parts.push(form.textContent);
+      parts.push(loginForm.textContent);
       return parts.join("\n");
     },
   };
@@ -485,6 +549,7 @@ export interface FetchCall {
   url: string;
   path: string;
   method: string;
+  headers: Record<string, string>;
   query: Record<string, string>;
   body: Record<string, unknown> | null;
   time: number;
@@ -502,6 +567,9 @@ export interface FetchRoutes {
   post?: RouteHandler;
   result?: RouteHandler;
   history?: RouteHandler;
+  login?: RouteHandler;
+  logout?: RouteHandler;
+  session?: RouteHandler;
 }
 
 export interface ResponseLike {
@@ -564,6 +632,13 @@ export function createFetchDouble(
     }));
   const result: RouteHandler = routes.result ?? (() => ({ status: 204 }));
   const historyHandler: RouteHandler = routes.history ?? defaultHistoryReply;
+  // Ohne Session-Route antwortet das Double wie ein Frontend im Off-Modus
+  // (Route existiert nicht): bestehende WebUI-Tests bleiben unverändert.
+  const sessionHandler: RouteHandler =
+    routes.session ?? (() => ({ status: 404 }));
+  const loginHandler: RouteHandler = routes.login ?? (() => ({ status: 401 }));
+  const logoutHandler: RouteHandler =
+    routes.logout ?? (() => ({ status: 200, body: { status: "ok" } }));
 
   function toResponse(reply: Reply): ResponseLike {
     return {
@@ -595,6 +670,7 @@ export function createFetchDouble(
       url,
       path: parsed.pathname,
       method,
+      headers: opts.headers ?? {},
       query: Object.fromEntries(parsed.searchParams.entries()),
       body,
       time: clock.now,
@@ -609,6 +685,12 @@ export function createFetchDouble(
       handler = result;
     } else if (method === "GET" && parsed.pathname === "/api/history") {
       handler = historyHandler;
+    } else if (method === "GET" && parsed.pathname === "/api/session") {
+      handler = sessionHandler;
+    } else if (method === "POST" && parsed.pathname === "/api/login") {
+      handler = loginHandler;
+    } else if (method === "POST" && parsed.pathname === "/api/logout") {
+      handler = logoutHandler;
     } else {
       handler = () => ({ status: 404 });
     }

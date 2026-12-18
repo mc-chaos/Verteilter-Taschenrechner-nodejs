@@ -10,6 +10,13 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 - `scripts/clean-tmp.sh` versioniert: räumt veraltete Kratzdateien unter
   `tmp/` auf, Standardmodus ist ein Dry-Run, `--apply` löscht; symbolische
   Links und direkt git-getrackte Kandidatenpfade werden übersprungen (TASK-21).
+- **TASK-26:** Optionale Authentifizierung (Session/CSRF), Bearer-JWT zwischen
+  Frontend und Backend, per-User-Historie und WebUI-Login; per `AUTH_MODE`
+  umschaltbar (Default `off`).
+
+### Changed
+
+- **TASK-26:** REST- und Datenbankverträge um Auth-Felder ergänzt (ADR-012).
 
 ## [0.1.0]
 

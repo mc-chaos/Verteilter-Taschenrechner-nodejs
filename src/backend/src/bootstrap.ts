@@ -4,10 +4,12 @@
 // Loopback-Adresse des Brokers. SIGINT/SIGTERM schließen alle Verbindungen
 // und beenden den Prozess, damit keine hängenden Verbindungen zurückbleiben.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
 import mqtt from "mqtt";
 import { createSoapServer } from "./index.js";
+import type { BackendAuthOptions } from "./index.js";
 import type {
   CalculateHandlerDeps,
   CalculationRecord,
@@ -24,6 +26,10 @@ const { Client } = pg;
 const INSERT_CALCULATION_SQL =
   "INSERT INTO calculation (request_id, operand_a, operand_b, operator, result, created_at) " +
   "VALUES ($1, $2, $3, $4, $5, $6) RETURNING seq";
+
+const INSERT_CALCULATION_USER_SQL =
+  "INSERT INTO calculation (request_id, operand_a, operand_b, operator, result, created_at, user_id) " +
+  "VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING seq";
 
 const LOOPBACK = "127.0.0.1";
 const DEFAULT_BACKEND_PORT = 8081;
@@ -120,6 +126,41 @@ function requireLoopbackUrl(value: string): string {
   return value;
 }
 
+// AUTH_MODE=session aktiviert die Token-Prüfung am SOAP-Endpoint. Der
+// öffentliche Schlüssel kommt aus JWT_PUBLIC_KEY_PATH (config/jwt-keys/ ist
+// gitignored); Issuer und Audience müssen zum Frontend passen.
+//
+// Ist das Frontend im Session-Modus (Signal: JWT_PUBLIC_KEY_PATH gesetzt),
+// das Backend aber off, wird das laut gemeldet, statt stillschweigend ohne
+// Prüfung weiterzulaufen.
+export function resolveBackendAuth(
+  env: NodeJS.ProcessEnv
+): BackendAuthOptions | undefined {
+  const mode = env["AUTH_MODE"] ?? "off";
+  const publicKeyPath = env["JWT_PUBLIC_KEY_PATH"];
+  if (mode !== "session") {
+    if (publicKeyPath !== undefined && publicKeyPath !== "") {
+      console.warn(
+        "AUTH_MODE=off, aber JWT_PUBLIC_KEY_PATH ist gesetzt: Das Frontend " +
+          "läuft vermutlich im Session-Modus. Der SOAP-Endpoint prüft keine Tokens."
+      );
+    }
+    return undefined;
+  }
+  if (publicKeyPath === undefined || publicKeyPath === "") {
+    throw new Error(
+      "JWT_PUBLIC_KEY_PATH fehlt (AUTH_MODE=session). Schlüssel: scripts/gen-jwt-keys.sh."
+    );
+  }
+  return {
+    publicKey: readFileSync(publicKeyPath, "utf8"),
+    issuer: env["JWT_ISSUER"] ?? "http://localhost:8080",
+    audience: env["JWT_AUDIENCE"] ?? "backend",
+    ...(env["JWT_KID"] === undefined ? {} : { kid: env["JWT_KID"] }),
+    maxLifetimeSeconds: Number(env["JWT_TTL_SECONDS"] ?? "60") + 2,
+  };
+}
+
 export async function bootstrap(): Promise<void> {
   rejectPgPasswordEnv();
 
@@ -145,14 +186,20 @@ export async function bootstrap(): Promise<void> {
 
   const db: DbWriter = {
     async insert(record: CalculationRecord): Promise<{ seq: number }> {
-      const result = await pgClient.query(INSERT_CALCULATION_SQL, [
+      const values: unknown[] = [
         record.requestId,
         record.operandA,
         record.operandB,
         record.operator,
         record.result,
         record.timestamp,
-      ]);
+      ];
+      let text = INSERT_CALCULATION_SQL;
+      if (record.userId !== undefined) {
+        text = INSERT_CALCULATION_USER_SQL;
+        values.push(record.userId);
+      }
+      const result = await pgClient.query(text, values);
       const seq = result.rows[0]?.seq;
       return { seq: Number(seq) };
     },
@@ -185,7 +232,12 @@ export async function bootstrap(): Promise<void> {
     now: () => new Date(),
   };
 
-  const handle = await createSoapServer({ port, deps });
+  const auth = resolveBackendAuth(process.env);
+  const handle = await createSoapServer({
+    port,
+    deps,
+    ...(auth === undefined ? {} : { auth }),
+  });
 
   let shuttingDown = false;
   const shutdown = (signal: string): void => {

@@ -4,6 +4,7 @@
 
 import type { CalculationResult } from "./result-store.js";
 import type { ResultStore } from "./result-store.js";
+import type { UserResultStore } from "./result-ownership.js";
 
 const RESULT_TOPIC = "taschenrechner/result";
 
@@ -32,7 +33,8 @@ export interface MqttClientLike {
 
 export function startResultSubscriber(
   client: MqttClientLike,
-  store: ResultStore
+  store: ResultStore,
+  userStore?: UserResultStore
 ): void {
   client.subscribe(RESULT_TOPIC, { qos: 1 });
   client.on("message", (topic: string, payload: Buffer) => {
@@ -46,6 +48,7 @@ export function startResultSubscriber(
     }
     if (result.seq > store.getLastSeq()) {
       store.update(result);
+      userStore?.update(result);
     }
   });
 }

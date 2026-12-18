@@ -148,7 +148,16 @@ function validRequest(
 describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
   it("die Vertragsdatei deklariert die Endpunkte und Fehlerkonstanten, die die Tests prüfen", function () {
     const restYaml = readSpec("rest.yaml").toString("utf8");
-    for (const p of ["/api/calculation:", "/api/result:", "/api/history:"]) {
+    for (const p of [
+      "/api/calculation:",
+      "/api/result:",
+      "/api/history:",
+      "/api/login:",
+      "/api/logout:",
+      "/api/session:",
+      "/auth/jwks:",
+      "/.well-known/openid-configuration:",
+    ]) {
       expect(restYaml).toContain(p);
     }
     // Drift-Wächter: ändern sich die Konstanten im Vertrag, schlagen diese
@@ -173,6 +182,11 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
       "BACKEND_UNAVAILABLE",
       "HISTORY_UNAVAILABLE",
       "INVALID_QUERY",
+      "UNAUTHORIZED",
+      "CSRF_INVALID",
+      "TOO_MANY_REQUESTS",
+      "INVALID_CREDENTIALS",
+      "ORIGIN_FORBIDDEN",
     ]);
     expect(enumLine("malformed_json")).toEqual([
       "missing",

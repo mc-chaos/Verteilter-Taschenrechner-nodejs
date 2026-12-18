@@ -5,13 +5,21 @@
 // Backend-Endpoint und dem publicDir src/frontend/public. SIGINT/SIGTERM
 // schließen alle Verbindungen und beenden den Prozess.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import type { Client as PgClient } from "pg";
 import mqtt from "mqtt";
 import { createFrontendService } from "./index.js";
 import { createSoapCalculator } from "./soap-calculator.js";
 import type { HistoryPgClient, HistoryRow } from "./history-repository.js";
+import { createJwtSigner } from "./auth-jwt.js";
+import { createRateLimiter } from "./auth-rate-limit.js";
+import { createSessionStore } from "./auth-session-store.js";
+import type { SessionDao } from "./auth-session-store.js";
+import { createUserResultStore } from "./result-ownership.js";
+import type { AuthDependencies, AuthUserRepository } from "./app.js";
 
 const { Client } = pg;
 
@@ -37,6 +45,23 @@ function defaultPgHost(): string {
     return path.join(mainRoot, "tmp", "pg");
   } catch {
     return path.join(process.cwd(), "tmp", "pg");
+  }
+}
+
+// Schlüsselablage (gitignored): standardmäßig config/jwt-keys unter der
+// Haupt-Git-Wurzel, damit Haupt-Checkout und Worktrees dieselben Schlüssel
+// sehen. JWT_KEY_DIR bzw. die expliziten Pfadvariablen überschreiben das.
+function defaultKeyDir(): string {
+  try {
+    const commonDir = execFileSync("git", ["rev-parse", "--git-common-dir"], {
+      encoding: "utf8",
+    }).trim();
+    const mainRoot = commonDir.startsWith(path.sep)
+      ? path.dirname(commonDir)
+      : path.resolve(process.cwd(), path.dirname(commonDir));
+    return path.join(mainRoot, "config", "jwt-keys");
+  } catch {
+    return path.join(process.cwd(), "config", "jwt-keys");
   }
 }
 
@@ -127,6 +152,131 @@ const PUBLIC_DIR = path.resolve(
   "public"
 );
 
+interface AuthUserRow {
+  id: string | number;
+  username: string;
+  role: string;
+  password_hash: string;
+}
+
+interface SessionRow {
+  token_hash: string;
+  user_id: string | number;
+  expires_at: Date;
+}
+
+// AUTH_MODE=session: Session-DAO, Nutzer-Repository, Fehlversuchs-Zähler und
+// JWT-Signer werden aus der Umgebung aufgebaut. Die Schlüssel liegen außerhalb
+// des Repos (config/jwt-keys ist gitignored).
+function createAuthWiring(
+  pgClient: PgClient,
+  port: number
+): {
+  auth: AuthDependencies;
+  userResults: ReturnType<typeof createUserResultStore>;
+} {
+  const keyDir = process.env["JWT_KEY_DIR"] ?? defaultKeyDir();
+  const signingKeyPath =
+    process.env["JWT_SIGNING_KEY_PATH"] ?? path.join(keyDir, "jwt-signing.key");
+  const publicKeyPath =
+    process.env["JWT_PUBLIC_KEY_PATH"] ?? path.join(keyDir, "jwt-public.pem");
+  const signingKey = readFileSync(signingKeyPath);
+  const publicKey = readFileSync(publicKeyPath, "utf8");
+  const kid = process.env["JWT_KID"] ?? "default";
+  const issuer = process.env["JWT_ISSUER"] ?? `http://localhost:${port}`;
+  const sessionTtlSeconds = envInt("SESSION_TTL_MINUTES", 480) * 60;
+  const jwtTtlSeconds = envInt("JWT_TTL_SECONDS", 60);
+
+  const sessionDao: SessionDao = {
+    async insert(record) {
+      await pgClient.query(
+        "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
+        [record.tokenHash, record.userId, record.expiresAt]
+      );
+    },
+    async findByTokenHash(tokenHash) {
+      const result = await pgClient.query(
+        "SELECT token_hash, user_id, expires_at FROM sessions WHERE token_hash = $1",
+        [tokenHash]
+      );
+      const row = result.rows[0] as SessionRow | undefined;
+      if (row === undefined) {
+        return null;
+      }
+      return {
+        tokenHash: row.token_hash,
+        userId: Number(row.user_id),
+        expiresAt: row.expires_at,
+      };
+    },
+    async deleteByTokenHash(tokenHash) {
+      await pgClient.query("DELETE FROM sessions WHERE token_hash = $1", [
+        tokenHash,
+      ]);
+    },
+    async deleteByUserId(userId) {
+      await pgClient.query("DELETE FROM sessions WHERE user_id = $1", [userId]);
+    },
+  };
+
+  const sessions = createSessionStore(sessionDao, {
+    ttlSeconds: sessionTtlSeconds,
+  });
+
+  const users: AuthUserRepository = {
+    async findByUsername(username) {
+      const result = await pgClient.query(
+        "SELECT id, username, role, password_hash FROM users WHERE username = $1",
+        [username]
+      );
+      const row = result.rows[0] as AuthUserRow | undefined;
+      if (row === undefined) {
+        return null;
+      }
+      return {
+        id: Number(row.id),
+        username: row.username,
+        role: row.role,
+        passwordHash: row.password_hash,
+      };
+    },
+    async findById(id) {
+      const result = await pgClient.query(
+        "SELECT id, username, role FROM users WHERE id = $1",
+        [id]
+      );
+      const row = result.rows[0] as AuthUserRow | undefined;
+      if (row === undefined) {
+        return null;
+      }
+      return { id: Number(row.id), username: row.username, role: row.role };
+    },
+  };
+
+  const signer = createJwtSigner({
+    signingKey,
+    kid,
+    issuer,
+    audience: "backend",
+    ttlSeconds: jwtTtlSeconds,
+  });
+
+  return {
+    auth: {
+      mode: "session",
+      users,
+      sessions,
+      rateLimiter: createRateLimiter(),
+      issuer,
+      publicKey,
+      kid,
+      secureCookies: process.env["SESSION_COOKIE_SECURE"] === "true",
+      signToken: (input) => signer(input),
+    },
+    userResults: createUserResultStore(),
+  };
+}
+
 export async function bootstrap(): Promise<void> {
   rejectPgPasswordEnv();
 
@@ -186,11 +336,26 @@ export async function bootstrap(): Promise<void> {
     endpoint: soapEndpoint,
   });
 
+  const authWiring =
+    (process.env["AUTH_MODE"] ?? "off") === "session"
+      ? (() => {
+          if (!dbConnected) {
+            throw new Error(
+              "AUTH_MODE=session benötigt eine erreichbare PostgreSQL-Datenbank."
+            );
+          }
+          return createAuthWiring(pgClient, port);
+        })()
+      : undefined;
+
   const service = createFrontendService({
     soap,
     pgClient: historyClient,
     mqttClient,
     publicDir: PUBLIC_DIR,
+    ...(authWiring === undefined
+      ? {}
+      : { auth: authWiring.auth, userResults: authWiring.userResults }),
   });
 
   await service.listen(port, host);

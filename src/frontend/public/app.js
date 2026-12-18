@@ -20,6 +20,13 @@
   const POLL_MS = 500;
   const OPERATORS = ["+", "-", "*", "/"];
 
+  const TEXT_LOGIN_REQUIRED = "Bitte melden Sie sich an.";
+  const TEXT_SESSION_EXPIRED =
+    "Sitzung abgelaufen \u2014 bitte erneut anmelden.";
+  const TEXT_LOGIN_FAILED = "Anmeldung fehlgeschlagen.";
+  const TEXT_TOO_MANY_ATTEMPTS =
+    "Zu viele Fehlversuche \u2014 bitte sp\u00e4ter erneut versuchen.";
+
   const operandA = document.getElementById("operand-a");
   const operandB = document.getElementById("operand-b");
   const operatorSelect = document.getElementById("operator");
@@ -27,6 +34,33 @@
   const resultText = document.getElementById("result-text");
   const historyList = document.getElementById("history-list");
   const historyMessage = document.getElementById("history-message");
+  const loginForm = document.querySelector("#login-form");
+  const loginUsername = document.getElementById("login-username");
+  const passwordInput = document.getElementById("login-password");
+  const logoutButton = document.getElementById("logout");
+  const authMessage = document.getElementById("auth-message");
+
+  function setAuthMessage(text) {
+    if (authMessage !== null) {
+      authMessage.textContent = text;
+    }
+  }
+
+  function readCookie(name) {
+    const cookie = document.cookie || "";
+    for (const part of cookie.split(";")) {
+      const trimmed = part.trim();
+      if (trimmed.indexOf(name + "=") === 0) {
+        return trimmed.slice(name.length + 1);
+      }
+    }
+    return "";
+  }
+
+  function csrfHeaders() {
+    const csrfValue = readCookie("csrf");
+    return csrfValue === "" ? {} : { "x-csrf-token": csrfValue };
+  }
 
   function setResultText(text) {
     resultText.textContent = text;
@@ -116,6 +150,80 @@
       });
   }
 
+  // Im Off-Modus antwortet /api/session mit 404: dann verhält sich die WebUI
+  // wie bisher. 401 heißt: Session-Modus ohne Anmeldung, also keine
+  // geschützten Daten laden und stattdessen den Hinweis zeigen.
+  function loadSession() {
+    fetch("/api/session")
+      .then((response) => {
+        if (response.status === 404) {
+          loadHistory();
+          return;
+        }
+        if (response.status === 401) {
+          setAuthMessage(TEXT_LOGIN_REQUIRED);
+          return;
+        }
+        if (response.status !== 200) {
+          loadHistory();
+          return;
+        }
+        return response.json().then((user) => {
+          setAuthMessage("Angemeldet als " + user.username + ".");
+          loadHistory();
+        });
+      })
+      .catch(() => {
+        loadHistory();
+      });
+  }
+
+  function onLogin(event) {
+    if (event && typeof event.preventDefault === "function") {
+      event.preventDefault();
+    }
+    if (loginUsername === null || passwordInput === null) {
+      return;
+    }
+    const username = loginUsername.value;
+    const pw = passwordInput.value;
+    fetch("/api/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username, password: pw }),
+    })
+      .then((response) => {
+        if (response.status === 200) {
+          return response.json().then((user) => {
+            setAuthMessage("Angemeldet als " + user.username + ".");
+            loadHistory();
+          });
+        }
+        if (response.status === 429) {
+          setAuthMessage(TEXT_TOO_MANY_ATTEMPTS);
+          return;
+        }
+        setAuthMessage(TEXT_LOGIN_FAILED);
+      })
+      .catch(() => {
+        setAuthMessage(TEXT_LOGIN_FAILED);
+      });
+  }
+
+  function onLogout() {
+    fetch("/api/logout", { method: "POST", headers: csrfHeaders() })
+      .then((response) => {
+        if (response.status === 200) {
+          setAuthMessage("Abgemeldet.");
+        } else if (response.status === 401) {
+          setAuthMessage(TEXT_LOGIN_REQUIRED);
+        }
+      })
+      .catch(() => {
+        setAuthMessage(TEXT_LOGIN_FAILED);
+      });
+  }
+
   let submissionEpoch = 0;
 
   function beginSubmission(validation) {
@@ -178,6 +286,14 @@
       fetch("/api/result")
         .then((response) => {
           if (!isCurrent() || finished) return;
+          if (response.status === 401) {
+            // Session abgelaufen: Polling und Frist beenden, nichts weiter
+            // abfragen, Hinweis anzeigen.
+            finish();
+            controller.abort();
+            setAuthMessage(TEXT_SESSION_EXPIRED);
+            return;
+          }
           if (response.status !== 200) return;
           return response.json().then((payload) => {
             if (!isCurrent() || finished) return;
@@ -220,7 +336,10 @@
 
     fetch("/api/calculation", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: Object.assign(
+        { "content-type": "application/json" },
+        csrfHeaders()
+      ),
       body: JSON.stringify({
         requestId,
         operandA: validation.operandA,
@@ -273,10 +392,16 @@
   }
 
   function init() {
-    loadHistory();
+    loadSession();
     const form = document.querySelector("form");
     if (form !== null) {
       form.addEventListener("submit", onSubmit);
+    }
+    if (loginForm !== null) {
+      loginForm.addEventListener("submit", onLogin);
+    }
+    if (logoutButton !== null) {
+      logoutButton.addEventListener("click", onLogout);
     }
   }
 

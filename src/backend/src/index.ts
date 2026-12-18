@@ -5,11 +5,13 @@
 // niemals ein Ergebnis trägt (R3, §2.3).
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { listen } from "soap";
 import type { IServices, ISoapFault11 } from "soap";
 import { ClientFault } from "./faults.js";
+import { verifyJwt } from "./auth-verify.js";
 import {
   createCalculateHandler,
   type CalculateHandlerDeps,
@@ -36,6 +38,33 @@ export interface SoapEndpointHandle {
 export interface SoapServerOptions {
   port: number;
   deps: CalculateHandlerDeps;
+  auth?: BackendAuthOptions;
+}
+
+export interface BackendAuthOptions {
+  publicKey: import("node:crypto").KeyObject | string;
+  issuer: string;
+  audience: string;
+  clockToleranceSeconds?: number;
+  kid?: string;
+  maxLifetimeSeconds?: number;
+}
+
+interface AuthedRequest extends IncomingMessage {
+  userId?: number;
+}
+
+// Der sub-Claim ist eine positive Nutzer-ID. Number() allein würde "1e3",
+// " 42 " und "0" akzeptieren; deshalb strikt Ziffern und > 0.
+export function parseUserId(sub: unknown): number {
+  if (typeof sub !== "string" || !/^\d+$/.test(sub)) {
+    throw new Error("sub ist keine Nutzer-ID");
+  }
+  const userId = Number(sub);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    throw new Error("sub ist keine Nutzer-ID");
+  }
+  return userId;
 }
 
 // node-soap liefert die Operanden als Strings. Ein parseInt würde 1.5 zu 1
@@ -71,7 +100,7 @@ function toFaultError(error: unknown): FaultError {
 export function createSoapServer(
   options: SoapServerOptions
 ): Promise<SoapEndpointHandle> {
-  const { port, deps } = options;
+  const { port, deps, auth } = options;
   const wsdl = readFileSync(WSDL_PATH, "utf8");
   const handler = createCalculateHandler(deps);
   const httpServer = createServer();
@@ -79,9 +108,18 @@ export function createSoapServer(
   const services: IServices = {
     [SERVICE_NAME]: {
       [PORT_NAME]: {
-        Calculate: async (request: Record<string, unknown>) => {
+        Calculate: async (
+          request: Record<string, unknown>,
+          _callback?: unknown,
+          _headers?: unknown,
+          req?: IncomingMessage
+        ) => {
+          const userId = (req as AuthedRequest | undefined)?.userId;
           try {
-            return await handler(coerceOperands(request));
+            return await handler(
+              coerceOperands(request),
+              userId === undefined ? undefined : { userId }
+            );
           } catch (error) {
             throw toFaultError(error);
           }
@@ -113,7 +151,50 @@ export function createSoapServer(
       });
     };
 
-    listen(httpServer, ENDPOINT_PATH, services, wsdl, onReady);
+    const soapServer = listen(
+      httpServer,
+      ENDPOINT_PATH,
+      services,
+      wsdl,
+      onReady
+    );
+
+    // AUTH_MODE=session: Der SOAP-Pfad verlangt ein gültiges Bearer-Token.
+    // authorizeConnection läuft vor dem SOAP-Handler; bei Ablehnung antwortet
+    // der Endpoint mit HTTP 401 statt eines SOAP-Faults.
+    if (auth !== undefined) {
+      soapServer.authorizeConnection = (req, res) => {
+        const header = req.headers.authorization;
+        const token =
+          typeof header === "string" && header.startsWith("Bearer ")
+            ? header.slice("Bearer ".length)
+            : undefined;
+        try {
+          const claims = verifyJwt(token, {
+            publicKey: auth.publicKey,
+            issuer: auth.issuer,
+            audience: auth.audience,
+            ...(auth.clockToleranceSeconds === undefined
+              ? {}
+              : { clockToleranceSeconds: auth.clockToleranceSeconds }),
+            ...(auth.kid === undefined ? {} : { kid: auth.kid }),
+            ...(auth.maxLifetimeSeconds === undefined
+              ? {}
+              : { maxLifetimeSeconds: auth.maxLifetimeSeconds }),
+          });
+          const userId = parseUserId(claims.sub);
+          (req as AuthedRequest).userId = userId;
+          return true;
+        } catch {
+          if (res !== undefined) {
+            res.statusCode = 401;
+            res.setHeader("content-type", "application/json");
+            res.end(JSON.stringify({ error: { code: "UNAUTHORIZED" } }));
+          }
+          return false;
+        }
+      };
+    }
   });
 }
 

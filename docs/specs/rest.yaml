@@ -181,6 +181,28 @@ paths:
                   value: { error: { code: "VALIDATION_FAILED", field: "operandA", reason: "out_of_range" } }
                 unknownOperator:
                   value: { error: { code: "VALIDATION_FAILED", field: "operator", reason: "unknown_operator" } }
+        "401":
+          description: >-
+            AUTH_MODE=session only: no valid session. Not sent in
+            AUTH_MODE=off (ADR-012).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                noSession:
+                  value: { error: { code: "UNAUTHORIZED" } }
+        "403":
+          description: >-
+            AUTH_MODE=session only: missing or wrong X-CSRF-Token header on
+            this state-changing method. Not sent in AUTH_MODE=off (ADR-012).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                csrf:
+                  value: { error: { code: "CSRF_INVALID" } }
         "502":
           description: >-
             Backend-Service unreachable, SOAP fault (incl. a soap:Server fault
@@ -232,6 +254,17 @@ paths:
                   value: { seq: 42, requestId: "3f2b8c1e-9d4a-4f6b-8c2e-1a5d7e9f0b3c", operandA: 3, operandB: 4, operator: "+", result: 7, timestamp: "2026-11-30T19:40:00.123Z" }
         "204":
           description: No result held since process start (initial state, after restart, or retain=false semantics).
+        "401":
+          description: >-
+            AUTH_MODE=session only: no valid session. Not sent in
+            AUTH_MODE=off (ADR-012).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                noSession:
+                  value: { error: { code: "UNAUTHORIZED" } }
   /api/history:
     get:
       operationId: readHistory
@@ -278,6 +311,17 @@ paths:
               examples:
                 invalidQuery:
                   value: { error: { code: "INVALID_QUERY", field: "beforeSeq", reason: "not_integer" } }
+        "401":
+          description: >-
+            AUTH_MODE=session only: no valid session. Not sent in
+            AUTH_MODE=off (ADR-012).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                noSession:
+                  value: { error: { code: "UNAUTHORIZED" } }
         "503":
           description: PostgreSQL unavailable. History block in the UI stays unchanged; no fabricated entries.
           content:
@@ -287,7 +331,176 @@ paths:
               examples:
                 dbDown:
                   value: { error: { code: "HISTORY_UNAVAILABLE" } }
+  /api/login:
+    post:
+      operationId: login
+      summary: Create a session (AUTH_MODE=session only, ADR-012)
+      description: >-
+        Authenticates a user and sets two cookies: `session` (HttpOnly,
+        SameSite=Lax, Path=/, Secure only when configured) and `csrf`.
+        The Origin header is checked in addition. Only mounted with
+        AUTH_MODE=session; with AUTH_MODE=off (default) the route answers 404
+        and the previous single-user behaviour is unchanged (ADR-012).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated. Sets the session and CSRF cookies; the body is the authenticated user.
+          headers:
+            Set-Cookie:
+              description: "`session` (HttpOnly, SameSite=Lax, Path=/; Secure per configuration) and `csrf` (Path=/, readable by the WebUI)."
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+              examples:
+                user:
+                  value: { id: 1, username: "admin", role: "admin" }
+        "401":
+          description: Unknown user or wrong password. The two cases are deliberately indistinguishable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                invalid:
+                  value: { error: { code: "INVALID_CREDENTIALS" } }
+        "403":
+          description: Cross-origin login (Origin/Referer does not match the service origin).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                origin:
+                  value: { error: { code: "ORIGIN_FORBIDDEN" } }
+        "404":
+          description: AUTH_MODE=off (default) — the auth routes are not mounted (ADR-012).
+        "429":
+          description: Too many failed attempts from this client (rate limit).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                limited:
+                  value: { error: { code: "TOO_MANY_REQUESTS" } }
+  /api/logout:
+    post:
+      operationId: logout
+      summary: Delete the current session (AUTH_MODE=session only, ADR-012)
+      description: >-
+        Deletes the session behind the `session` cookie and clears both
+        cookies (Max-Age=0). Requires a session and, as a state-changing
+        POST under /api/, a matching X-CSRF-Token header. Not mounted with
+        AUTH_MODE=off (404, ADR-012).
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      responses:
+        "200":
+          description: Session deleted; both cookies cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutResponse"
+              examples:
+                ok:
+                  value: { status: "ok" }
+        "401":
+          description: No valid session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                noSession:
+                  value: { error: { code: "UNAUTHORIZED" } }
+        "403":
+          description: Missing or wrong X-CSRF-Token header.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                csrf:
+                  value: { error: { code: "CSRF_INVALID" } }
+        "404":
+          description: AUTH_MODE=off (default) — the auth routes are not mounted (ADR-012).
+  /api/session:
+    get:
+      operationId: readSession
+      summary: Read the authenticated user (AUTH_MODE=session only, ADR-012)
+      description: >-
+        Returns the user behind the `session` cookie. Not mounted with
+        AUTH_MODE=off (404, ADR-012).
+      responses:
+        "200":
+          description: Authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+              examples:
+                user:
+                  value: { id: 1, username: "admin", role: "admin" }
+        "401":
+          description: No session or unknown session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+              examples:
+                noSession:
+                  value: { error: { code: "UNAUTHORIZED" } }
+        "404":
+          description: AUTH_MODE=off (default) — the auth routes are not mounted (ADR-012).
+  /auth/jwks:
+    get:
+      operationId: readJwks
+      summary: Public JWKS of the Frontend-Service (AUTH_MODE=session only, ADR-012)
+      description: >-
+        Public RSA parameters only (n, e), never the private key. The `kid`
+        identifies the key used in the bearer JWT header. Mounted only with
+        AUTH_MODE=session (404 otherwise).
+      responses:
+        "200":
+          description: JSON Web Key Set with one RS256 signing key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JsonWebKeySet"
+  /.well-known/openid-configuration:
+    get:
+      operationId: readDiscoveryDocument
+      summary: OIDC discovery document (AUTH_MODE=session only, ADR-012)
+      description: >-
+        Minimal discovery metadata: `issuer` and `jwks_uri`. Mounted only
+        with AUTH_MODE=session (404 otherwise).
+      responses:
+        "200":
+          description: Discovery document.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscoveryDocument"
 components:
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: >-
+        Double-submit token: must equal the `csrf` cookie. Required for
+        POST/PUT/DELETE under /api/ (except /api/login) in AUTH_MODE=session
+        (ADR-012).
+      schema:
+        type: string
   schemas:
     CalculationRequest:
       type: object
@@ -367,6 +580,91 @@ components:
           items:
             $ref: "./result.schema.json"
           description: Newest first (seq descending). Excludes the current result when beforeSeq is given (FR-13).
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, username, role]
+      description: Authenticated user (AUTH_MODE=session, ADR-012).
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: Primary key from `users`.
+        username:
+          type: string
+          description: Unique login name.
+        role:
+          type: string
+          enum: [user, admin]
+          description: Authorisation role.
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      description: Credentials for POST /api/login.
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+    LogoutResponse:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          const: ok
+    JsonWebKeySet:
+      type: object
+      required: [keys]
+      description: Public signing keys only (ADR-012).
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            required: [kty, use, alg, kid, n, e]
+            properties:
+              kty:
+                const: RSA
+              use:
+                const: sig
+              alg:
+                const: RS256
+              kid:
+                type: string
+                description: Key id, echoed in the bearer JWT header.
+              n:
+                type: string
+                description: Base64url RSA modulus.
+              e:
+                type: string
+                description: Base64url RSA exponent.
+    DiscoveryDocument:
+      type: object
+      required: [issuer, jwks_uri]
+      description: Minimal OIDC discovery metadata (ADR-012).
+      properties:
+        issuer:
+          type: string
+          format: uri
+        jwks_uri:
+          type: string
+          format: uri
+        id_token_signing_alg_values_supported:
+          type: array
+          items:
+            type: string
+        subject_types_supported:
+          type: array
+          items:
+            type: string
+        response_types_supported:
+          type: array
+          items:
+            type: string
     ErrorBody:
       type: object
       additionalProperties: false
@@ -379,8 +677,14 @@ components:
           properties:
             code:
               type: string
-              enum: [VALIDATION_FAILED, BACKEND_UNAVAILABLE, HISTORY_UNAVAILABLE, INVALID_QUERY]
-              description: "Machine-readable error class. UI maps to German messages (exact wording: a project ADR per REQUIREMENTS chapter \"Explizit nicht festgelegt\")."
+              enum: [VALIDATION_FAILED, BACKEND_UNAVAILABLE, HISTORY_UNAVAILABLE, INVALID_QUERY, UNAUTHORIZED, CSRF_INVALID, TOO_MANY_REQUESTS, INVALID_CREDENTIALS, ORIGIN_FORBIDDEN]
+              description: >-
+                Machine-readable error class. UI maps to German messages
+                (exact wording: a project ADR per REQUIREMENTS chapter
+                "Explizit nicht festgelegt"). The auth codes UNAUTHORIZED,
+                CSRF_INVALID, TOO_MANY_REQUESTS, INVALID_CREDENTIALS and
+                ORIGIN_FORBIDDEN exist only with AUTH_MODE=session; they
+                extend the previous contract and are documented in ADR-012.
             field:
               type: string
               enum: [requestId, operandA, operandB, operator, body, beforeSeq]

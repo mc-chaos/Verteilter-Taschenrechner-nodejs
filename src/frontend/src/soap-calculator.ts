@@ -4,7 +4,7 @@
 // Jeder SOAP-Fault, Timeout oder Transportfehler wird als Ablehnung der
 // Promise sichtbar; app.ts bildet ihn auf 502 BACKEND_UNAVAILABLE ab.
 
-import { createClientAsync } from "soap";
+import { BearerSecurity, createClientAsync } from "soap";
 
 export interface CalculationRequest {
   requestId: string;
@@ -14,7 +14,7 @@ export interface CalculationRequest {
 }
 
 export interface SoapCalculator {
-  calculate(request: CalculationRequest): Promise<void>;
+  calculate(request: CalculationRequest, accessToken?: string): Promise<void>;
 }
 
 // SOAP-Client-Timeout aus rest.yaml (I-2): 5000 ms.
@@ -34,7 +34,13 @@ export async function createSoapCalculator(
 ): Promise<SoapCalculator> {
   const client = await createClientAsync(options.wsdl, {}, options.endpoint);
   return {
-    async calculate(request: CalculationRequest): Promise<void> {
+    async calculate(
+      request: CalculationRequest,
+      accessToken?: string
+    ): Promise<void> {
+      if (accessToken !== undefined) {
+        client.setSecurity(new BearerSecurity(accessToken));
+      }
       await withTimeout(client.CalculateAsync(request), SOAP_TIMEOUT_MS);
     },
   };

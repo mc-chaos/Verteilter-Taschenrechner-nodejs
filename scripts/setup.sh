@@ -43,7 +43,17 @@ log "Starte Mosquitto ..."
 start_mqtt
 log "Mosquitto bereit (${LOOPBACK}:1883)."
 
-# 7) Migrationen ausführen.
+# 7) JWT-Schlüsselpaar sicherstellen (nur erzeugen, wenn es fehlt).
+if command -v openssl >/dev/null 2>&1; then
+  "$SCRIPT_DIR/gen-jwt-keys.sh"
+else
+  log "WARN: openssl fehlt — JWT-Schlüsselpaar wird nicht erzeugt."
+fi
+
+# 8) Migrationen ausführen.
 "$SCRIPT_DIR/db-migrate.sh"
+
+# 9) Admin-Seed: idempotent, legt nur an, wenn SEED_ADMIN_* gesetzt ist.
+"$SCRIPT_DIR/seed-users.sh"
 
 log "Setup abgeschlossen."

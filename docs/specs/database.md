@@ -64,6 +64,34 @@ The primary key on `seq` already serves the history query
 Migration mechanism and migration artefact location: ADR (REQUIREMENTS §11 items 4/5).
 This document deliberately contains no migration.
 
+### 2.1 Auth extension (TASK-26, ADR-012)
+
+Optional multi-user authentication is a deliberate deviation from the original
+single-user contract, justified in [ADR-012](../adr/ADR-012-auth-deviation.md).
+It is applied by `config/migrations/V002__auth.sql` only when
+`AUTH_MODE=session`; with `AUTH_MODE=off` (default) tables and behaviour are
+unchanged.
+
+| Table / column | Type | Constraints |
+|---|---|---|
+| `users.id` | `BIGINT` | `GENERATED ALWAYS AS IDENTITY`, `PRIMARY KEY` |
+| `users.username` | `TEXT` | `NOT NULL`, `UNIQUE` |
+| `users.password_hash` | `TEXT` | `NOT NULL` (hash only, never the password) |
+| `users.role` | `TEXT` | `NOT NULL DEFAULT 'user'`, `CHECK (role IN ('user','admin'))` |
+| `users.created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
+| `sessions.id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` |
+| `sessions.user_id` | `BIGINT` | `NOT NULL REFERENCES users(id) ON DELETE CASCADE` |
+| `sessions.token_hash` | `TEXT` | `NOT NULL`, `UNIQUE` (hash of the cookie token; the raw token is never stored) |
+| `sessions.created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
+| `sessions.expires_at` | `TIMESTAMPTZ` | `NOT NULL` |
+| `calculation.user_id` | `BIGINT` | nullable, `REFERENCES users(id)` |
+
+Indexes: `sessions_user_id_idx (user_id)` and `sessions_expires_at_idx
+(expires_at)` serve session lookup and expiry cleanup;
+`calculation_user_id_seq_idx (user_id, seq DESC)` serves the per-user history
+query. One session per user is enforced by the application, not by a unique
+index.
+
 ## 3. I-3 — write contract (Backend-Service → DB, FIXED semantics)
 
 - Exactly one INSERT per accepted calculation, executed by the
@@ -77,6 +105,16 @@ This document deliberately contains no migration.
 ```sql
 INSERT INTO calculation (request_id, operand_a, operand_b, operator, result, created_at)
 VALUES (:requestId, :operandA, :operandB, :operator, :result, :timestamp)
+RETURNING seq;
+```
+
+- With `AUTH_MODE=session` the Backend-Service learns the user from the bearer
+  JWT (RS256, `aud=backend`, TTL 60 s) and stores it too; `user_id` stays
+  optional and is `NULL` in `off` (ADR-012):
+
+```sql
+INSERT INTO calculation (request_id, operand_a, operand_b, operator, result, created_at, user_id)
+VALUES (:requestId, :operandA, :operandB, :operator, :result, :timestamp, :userId)
 RETURNING seq;
 ```
 
@@ -122,6 +160,20 @@ ORDER BY seq DESC
 LIMIT 10;
 ```
 
+- Per-user mask (TASK-26, ADR-012): with `AUTH_MODE=session` the
+  Frontend-Service adds `AND user_id = :userId` for the authenticated user, so
+  each user sees only their own history. In `off` the queries above are
+  unchanged and no mask is applied.
+
+```sql
+-- session: current result with sequence :beforeSeq displayed
+SELECT seq, request_id, operand_a, operand_b, operator, result, created_at
+FROM calculation
+WHERE user_id = :userId AND seq < :beforeSeq
+ORDER BY seq DESC
+LIMIT 10;
+```
+
 History entries are served in the shared `result.schema.json` shape incl.
 `requestId`; the WebUI renders only `a op b = c` from them (FR-12)
 and ignores `requestId` for display.
@@ -149,7 +201,23 @@ and ignores `requestId` for display.
   rule; whether it is additionally enforced by DB grants is an ADR schema
   detail.
 
-## 6. Traceability
+## 6. Optional authentication (TASK-26, ADR-012)
+
+Auth is a mode switch, not a new default:
+
+- `AUTH_MODE=off` (default): the contract above applies unchanged; no session,
+  no CSRF, no `user_id` filter, `calculation.user_id` stays `NULL`.
+- `AUTH_MODE=session`: session cookie `session` plus CSRF cookie `csrf`; the
+  REST surface gains `/api/login`, `/api/logout`, `/api/session`, `/auth/jwks`
+  and `/.well-known/openid-configuration`; the history is masked per user; the
+  bearer JWT between Frontend and Backend is RS256 with `aud=backend` and a
+  60 s TTL, and the Backend answers 401 without a valid token.
+
+The deviation from the original single-user specification is justified in
+[ADR-012](../adr/ADR-012-auth-deviation.md); the REST side is in
+[rest.yaml](rest.yaml).
+
+## 7. Traceability
 
 | Requirement | Covered by |
 |---|---|
@@ -165,3 +233,4 @@ and ignores `requestId` for display.
 | REQUIREMENTS chapter "Schnittstellenvertraege" (socket auth, no passwords) | §5 |
 | AC-8 (DB writes with broker down) | §3 |
 | NFR-07 (no loss — no history loss, no wrong result) | §1, §3, §4 |
+| ADR-012 (optional auth, per-user history) | §2.1, §3, §4, §6 |
