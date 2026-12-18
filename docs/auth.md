@@ -166,20 +166,20 @@ Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
 ## 11. Login-Rate-Limit
 
 Implementiert in `src/frontend/src/auth-rate-limit.ts`, verwendet im
-Login-Pfad `POST /api/login` in `src/frontend/src/app.ts:225-305` und mit den
+Login-Pfad `POST /api/login` in `src/frontend/src/app.ts:252-332` und mit den
 Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
 
-- Zwei getrennte Zähler pro Anfrage: `user:<username>`
-  (`app.ts:245`) und `ip:<adresse>` (`app.ts:234`; die Adresse stammt aus
+- Zwei getrennte Zähler pro Anfrage: `user:<sha256-hex>` (`app.ts:272`,
+  Details unten) und `ip:<adresse>` (`app.ts:261`; die Adresse stammt aus
   `req.ip`, sonst aus der Socket-Adresse, sonst `unknown`).
 - Defaults: maximal 5 Fehlversuche in einem 60-Sekunden-Fenster
   (`auth-rate-limit.ts:30-31`). Ist das Limit erreicht, bleibt der Schlüssel
   bis zum Fensterende gesperrt; die Antwort ist 429 `TOO_MANY_REQUESTS`.
 - Username-Zähler: wird vor der scrypt-Verifikation geprüft
-  (`app.ts:249-253`) und sofort reserviert (`app.ts:254`). Dadurch
+  (`app.ts:276-280`) und sofort reserviert (`app.ts:281`). Dadurch
   schlüpfen parallele Anfragen nicht alle durch (kein TOCTOU).
 - IP-Zähler: wird nur im Fehlerpfad geprüft und erhöht
-  (`app.ts:271-276`); ein Erfolg setzt ihn nie zurück (`app.ts:282` setzt
+  (`app.ts:298-303`); ein Erfolg setzt ihn nie zurück (`app.ts:309` setzt
   nur den Username-Zähler zurück).
 - Speicherbegrenzung: Die Map ist auf `maxKeys` (Default 10_000) begrenzt
   (`auth-rate-limit.ts:32`). Vor dem Einfügen eines neuen Schlüssels wird
@@ -231,3 +231,10 @@ Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
   zusätzlich: Abgelaufene Einträge sind stets die ältesten, der Fallback
   „ältester gesperrter" träfe sie zuerst. Durch einen Fake-Clock-Test
   belegt (`tests/unit/frontend/auth-rate-limit.test.ts`, TASK-32-Block).
+- **Gehashter Username-Schlüssel (TASK-33):** Der Username geht nicht im
+  Klartext in den Limiter-Schlüssel, sondern als sha256-Hash
+  (`user:` + 64 Hexzeichen, `app.ts:70-75`). `maxKeys`
+  (`auth-rate-limit.ts:32`) begrenzt damit die Anzahl der Einträge, aber
+  nicht mehr die Bytes je Eintrag: Ein sehr langer Username erzeugt keinen
+  großen Eintrag. Kollisionen sind praktisch ausgeschlossen (sha256).
+  Abgedeckt durch `tests/unit/frontend/auth-rate-limit-key.test.ts`.
