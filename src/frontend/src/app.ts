@@ -231,12 +231,7 @@ export function createApp({
       res.status(403).json({ error: { code: "ORIGIN_FORBIDDEN" } });
       return;
     }
-    const rateKey = req.ip ?? req.socket.remoteAddress ?? "unknown";
-    const decision = auth.rateLimiter.check(rateKey);
-    if (!decision.allowed) {
-      res.status(429).json({ error: { code: "TOO_MANY_REQUESTS" } });
-      return;
-    }
+    const ipKey = `ip:${req.ip ?? req.socket.remoteAddress ?? "unknown"}`;
 
     const body = req.body as Record<string, unknown> | undefined;
     const username =
@@ -247,6 +242,16 @@ export function createApp({
       body !== undefined && typeof body.password === "string"
         ? body.password
         : "";
+    const usernameKey = `user:${username}`;
+
+    // Username-Zähler (Konto-Sperre): vor der scrypt-Verifikation prüfen und
+    // reservieren, damit parallele Anfragen nicht alle durchschlüpfen (TOCTOU).
+    const usernameDecision = auth.rateLimiter.check(usernameKey);
+    if (!usernameDecision.allowed) {
+      res.status(429).json({ error: { code: "TOO_MANY_REQUESTS" } });
+      return;
+    }
+    auth.rateLimiter.recordFailure(usernameKey);
 
     const record =
       username === "" ? null : await auth.users.findByUsername(username);
@@ -259,12 +264,22 @@ export function createApp({
     const valid = record !== null && passwordMatches;
 
     if (!valid) {
-      auth.rateLimiter.recordFailure(rateKey);
+      // IP-Zähler drosselt Fehlversuche, sperrt aber keinen gültigen Login:
+      // Er wird nur im Fehlerpfad geprüft und nie durch einen Erfolg
+      // zurückgesetzt. So bleibt eine IP-Sperre auch nach einem Login eines
+      // anderen Nutzers bestehen.
+      const ipDecision = auth.rateLimiter.check(ipKey);
+      if (!ipDecision.allowed) {
+        res.status(429).json({ error: { code: "TOO_MANY_REQUESTS" } });
+        return;
+      }
+      auth.rateLimiter.recordFailure(ipKey);
       res.status(401).json({ error: { code: "INVALID_CREDENTIALS" } });
       return;
     }
 
-    auth.rateLimiter.recordSuccess(rateKey);
+    // Erfolg setzt nur den eigenen (Username-)Zähler zurück, nicht den IP-Zähler.
+    auth.rateLimiter.recordSuccess(usernameKey);
     const sessionValue = await auth.sessions.create(record.id);
     const user: AuthUser = {
       id: record.id,

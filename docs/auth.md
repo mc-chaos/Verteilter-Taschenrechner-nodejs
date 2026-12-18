@@ -86,5 +86,45 @@ Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
 - Loopback-Betrieb.
 - Keine Passwort-Recovery.
 - Kein Admin-UI.
-- Rate-Limit für den Login.
+- Rate-Limit für den Login (siehe Abschnitt 11).
 - Keine Telemetrie.
+
+## 11. Login-Rate-Limit
+
+Implementiert in `src/frontend/src/auth-rate-limit.ts`, verwendet im
+Login-Pfad `POST /api/login` in `src/frontend/src/app.ts:225-305` und mit den
+Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:269`.
+
+- Zwei getrennte Zähler pro Anfrage: `user:<username>`
+  (`app.ts:245`) und `ip:<adresse>` (`app.ts:234`; die Adresse stammt aus
+  `req.ip`, sonst aus der Socket-Adresse, sonst `unknown`).
+- Defaults: maximal 5 Fehlversuche in einem 60-Sekunden-Fenster
+  (`auth-rate-limit.ts:30-31`). Ist das Limit erreicht, bleibt der Schlüssel
+  bis zum Fensterende gesperrt; die Antwort ist 429 `TOO_MANY_REQUESTS`.
+- Username-Zähler: wird vor der scrypt-Verifikation geprüft
+  (`app.ts:249-253`) und sofort reserviert (`app.ts:254`). Dadurch
+  schlüpfen parallele Anfragen nicht alle durch (kein TOCTOU).
+- IP-Zähler: wird nur im Fehlerpfad geprüft und erhöht
+  (`app.ts:271-276`); ein Erfolg setzt ihn nie zurück (`app.ts:282` setzt
+  nur den Username-Zähler zurück).
+- Speicherbegrenzung: Die Map ist auf `maxKeys` (Default 10_000) begrenzt
+  (`auth-rate-limit.ts:32`). Vor dem Einfügen eines neuen Schlüssels werden
+  abgelaufene Fenster entfernt, danach die ältesten Einträge verdrängt
+  (`auth-rate-limit.ts:40-57`).
+
+### Bewusste Trade-offs
+
+- **Gültiger Login trotz IP-Sperre (F2):** Die IP-Sperre greift nur bei
+  ungültigen Zugangsdaten; ein gültiger Login wird nie durch sie verhindert.
+  Dafür kostet ein gesperrter IP-Client weiterhin scrypt, weil die
+  IP-Prüfung erst nach der Verifikation im Fehlerpfad erfolgt. Eine
+  Vorabprüfung würde die CPU-Last vermeiden, aber auch gültige Logins
+  sperren; die aktuelle Reihenfolge ist die bewusste Entscheidung.
+- **Konto-Lockout als DoS-Vektor (F3):** Die harte Username-Sperre (5
+  Fehlversuche in 60 s) erlaubt es, ein Konto gezielt zu sperren. Das ist
+  akzeptiert; eine Alternative wäre ein wachsender Backoff statt einer
+  harten Sperre.
+- **Kein `Retry-After` (F4):** `retryAfterSeconds` wird berechnet
+  (`auth-rate-limit.ts:75-79`), aber der Login-Pfad sendet keinen
+  `Retry-After`-Header. Das ist bewusst nicht umgesetzt und eine offene
+  Verbesserung.
