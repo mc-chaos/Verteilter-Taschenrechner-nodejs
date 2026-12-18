@@ -15,6 +15,7 @@ export interface RateLimiter {
 export interface RateLimiterOptions {
   maxFailures?: number;
   windowMs?: number;
+  maxKeys?: number;
   now?: () => number;
 }
 
@@ -28,8 +29,32 @@ export function createRateLimiter(
 ): RateLimiter {
   const maxFailures = options.maxFailures ?? 5;
   const windowMs = options.windowMs ?? 60_000;
+  const maxKeys = options.maxKeys ?? 10_000;
   const now = options.now ?? (() => Date.now());
   const windows = new Map<string, Window>();
+
+  // Begrenzt die Map, bevor ein neuer Schlüssel eingefügt wird (Review-Befund
+  // F1): sonst wächst sie durch beliebig viele Username-Keys unbegrenzt.
+  // Zuerst werden abgelaufene Fenster entfernt, dann die ältesten Einträge
+  // verdrängt (Map-Reihenfolge = Einfügereihenfolge).
+  function evictIfNeeded(): void {
+    if (windows.size < maxKeys) {
+      return;
+    }
+    const time = now();
+    for (const [key, window] of windows) {
+      if (time - window.startedAt >= windowMs) {
+        windows.delete(key);
+      }
+    }
+    while (windows.size >= maxKeys) {
+      const oldest = windows.keys().next();
+      if (oldest.done === true) {
+        return;
+      }
+      windows.delete(oldest.value);
+    }
+  }
 
   function current(key: string): Window | null {
     const window = windows.get(key);
@@ -58,6 +83,7 @@ export function createRateLimiter(
     recordFailure(key: string): void {
       const window = current(key);
       if (window === null) {
+        evictIfNeeded();
         windows.set(key, { failures: 1, startedAt: now() });
         return;
       }
