@@ -214,13 +214,16 @@ describe("GET /api/history — Sichtbarkeit je Auth-Modus", function () {
     expect(await seqs(offServer)).toEqual([1]);
   });
 
+  // Diskriminierend: Die Session-Zeile (seq 1) liegt UNTER beforeSeq 3, sie
+  // fällt also nicht schon durch die seq-Bedingung. Ohne die user_id-Maske
+  // liefert der Endpunkt [2, 1]; erst `user_id IS NULL` entfernt die 1.
   it("off: beforeSeq schließt weiterhin aus und lässt keine Session-Zeile durch", async function () {
-    const table = [scopedRow(1, null), scopedRow(2, null), scopedRow(31, 1)];
+    const table = [scopedRow(1, 1), scopedRow(2, null)];
     const server = await boot(table, "off");
-    const res = await fetch(`${server.baseUrl}/api/history?beforeSeq=2`);
+    const res = await fetch(`${server.baseUrl}/api/history?beforeSeq=3`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      entries: [makeResult(1, { requestId: OTHER_REQUEST_ID })],
+      entries: [makeResult(2, { requestId: OTHER_REQUEST_ID })],
     });
   });
 });
