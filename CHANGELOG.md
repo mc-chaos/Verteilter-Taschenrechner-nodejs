@@ -33,6 +33,11 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   Off-Modus nicht sichtbar. So legt ein versehentlich abgeschalteter
   Auth-Modus keine Fremdhistorie offen. Dokumentiert in `docs/auth.md` und
   `docs/specs/database.md`.
+- **TASK-31:** Auth-Nits gehärtet: neue scrypt-Hashes mit OWASP-Parametern
+  (N=2^17, r=8, p=1 und explizitem `maxmem`), `__Host-`-Cookie-Namen bei
+  `SESSION_COOKIE_SECURE=true` und eine Mindestlänge von 12 Zeichen für
+  `SEED_ADMIN_PASSWORD`. Bestehende Hashes bleiben gültig. Dokumentiert in
+  `docs/auth.md`.
 
 ## [0.1.0]
 
