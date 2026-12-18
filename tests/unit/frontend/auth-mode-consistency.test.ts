@@ -48,4 +48,19 @@ describe("AUTH_MODE-Kopplung Frontend", () => {
   it("bleibt ohne Signal off", () => {
     expect(resolveFrontendAuthMode({})).toBe("off");
   });
+
+  it("wertet leere Schlüsselvariablen nicht als gesetzt", () => {
+    expect(
+      resolveFrontendAuthMode({
+        AUTH_MODE: "off",
+        JWT_KEY_DIR: "",
+        JWT_SIGNING_KEY_PATH: "",
+        JWT_PUBLIC_KEY_PATH: "",
+      })
+    ).toBe("off");
+  });
+
+  it("bleibt bei explizitem AUTH_MODE=off ohne Schlüsselvariablen off", () => {
+    expect(resolveFrontendAuthMode({ AUTH_MODE: "off" })).toBe("off");
+  });
 });

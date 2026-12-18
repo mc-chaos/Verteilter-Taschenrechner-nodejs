@@ -41,4 +41,14 @@ describe("AUTH_MODE-Kopplung Backend", () => {
   it("bleibt ohne Frontend-Auth-Signal lautlos und liefert undefined", () => {
     expect(resolveBackendAuth({})).toBeUndefined();
   });
+
+  it("wertet einen leeren JWT_PUBLIC_KEY_PATH nicht als gesetzt", () => {
+    expect(
+      resolveBackendAuth({ AUTH_MODE: "off", JWT_PUBLIC_KEY_PATH: "" })
+    ).toBeUndefined();
+  });
+
+  it("bricht bei explizitem AUTH_MODE=off ohne Schlüsselvariablen nicht ab", () => {
+    expect(resolveBackendAuth({ AUTH_MODE: "off" })).toBeUndefined();
+  });
 });
