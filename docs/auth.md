@@ -59,6 +59,29 @@ Im Off-Modus liefern die `/api`-Auth-Routen 404.
 `config/jwt-keys/` (nicht versioniert). Fehlende Schlüssel führen zu einem
 klaren Abbruch.
 
+### AUTH_MODE-Kopplung zwischen Frontend und Backend
+
+Frontend und Backend müssen denselben `AUTH_MODE` sehen; üblicherweise
+starten beide aus derselben Umgebung. Nur nicht-leere Umgebungsvariablen
+zählen: Vorhandene Schlüsseldateien auf der Platte allein sind unkritisch,
+der Default-Start (`AUTH_MODE=off` ohne Schlüsselvariablen) bleibt grün.
+
+- `AUTH_MODE=off`: Das Frontend bricht ab, wenn `JWT_KEY_DIR`,
+  `JWT_SIGNING_KEY_PATH` oder `JWT_PUBLIC_KEY_PATH` nicht-leer gesetzt ist
+  (`src/frontend/src/bootstrap.ts:141-164`), das Backend, wenn
+  `JWT_PUBLIC_KEY_PATH` nicht-leer gesetzt ist
+  (`src/backend/src/bootstrap.ts:136-163`). Die Frontend-Meldung nennt dabei
+  das Backend als vermutlichen Session-Modus, auch wenn nur `JWT_KEY_DIR`
+  oder `JWT_SIGNING_KEY_PATH` gesetzt ist
+  (`src/frontend/src/bootstrap.ts:156-162`).
+- `AUTH_MODE=session`: Das Backend verlangt `JWT_PUBLIC_KEY_PATH` und bricht
+  sonst ab (`src/backend/src/bootstrap.ts:151-155`).
+- **Grenze:** Umgebungsbasierte Signale erkennen keinen Mismatch, wenn beide
+  Prozesse mit getrennten Umgebungen gestartet werden (bewusste Grenze).
+- **Betriebsfolge:** Ein exportiertes `JWT_KEY_DIR` bei bewusst gewähltem
+  `AUTH_MODE=off` bricht jetzt hart ab. Wer den Off-Modus will, darf die
+  Schlüsselvariablen nicht setzen.
+
 ## 8. Seeds
 
 `scripts/seed-users.sh` legt einen Admin nur an, wenn
@@ -93,7 +116,7 @@ Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
 
 Implementiert in `src/frontend/src/auth-rate-limit.ts`, verwendet im
 Login-Pfad `POST /api/login` in `src/frontend/src/app.ts:225-305` und mit den
-Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:269`.
+Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
 
 - Zwei getrennte Zähler pro Anfrage: `user:<username>`
   (`app.ts:245`) und `ip:<adresse>` (`app.ts:234`; die Adresse stammt aus
