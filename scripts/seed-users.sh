@@ -30,6 +30,11 @@ if [ -z "$admin_username" ] || [ -z "$admin_pw" ]; then
   exit 0
 fi
 
+# Passwort-Policy: erst prüfen, dann erst die Datenbank ansprechen.
+if [ "${#admin_pw}" -lt 12 ]; then
+  die "SEED_ADMIN_PASSWORD muss mindestens 12 Zeichen lang sein."
+fi
+
 # Kein Warten auf den Container: er muss bereits laufen.
 if ! pg_running; then
   die "PostgreSQL-Container '$PG_CONTAINER' läuft nicht. Vorher scripts/setup.sh ausführen."
