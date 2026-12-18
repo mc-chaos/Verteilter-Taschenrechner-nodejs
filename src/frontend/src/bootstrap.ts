@@ -134,6 +134,35 @@ function requireLoopbackUrl(value: string): string {
   return value;
 }
 
+// AUTH_MODE-Kopplung zum Backend: Ist das Backend im Session-Modus
+// (Signal: Schlüsselmaterial ist konfiguriert), das Frontend aber off, würde
+// das Frontend keine Tokens ausstellen und das Backend jede Rechnung
+// ablehnen. Deshalb bricht der Start bei dieser Fehlkonfiguration ab.
+export function resolveFrontendAuthMode(
+  env: NodeJS.ProcessEnv
+): "session" | "off" {
+  const mode = env["AUTH_MODE"] ?? "off";
+  if (mode === "session") {
+    return "session";
+  }
+  const keySignal = [
+    "JWT_KEY_DIR",
+    "JWT_SIGNING_KEY_PATH",
+    "JWT_PUBLIC_KEY_PATH",
+  ].find((name) => {
+    const value = env[name];
+    return value !== undefined && value !== "";
+  });
+  if (keySignal !== undefined) {
+    throw new Error(
+      `AUTH_MODE=${mode}, aber ${keySignal} ist gesetzt: Das Backend läuft ` +
+        "vermutlich im Session-Modus. Frontend und Backend müssen denselben " +
+        "AUTH_MODE nutzen (docs/auth.md)."
+    );
+  }
+  return "off";
+}
+
 // Byte-identische Backend-Kopie der WSDL (ADR-005). Der Pfad wird relativ zum
 // Modul aufgelöst und funktioniert sowohl im Quell- als auch im dist-Layout
 // (src/backend/wsdl/calculator.wsdl).
@@ -279,6 +308,7 @@ function createAuthWiring(
 
 export async function bootstrap(): Promise<void> {
   rejectPgPasswordEnv();
+  const authMode = resolveFrontendAuthMode(process.env);
 
   const host = LOOPBACK;
   const port = envInt("FRONTEND_PORT", DEFAULT_FRONTEND_PORT);
@@ -337,7 +367,7 @@ export async function bootstrap(): Promise<void> {
   });
 
   const authWiring =
-    (process.env["AUTH_MODE"] ?? "off") === "session"
+    authMode === "session"
       ? (() => {
           if (!dbConnected) {
             throw new Error(

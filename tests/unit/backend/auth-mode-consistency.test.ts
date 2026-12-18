@@ -1,37 +1,54 @@
-// TASK-26 / Review-Befund 9 (MAJOR): AUTH_MODE-Mismatch.
-// Wenn das Frontend im Session-Modus läuft (Signal: JWT_PUBLIC_KEY_PATH ist
-// gesetzt), das Backend aber mit AUTH_MODE=off startet, darf das nicht
-// stillschweigend passieren: es muss warnen oder den Start ablehnen.
-// Vertrag für die Implementierung: bootstrap.ts exportiert
-//   resolveBackendAuth(env: NodeJS.ProcessEnv): BackendAuthOptions | undefined
-// Der Test akzeptiert beide Varianten (Warnung oder Ablehnung).
-import { afterEach, describe, expect, it, vi } from "vitest";
+// TASK-29 (Review-Befund 9): harte AUTH_MODE-Kopplung zwischen Frontend und
+// Backend. Ein Mismatch darf nicht mehr nur warnen, sondern muss den Start mit
+// einer eindeutigen Fehlkonfiguration abbrechen.
+//
+// Abgedeckte Richtungen (Backend):
+//  1. Frontend session (Signal: JWT_PUBLIC_KEY_PATH gesetzt), Backend off
+//     -> Backend bricht ab (vorher: nur console.warn).
+//  2. Backend session, aber kein JWT_PUBLIC_KEY_PATH
+//     -> Backend bricht ab (bestehendes Verhalten, Regression).
+//
+// Vertrag für die Implementierung: src/backend/src/bootstrap.ts exportiert
+// resolveBackendAuth(env) und wirft bei AUTH_MODE!=session mit gesetztem
+// JWT_PUBLIC_KEY_PATH.
+import { describe, expect, it } from "vitest";
 import { resolveBackendAuth } from "../../../src/backend/src/bootstrap.js";
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
-describe("AUTH_MODE-Konsistenz", () => {
-  it("warnt oder lehnt ab, wenn das Frontend session nutzt, das Backend aber off ist", () => {
-    expect(typeof resolveBackendAuth).toBe("function");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    let rejected = false;
-    try {
+describe("AUTH_MODE-Kopplung Backend", () => {
+  it("bricht ab, wenn das Frontend session nutzt (Public Key gesetzt), das Backend aber off ist", () => {
+    expect(() =>
       resolveBackendAuth({
         AUTH_MODE: "off",
         JWT_PUBLIC_KEY_PATH: "/nicht/gelesen/schluessel.pem",
-      });
-    } catch {
-      rejected = true;
-    }
-    expect(rejected || warn.mock.calls.length > 0).toBe(true);
+      })
+    ).toThrow(/AUTH_MODE/);
+  });
+
+  it("bricht auch bei ungesetztem AUTH_MODE ab, wenn ein Public Key gesetzt ist", () => {
+    expect(() =>
+      resolveBackendAuth({
+        JWT_PUBLIC_KEY_PATH: "/nicht/gelesen/schluessel.pem",
+      })
+    ).toThrow(/AUTH_MODE/);
+  });
+
+  it("bricht ab, wenn AUTH_MODE=session ohne JWT_PUBLIC_KEY_PATH läuft", () => {
+    expect(() => resolveBackendAuth({ AUTH_MODE: "session" })).toThrow(
+      /JWT_PUBLIC_KEY_PATH/
+    );
   });
 
   it("bleibt ohne Frontend-Auth-Signal lautlos und liefert undefined", () => {
-    expect(typeof resolveBackendAuth).toBe("function");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(resolveBackendAuth({})).toBeUndefined();
-    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("wertet einen leeren JWT_PUBLIC_KEY_PATH nicht als gesetzt", () => {
+    expect(
+      resolveBackendAuth({ AUTH_MODE: "off", JWT_PUBLIC_KEY_PATH: "" })
+    ).toBeUndefined();
+  });
+
+  it("bricht bei explizitem AUTH_MODE=off ohne Schlüsselvariablen nicht ab", () => {
+    expect(resolveBackendAuth({ AUTH_MODE: "off" })).toBeUndefined();
   });
 });

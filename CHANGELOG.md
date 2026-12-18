@@ -21,6 +21,12 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 ### Changed
 
 - **TASK-26:** REST- und Datenbankverträge um Auth-Felder ergänzt (ADR-012).
+- **TASK-29:** `AUTH_MODE` hart an die Schlüsselvariablen gekoppelt: Bei
+  `AUTH_MODE=off` bricht der Start ab, wenn `JWT_KEY_DIR`,
+  `JWT_SIGNING_KEY_PATH` oder `JWT_PUBLIC_KEY_PATH` (Frontend) bzw.
+  `JWT_PUBLIC_KEY_PATH` (Backend) nicht-leer gesetzt ist; im Session-Modus
+  verlangt das Backend `JWT_PUBLIC_KEY_PATH`. Kopplung, Grenze und
+  Betriebsfolge in `docs/auth.md` dokumentiert.
 
 ## [0.1.0]
 
