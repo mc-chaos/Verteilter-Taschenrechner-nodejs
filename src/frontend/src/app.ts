@@ -11,6 +11,7 @@
 import path from "node:path";
 import express from "express";
 import type { ErrorRequestHandler, Request } from "express";
+import { createHash } from "node:crypto";
 import type { KeyObject } from "node:crypto";
 import type { ResultStore } from "./result-store.js";
 import type { CalculationResult } from "./result-store.js";
@@ -65,6 +66,13 @@ export const DUMMY_PASSWORD_HASH = [
   Buffer.alloc(16).toString("base64"),
   Buffer.alloc(32).toString("base64"),
 ].join("$");
+
+// TASK-33: Der Username-Anteil des Rate-Limit-Schlüssels wird gehasht, damit
+// ein beliebig langer Username den Limiter-Speicher nicht aufbläht. sha256
+// kollidiert praktisch nicht, auch wenn sich die Namen nur am Ende unterscheiden.
+export function userRateLimitKey(username: string): string {
+  return `user:${createHash("sha256").update(username).digest("hex")}`;
+}
 
 export interface AuthUser {
   id: number;
@@ -261,7 +269,7 @@ export function createApp({
       body !== undefined && typeof body.password === "string"
         ? body.password
         : "";
-    const usernameKey = `user:${username}`;
+    const usernameKey = userRateLimitKey(username);
 
     // Username-Zähler (Konto-Sperre): vor der scrypt-Verifikation prüfen und
     // reservieren, damit parallele Anfragen nicht alle durchschlüpfen (TOCTOU).

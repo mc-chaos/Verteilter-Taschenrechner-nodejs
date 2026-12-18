@@ -45,6 +45,11 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   aus gesperrten Einträgen besteht; das Restrisiko bleibt dokumentiert.
   Abgedeckt durch Expiry- und Grenzfall-Tests, dokumentiert in
   `docs/auth.md` §11.
+- **TASK-33:** Rate-Limit-Schlüssel für den Username begrenzt: Der Username
+  geht als sha256-Hash in den Schlüssel (`user:<64 Hex>`), sodass `maxKeys`
+  die Anzahl, aber nicht mehr die Bytes je Eintrag unbegrenzt lässt und ein
+  sehr langer Username keinen großen Eintrag erzeugt. Kollisionen sind
+  praktisch ausgeschlossen (sha256). Dokumentiert in `docs/auth.md` §11.
 
 ## [0.1.0]
 
