@@ -115,10 +115,10 @@ unverändert: Worktree und Branch gehören zur Rolle, die die Datei schreibt.
 | Rolle | Schreibrecht | Agent |
 | --- | --- | --- |
 | `orchestrator` | `AGENTS.md` | `orchestrator` |
-| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `skills-lock.json` | `chronicler`, `documenter` |
+| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `CLAUDE.md` | `chronicler`, `documenter` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` | `smith` |
 | `prover` | `tests/**` | `prover` |
-| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
+| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, `skills-lock.json`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
 | `backlog` | `backlog/` | `fast-generic` |
 
 Details: [docs/workflow.md](docs/workflow.md) Abschnitt 7.
@@ -235,6 +235,11 @@ git worktree add worktrees/<branch-name> -b <branch-name>
 Branch-Muster ab Projektstart:
 `^M[0-9]+(\.[0-9]+)?/task-[0-9]+(\.[0-9]+)?(-[a-z0-9-]+)?$`
 
+- **Merge-Trailer:** Merge-Commits werden immer mit
+  `-m "Role: <rolle>" -m "Task: <id>"` abgeschlossen. Bricht der Hook den
+  Merge-Commit ab, wird der Merge mit `git commit` samt Trailern nachgezogen
+  statt erneut zu mergen.
+
 Details: [docs/workflow.md](docs/workflow.md).
 
 ## 2. Sicherheit
@@ -251,9 +256,9 @@ Details: [docs/security.md](docs/security.md).
 
 - Agents und Agent Skills **ausschließlich** im Projektverzeichnis `.agents/`
   ablegen (z. B. `.agents/skills/<skill-name>/`).
-- Die Lock-Datei der Skills (`skills-lock.json`) gehört zur selben Rolle wie
-  `.agents/`: zur `governance`. Wer Skills hinzufügt oder entfernt, pflegt
-  beide Dateien im selben Commit.
+- Die Lock-Datei der Skills (`skills-lock.json`) gehört zur Rolle `warden`.
+  Wer Skills hinzufügt oder entfernt, pflegt `.agents/` (governance) und
+  `skills-lock.json` (warden) im selben Commit.
 - **Keine LLM-spezifischen Verzeichnisse** wie `.claude/`, `.cursor/`,
   `.github/copilot/` o. Ä. versionieren.
 - Lokale LLM-Konfiguration (`.claude/`, `.opencode/`) ist **nicht portabel**:
