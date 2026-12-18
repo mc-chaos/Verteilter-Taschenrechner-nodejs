@@ -13,6 +13,10 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 - **TASK-26:** Optionale Authentifizierung (Session/CSRF), Bearer-JWT zwischen
   Frontend und Backend, per-User-Historie und WebUI-Login; per `AUTH_MODE`
   umschaltbar (Default `off`).
+- **TASK-28:** Login-Rate-Limit gehärtet: getrennte Zähler für Username und
+  IP (je 5 Fehlversuche in 60 s), Reservierung des Username-Zählers vor der
+  scrypt-Verifikation gegen TOCTOU, begrenzte Map mit Aufräumen abgelaufener
+  Fenster und Eviction; Trade-offs in `docs/auth.md` dokumentiert.
 
 ### Changed
 
