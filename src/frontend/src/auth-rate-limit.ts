@@ -35,8 +35,10 @@ export function createRateLimiter(
 
   // Begrenzt die Map, bevor ein neuer Schlüssel eingefügt wird (Review-Befund
   // F1): sonst wächst sie durch beliebig viele Username-Keys unbegrenzt.
-  // Zuerst werden abgelaufene Fenster entfernt, dann die ältesten Einträge
-  // verdrängt (Map-Reihenfolge = Einfügereihenfolge).
+  // Verdrängungs-Priorität (TASK-32): abgelaufene Fenster, dann nicht gesperrte
+  // Einträge, zuletzt der älteste gesperrte Eintrag (Map-Reihenfolge =
+  // Einfügereihenfolge). Eine aktive Sperre wird so nur verdrängt, wenn kein
+  // anderer Kandidat übrig ist.
   function evictIfNeeded(): void {
     if (windows.size < maxKeys) {
       return;
@@ -48,11 +50,21 @@ export function createRateLimiter(
       }
     }
     while (windows.size >= maxKeys) {
-      const oldest = windows.keys().next();
-      if (oldest.done === true) {
-        return;
+      let candidate: string | undefined;
+      for (const [key, window] of windows) {
+        if (window.failures < maxFailures) {
+          candidate = key;
+          break;
+        }
       }
-      windows.delete(oldest.value);
+      if (candidate === undefined) {
+        const oldest = windows.keys().next();
+        if (oldest.done === true) {
+          return;
+        }
+        candidate = oldest.value;
+      }
+      windows.delete(candidate);
     }
   }
 

@@ -182,9 +182,11 @@ Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
   (`app.ts:271-276`); ein Erfolg setzt ihn nie zurück (`app.ts:282` setzt
   nur den Username-Zähler zurück).
 - Speicherbegrenzung: Die Map ist auf `maxKeys` (Default 10_000) begrenzt
-  (`auth-rate-limit.ts:32`). Vor dem Einfügen eines neuen Schlüssels werden
-  abgelaufene Fenster entfernt, danach die ältesten Einträge verdrängt
-  (`auth-rate-limit.ts:40-57`).
+  (`auth-rate-limit.ts:32`). Vor dem Einfügen eines neuen Schlüssels wird
+  verdrängt, bis wieder Platz ist (`auth-rate-limit.ts:42-69`). Die
+  Verdrängungs-Reihenfolge (TASK-32): zuerst abgelaufene Fenster
+  (`:47-51`), dann der älteste nicht gesperrte Eintrag (`:52-59`), zuletzt
+  der älteste gesperrte Eintrag (`:60-66`).
 
 ### Bewusste Trade-offs
 
@@ -199,7 +201,7 @@ Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
   akzeptiert; eine Alternative wäre ein wachsender Backoff statt einer
   harten Sperre.
 - **Kein `Retry-After` (F4):** `retryAfterSeconds` wird berechnet
-  (`auth-rate-limit.ts:75-79`), aber der Login-Pfad sendet keinen
+  (`auth-rate-limit.ts:86-91`), aber der Login-Pfad sendet keinen
   `Retry-After`-Header. Das ist bewusst nicht umgesetzt und eine offene
   Verbesserung.
 - **Unbegrenzte Hash-Parameter (F3, TASK-31):** `parseHash` prüft nur, dass
@@ -208,3 +210,24 @@ Default-Werten verdrahtet in `src/frontend/src/bootstrap.ts:298`.
   DB-Zeile mit sehr großem N könnte damit sehr viel Speicher anfordern. Als
   Restrisiko akzeptiert, weil die Datenbank als vertrauenswürdig gilt; ob
   eine Code-Obergrenze ergänzt wird, entscheidet die Smith-Lane.
+- **Map-Eviction und aktive Sperren (TASK-32):** Die Verdrängung bevorzugt
+  abgelaufene Fenster, dann nicht gesperrte Einträge und erst zuletzt den
+  ältesten gesperrten Eintrag (`auth-rate-limit.ts:42-69`). Damit kann ein
+  Angreifer eine aktive Sperre nicht durch neue Schlüssel zurücksetzen,
+  solange die Map nicht ausschließlich aus gesperrten Einträgen besteht.
+  Ohne diese Priorität hätte er mit genügend neuen Keys jede Sperre
+  aufheben können.
+- **Restrisiko der Eviction (TASK-32):** Besteht die Map ausschließlich aus
+  gesperrten Einträgen oder ist `maxKeys` sehr klein, wird weiterhin der
+  älteste gesperrte Eintrag verdrängt (`auth-rate-limit.ts:60-66`); dann
+  gilt die harte Obergrenze vor der Sperre. Abgedeckt durch die
+  Grenzfall-Tests `tests/unit/frontend/auth-rate-limit.test.ts:152-172`.
+- **Expiry-Zweig (TASK-32):** Abgelaufene Fenster werden beim Einfügen
+  entfernt (`auth-rate-limit.ts:47-51`) und belegen danach keine Plätze.
+  Das ist Speicher-Hygiene: Ohne das Aufräumen könnte die Verdrängung bei
+  vollem `maxKeys` stattdessen einen noch gültigen, nicht gesperrten
+  Eintrag (Teilzähler) treffen, weil gesperrte Einträge unter der neuen
+  Priorität zuletzt verdrängt werden. Eine Sperre schützt der Zweig nicht
+  zusätzlich: Abgelaufene Einträge sind stets die ältesten, der Fallback
+  „ältester gesperrter" träfe sie zuerst. Durch einen Fake-Clock-Test
+  belegt (`tests/unit/frontend/auth-rate-limit.test.ts`, TASK-32-Block).

@@ -79,3 +79,98 @@ describe("createRateLimiter", () => {
     expect(limiter.check("k").allowed).toBe(false);
   });
 });
+
+// TASK-32 (Review N1/N4 zu TASK-28) – Eviction härten.
+// Entscheidung des Projekt-Leiters: Verdrängungs-Priorität ist
+// abgelaufen -> nicht gesperrt -> ältester gesperrter Eintrag.
+// Restrisiko: besteht die Map ausschließlich aus gesperrten Einträgen, wird
+// der älteste gesperrte Eintrag verdrängt (dokumentiert in den Grenzfall-Tests).
+describe("createRateLimiter – Eviction schützt aktive Sperren (TASK-32)", () => {
+  it("lässt eine aktive Sperre überleben, wenn andere Schlüssel Eviction auslösen", () => {
+    // maxKeys=3. k1 ist gesperrt und zugleich der älteste Eintrag.
+    // k2 ist nicht gesperrt, k3 ist gesperrt.
+    const limiter = createRateLimiter({ maxKeys: 3, now: () => 0 });
+    failTimes(limiter, "k1", 5);
+    failTimes(limiter, "k2", 1);
+    failTimes(limiter, "k3", 5);
+
+    // Ein weiterer Schlüssel erzwingt genau eine Verdrängung.
+    failTimes(limiter, "k4", 1);
+
+    // Die Sperren von k1 und k3 dürfen nicht durch Eviction aufgehoben werden.
+    expect(limiter.check("k1")).toEqual({
+      allowed: false,
+      retryAfterSeconds: 60,
+    });
+    expect(limiter.check("k3")).toEqual({
+      allowed: false,
+      retryAfterSeconds: 60,
+    });
+    expect(limiter.check("k4").allowed).toBe(true);
+  });
+
+  it("verdrängt einen nicht gesperrten älteren Schlüssel vor gesperrten", () => {
+    // k1 (gesperrt, ältester), k2 (nicht gesperrt), k3 (gesperrt).
+    // Erwartet: k2 wird verdrängt – nicht k1 oder k3.
+    const limiter = createRateLimiter({ maxKeys: 3, now: () => 0 });
+    failTimes(limiter, "k1", 5);
+    failTimes(limiter, "k2", 1);
+    failTimes(limiter, "k3", 5);
+
+    failTimes(limiter, "k4", 1);
+
+    // k2 ist danach nicht mehr beobachtbar gesperrt – entscheidend ist, dass
+    // beide Sperren erhalten bleiben (wäre k3 statt k2 verdrängt, wäre k3 frei).
+    expect(limiter.check("k1").allowed).toBe(false);
+    expect(limiter.check("k3").allowed).toBe(false);
+  });
+
+  it("entfernt abgelaufene Fenster beim Einfügen, statt gültige zu verdrängen (Fake-Clock)", () => {
+    // Diskriminierung (Review-Auflage A1): k1 ist gesperrt, k2 nur einmal
+    // fehlgeschlagen. Bei t=1001 ist k1 abgelaufen, k2 noch gültig.
+    //   mit Expiry-Zweig: k1 wird entfernt, k2 bleibt mit Zähler 1 stehen.
+    //   ohne Expiry-Zweig: die Priorität "nicht gesperrt zuerst" verdrängt k2
+    //                       (k1 ist gesperrt und bliebe), k2 beginnt danach
+    //                       wieder bei 0.
+    // Der Zählerstand von k2 nach dem Einfügen ist damit beobachtbar.
+    let now = 0;
+    const limiter = createRateLimiter({
+      maxKeys: 2,
+      windowMs: 1_000,
+      now: () => now,
+    });
+    failTimes(limiter, "k1", 5); // t=0, gesperrt, läuft bei 1000 ab
+    now = 500;
+    failTimes(limiter, "k2", 1); // gültig bis 1500
+
+    now = 1_001;
+    failTimes(limiter, "k3", 1); // löst evictIfNeeded aus
+
+    // Vier weitere Fehlversuche: hat k2 überlebt, steht es bei 5 → gesperrt.
+    // Wurde k2 verdrängt, steht es bei 4 → noch erlaubt.
+    failTimes(limiter, "k2", 4);
+    expect(limiter.check("k2").allowed).toBe(false);
+  });
+
+  it("Grenzfall maxKeys=1: die einzige Sperre wird verdrängt (dokumentiertes Restrisiko)", () => {
+    const limiter = createRateLimiter({ maxKeys: 1, now: () => 0 });
+    failTimes(limiter, "gesperrt", 5);
+    failTimes(limiter, "neu", 1);
+
+    // Kein Ausweichkandidat vorhanden: der älteste gesperrte Eintrag fällt.
+    expect(limiter.check("gesperrt").allowed).toBe(true);
+    expect(limiter.check("neu").allowed).toBe(true);
+  });
+
+  it("Grenzfall alle Schlüssel gesperrt: der älteste gesperrte Eintrag wird verdrängt", () => {
+    const limiter = createRateLimiter({ maxKeys: 2, now: () => 0 });
+    failTimes(limiter, "k1", 5);
+    failTimes(limiter, "k2", 5);
+    failTimes(limiter, "k3", 1);
+
+    // k1 (ältester gesperrter) wird verdrängt, k2 bleibt gesperrt.
+    expect(limiter.check("k1").allowed).toBe(true);
+    expect(limiter.check("k2").allowed).toBe(false);
+    expect(limiter.check("k3").allowed).toBe(true);
+  });
+});
