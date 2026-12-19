@@ -39,6 +39,12 @@ Umgebungsvariable `ROLE`.
 
 Das ist die vollständige Liste.
 
+### Council-Voten
+
+Council-Anfragen entscheidet der Orchestrator **immer vollständig autonom**:
+Er legt das Votum selbst fest, ohne den Menschen um eine Entscheidung zu
+bitten, und dokumentiert es in seiner Antwort.
+
 ### Sitzungsbeginn: Arbeitsverzeichnis ist die Projektwurzel
 
 Zu Beginn jeder Sitzung und bei jeder Fortsetzung stellt der Orchestrator die
