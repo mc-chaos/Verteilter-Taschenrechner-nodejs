@@ -91,7 +91,7 @@ festgelegt.
 | `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `CLAUDE.md` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` |
 | `prover` | `tests/**` |
-| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, `skills-lock.json` und die Beispielkonfiguration mit Endung `.example` |
+| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, `VERSION`, `skills-lock.json` und die Beispielkonfiguration mit Endung `.example` |
 | `backlog` | `backlog/` |
 
 Der Rollenbereich wird nicht eigenmächtig überschritten. Änderungen über
