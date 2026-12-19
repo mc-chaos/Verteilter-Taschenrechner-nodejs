@@ -67,6 +67,7 @@ thematischen Dokumente.
 | [Vorlage: Bug](templates/bug.md) | Fehleraufgabe |
 | [Vorlage: Refactoring](templates/refactor.md) | Refactoring-Aufgabe |
 | [Vorlage: Review](templates/review.md) | Review-Auftrag |
+| [Vorlage: Votum](templates/votum.md) | Gate-Votum für Judge und weitere Gates |
 | [Vorlage: ADR](templates/adr.md) | Verweis auf ADR-Format |
 | [Vorlage: Spec-Delta](templates/spec-delta.md) | Vertragsänderung |
 | [Vorlage: Spezifikation](templates/spec.md) | Neue Spezifikation |

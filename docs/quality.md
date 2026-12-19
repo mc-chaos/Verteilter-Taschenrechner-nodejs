@@ -17,6 +17,10 @@ Betriebsrolle gepflegt. Vor einem Commit sind gestagte Änderungen und
 Rollen-Schreibrechte zu prüfen. Ein Hook darf nicht umgangen werden, um
 Prüfungen zu umgehen.
 
+Bricht ein Commit-Hook wegen eines MegaLinter-Cache-Fehlers ab, wird der
+Commit genau einmal unverändert wiederholt. Scheitert er erneut, ist es ein
+echter Befund: Er wird gemeldet und nicht umgangen (kein `--no-verify`).
+
 ## Dokumentationsqualität
 
 - Dokumentation beschreibt bestätigtes Verhalten, nicht eine Absicht.
