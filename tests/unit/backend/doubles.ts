@@ -1,24 +1,24 @@
 // Testdoubles und deterministische Testdaten für das Backend.
 // DB und MQTT werden an der Systemgrenze ersetzt; es läuft kein echter Stack.
-import { vi } from 'vitest';
+import { vi } from "vitest";
 import type {
   CalculationRecord,
   DbWriter,
   MqttPublisher,
-} from '../../../src/backend/src/service';
+} from "../../../src/backend/src/service";
 
-export const REQUEST_ID = '3f2b8c1e-9d4a-4f6b-8c2e-1a5d7e9f0b3c';
-export const TIMESTAMP = '2026-11-30T19:40:00.123Z';
+export const REQUEST_ID = "3f2b8c1e-9d4a-4f6b-8c2e-1a5d7e9f0b3c";
+export const TIMESTAMP = "2026-11-30T19:40:00.123Z";
 export const fixedNow = (): Date => new Date(TIMESTAMP);
 
 export function validRequest(
-  overrides: Record<string, unknown> = {},
+  overrides: Record<string, unknown> = {}
 ): Record<string, unknown> {
   return {
     requestId: REQUEST_ID,
     operandA: 3,
     operandB: 4,
-    operator: '+',
+    operator: "+",
     ...overrides,
   };
 }
@@ -56,10 +56,10 @@ export function recordingMqtt(): MqttDouble {
       async (
         topic: string,
         payload: string,
-        options: { qos: 0 | 1 | 2; retain: boolean },
+        options: { qos: 0 | 1 | 2; retain: boolean }
       ) => {
         messages.push({ topic, payload, options });
-      },
+      }
     ),
   };
 }
