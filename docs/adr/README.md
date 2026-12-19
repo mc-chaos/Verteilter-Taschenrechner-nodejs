@@ -39,6 +39,8 @@ Jeder Record enthält:
 | [ADR-010](ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung | accepted |
 | [ADR-011](ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen | accepted |
 | [ADR-012](ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung | accepted |
+| [ADR-013](ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) | accepted |
+| [ADR-014](ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) | accepted |
 
 ## Vorlage
 

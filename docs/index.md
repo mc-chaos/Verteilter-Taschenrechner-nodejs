@@ -26,6 +26,8 @@ thematischen Dokumente.
 | [ADR-010](adr/ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung |
 | [ADR-011](adr/ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen |
 | [ADR-012](adr/ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung |
+| [ADR-013](adr/ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) |
+| [ADR-014](adr/ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) |
 
 ## Schnittstellenverträge
 
