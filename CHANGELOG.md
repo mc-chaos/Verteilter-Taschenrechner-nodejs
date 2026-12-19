@@ -17,6 +17,10 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   IP (je 5 Fehlversuche in 60 s), Reservierung des Username-Zählers vor der
   scrypt-Verifikation gegen TOCTOU, begrenzte Map mit Aufräumen abgelaufener
   Fenster und Eviction; Trade-offs in `docs/auth.md` dokumentiert.
+- **TASK-35:** Merge-Helfer `scripts/merge-task.sh` für den Haupt-Checkout
+  dokumentiert, Backlog-Regel für Worktrees festgehalten (Task-Dateien nur
+  im Haupt-Checkout), Votum-Vorlage `docs/templates/votum.md` ergänzt und
+  den MegaLinter-Retry-Hinweis in `docs/quality.md` aufgenommen.
 
 ### Changed
 
