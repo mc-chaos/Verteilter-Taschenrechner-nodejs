@@ -18,7 +18,7 @@ thematischen Dokumente.
 | [ADR-002](adr/ADR-002-rootless-infrastructure.md) | Rootless Podman für PostgreSQL und Mosquitto |
 | [ADR-003](adr/ADR-003-centralized-tests.md) | Tests ausschließlich unter `tests/` |
 | [ADR-004](adr/ADR-004-local-merge.md) | Lokale Merge-Integration ohne Remote |
-| [ADR-005](adr/ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form |
+| [ADR-005](adr/ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form (abgelöst durch ADR-015) |
 | [ADR-006](adr/ADR-006-frontend-runtime-decisions.md) | Datenbankschema und Frontend-Laufzeitentscheidungen |
 | [ADR-007](adr/ADR-007-webui-doma-ids-und-texte.md) | WebUI-DOM-IDs und Texte |
 | [ADR-008](adr/ADR-008-hook-role-source.md) | Rollenquelle des Schreibbereich-Hooks |
@@ -28,13 +28,15 @@ thematischen Dokumente.
 | [ADR-012](adr/ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung |
 | [ADR-013](adr/ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) |
 | [ADR-014](adr/ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) |
+| [ADR-015](adr/ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag |
 
 ## Schnittstellenverträge
 
 | Dokument | Beschreibung |
 |---|---|
 | [REST](specs/rest.yaml) | REST-Vertrag zwischen Browser und Frontend |
-| [WSDL](specs/calculator.wsdl) | SOAP-Vertrag zwischen Frontend und Backend |
+| [gRPC](specs/calculator.proto) | gRPC-Vertrag zwischen Frontend und Backend (ADR-015) |
+| [WSDL](specs/calculator.wsdl) | SOAP-Altvertrag zwischen Frontend und Backend (abgelöst, bis TASK-46) |
 | [MQTT](specs/mqtt.md) | Topic, Lieferung und Nachrichtenfluss |
 | [Ergebnis-Payload](specs/result.schema.json) | Gemeinsames JSON-Schema für Ergebnisse |
 | [Datenbank](specs/database.md) | Lesen und Schreiben der Berechnungshistorie |

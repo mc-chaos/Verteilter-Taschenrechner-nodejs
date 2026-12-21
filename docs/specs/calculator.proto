@@ -1,0 +1,53 @@
+// Vertrag I-2: Frontend-Service -> Backend-Service, gRPC (ADR-015).
+//
+// Ersetzt die abgelöste WSDL calculator.wsdl (SOAP). Die fachliche Semantik
+// ist 1:1 aus der WSDL übernommen; der Transport ist gRPC mit Protocol
+// Buffers (proto3).
+//
+// Feste Semantik (unverändert gegenüber der WSDL, REQUIREMENTS Kapitel
+// "Schnittstellenvertraege", FR-06):
+//   - Eine Operation Calculate mit requestId, operandA, operandB, operator.
+//   - Die Antwort ist ausschließlich eine Annahmebestätigung ("accepted").
+//     Sie enthält niemals Ergebnis, seq oder Zeitstempel; das Ergebnis
+//     erreicht den Browser nur über MQTT (FR-08).
+//   - Operanden sind ganze Zahlen 1..9999 (FR-02). Operator: + - * / (FR-01).
+//     Division ist Ganzzahldivision, der Rest wird verworfen (FR-04).
+//
+// Backend-Endpunkt: gRPC auf Port 8151 (Projektblock 8150-8159, ADR-015).
+//
+// Offene Entscheidungen (Council, siehe ADR-015): die Abbildung der
+// SOAP-Faults auf gRPC-Statuscodes und die Frage nach Streaming. Bis zur
+// Entscheidung bleibt die Operation unär.
+
+syntax = "proto3";
+
+package taschenrechner.calculator.v1;
+
+// Frontend -> Backend. Genau eine Operation, wie in der WSDL.
+service Calculator {
+  rpc Calculate(CalculateRequest) returns (CalculateResponse);
+}
+
+message CalculateRequest {
+  // UUID v4, von der WebUI erzeugt und unverändert durch REST, gRPC, den
+  // DB-Datensatz und das MQTT-Payload getragen (Korrelationsmetadaten, kein
+  // Ergebniswert).
+  string request_id = 1;
+
+  // Ganzzahl 1..9999; 0 ist als Operand ungültig (FR-02).
+  int32 operand_a = 2;
+
+  // Ganzzahl 1..9999; 0 ist als Operand ungültig (FR-02).
+  int32 operand_b = 3;
+
+  // Einer der Werte "+", "-", "*", "/" (FR-01). Bewusst string statt enum:
+  // REST-Vertrag, WSDL-Enumeration, Datenbank und MQTT-Payload verwenden
+  // bereits dieselben Zeichen.
+  string operator = 4;
+}
+
+// Ausschließlich Bestätigung. Kein Ergebnis, kein seq, kein Zeitstempel.
+message CalculateResponse {
+  // Immer "accepted".
+  string status = 1;
+}

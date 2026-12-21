@@ -24,6 +24,12 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-42:** SOAP als Vertrag zwischen Frontend und Backend durch gRPC
+  abgelöst: ADR-015 angenommen, ADR-005 auf `superseded` gesetzt und der
+  Proto-Vertrag `docs/specs/calculator.proto` ergänzt (Backend-gRPC-Port
+  8151). `docs/SPECS.md`, `docs/requirements/REQUIREMENTS.md` und die Indizes
+  sind auf gRPC nachgezogen; die WSDL bleibt als abgelöster Altvertrag bis
+  TASK-46 erwähnt.
 - **TASK-37:** Auth-ADRs aus `adr/` nach `docs/adr/` überführt: ADR-013
   (JWT-Authentication) und ADR-014 (Auth-Design); die nicht indizierte Datei
   `ADR-005-auth.md` wird ersetzt, Nummer 005 bleibt der SOAP-Library.
