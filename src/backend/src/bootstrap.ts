@@ -10,6 +10,7 @@ import pg from "pg";
 import mqtt from "mqtt";
 import { createSoapServer } from "./index.js";
 import type { BackendAuthOptions } from "./index.js";
+import { createGrpcServer } from "./grpc-server.js";
 import type {
   CalculateHandlerDeps,
   CalculationRecord,
@@ -33,6 +34,8 @@ const INSERT_CALCULATION_USER_SQL =
 
 const LOOPBACK = "127.0.0.1";
 const DEFAULT_BACKEND_PORT = 8081;
+// gRPC-Port des Backends (ADR-015, Projektblock 8150-8159).
+const DEFAULT_BACKEND_GRPC_PORT = 8151;
 const DEFAULT_PGPORT = 55432;
 const DEFAULT_PGUSER = "postgres";
 const DEFAULT_PGDATABASE = "taschenrechner";
@@ -167,6 +170,7 @@ export async function bootstrap(): Promise<void> {
 
   const host = LOOPBACK;
   const port = envInt("BACKEND_PORT", DEFAULT_BACKEND_PORT);
+  const grpcPort = envInt("BACKEND_GRPC_PORT", DEFAULT_BACKEND_GRPC_PORT);
   const pgHost = requireSocketPath(process.env["PGHOST"] ?? defaultPgHost());
   const pgPort = envInt("PGPORT", DEFAULT_PGPORT);
   const pgUser = process.env["PGUSER"] ?? DEFAULT_PGUSER;
@@ -239,6 +243,9 @@ export async function bootstrap(): Promise<void> {
     deps,
     ...(auth === undefined ? {} : { auth }),
   });
+  // Übergang (TASK-44): SOAP bleibt bis TASK-46 bestehen, weil das Frontend
+  // den Altvertrag noch bis TASK-45 nutzt; der gRPC-Server läuft parallel.
+  const grpcHandle = await createGrpcServer({ port: grpcPort, deps });
 
   let shuttingDown = false;
   const shutdown = (signal: string): void => {
@@ -253,6 +260,14 @@ export async function bootstrap(): Promise<void> {
       } catch (error) {
         console.error(
           "SOAP-Server konnte nicht sauber geschlossen werden:",
+          error
+        );
+      }
+      try {
+        await grpcHandle.close();
+      } catch (error) {
+        console.error(
+          "gRPC-Server konnte nicht sauber geschlossen werden:",
           error
         );
       }
@@ -280,4 +295,5 @@ export async function bootstrap(): Promise<void> {
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 
   console.log(`Backend lauscht auf http://${host}:${port}/soap/calculator`);
+  console.log(`Backend gRPC lauscht auf ${host}:${grpcPort}`);
 }
