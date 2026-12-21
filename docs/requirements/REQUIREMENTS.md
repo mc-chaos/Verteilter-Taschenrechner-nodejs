@@ -107,7 +107,7 @@ Die maschinenlesbaren und detaillierten Verträge stehen in
 
 - [REST](../specs/rest.yaml): Browser ↔ Frontend.
 - [gRPC/Proto](../specs/calculator.proto): Frontend → Backend.
-- [SOAP/WSDL](../specs/calculator.wsdl): abgelöst durch gRPC (ADR-015);
+- SOAP/WSDL: abgelöst durch gRPC (ADR-015);
   Altvertrag, wird in TASK-46 entfernt.
 - [MQTT](../specs/mqtt.md): Backend → Mosquitto → Frontend.
 - [Ergebnis-Payload](../specs/result.schema.json): gemeinsame JSON-Struktur.

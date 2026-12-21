@@ -36,7 +36,7 @@ thematischen Dokumente.
 |---|---|
 | [REST](specs/rest.yaml) | REST-Vertrag zwischen Browser und Frontend |
 | [gRPC](specs/calculator.proto) | gRPC-Vertrag zwischen Frontend und Backend (ADR-015) |
-| [WSDL](specs/calculator.wsdl) | SOAP-Altvertrag zwischen Frontend und Backend (abgelöst, bis TASK-46) |
+| WSDL | SOAP-Altvertrag zwischen Frontend und Backend (abgelöst, bis TASK-46) |
 | [MQTT](specs/mqtt.md) | Topic, Lieferung und Nachrichtenfluss |
 | [Ergebnis-Payload](specs/result.schema.json) | Gemeinsames JSON-Schema für Ergebnisse |
 | [Datenbank](specs/database.md) | Lesen und Schreiben der Berechnungshistorie |

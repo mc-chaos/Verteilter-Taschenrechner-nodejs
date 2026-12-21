@@ -23,7 +23,7 @@ Die vollständigen fachlichen Anforderungen und AC-1 bis AC-8 sind in
 |---|---|
 | Browser ↔ Frontend REST | [rest.yaml](specs/rest.yaml) |
 | Frontend → Backend gRPC | [calculator.proto](specs/calculator.proto) |
-| Frontend → Backend SOAP (abgelöst, Altvertrag bis TASK-46) | [calculator.wsdl](specs/calculator.wsdl) |
+| Frontend → Backend SOAP (abgelöst, Altvertrag bis TASK-46) | calculator.wsdl |
 | Backend ↔ Frontend MQTT | [mqtt.md](specs/mqtt.md) |
 | Ergebnis-JSON | [result.schema.json](specs/result.schema.json) |
 | PostgreSQL Lesen/Schreiben | [database.md](specs/database.md) |

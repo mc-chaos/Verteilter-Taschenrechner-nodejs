@@ -41,7 +41,7 @@ Im Off-Modus liefern die `/api`-Auth-Routen 404.
 - RS256-JWT mit Header `typ` `at+jwt` und `kid`.
 - Claims: `iss`, `sub`, `aud=backend`, `iat`, `exp` (Default 60 s),
   `jti=requestId`.
-- Pro SOAP-Aufruf neu erzeugt.
+- Pro gRPC-Aufruf neu erzeugt.
 - Das Backend prüft Signatur, `alg` RS256, `kid`, `typ`, `aud`, `iss`,
   `iat`/`nbf` mit Toleranz, `exp` und eine Lebensdauer-Obergrenze.
 

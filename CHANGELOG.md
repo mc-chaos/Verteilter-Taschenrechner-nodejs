@@ -64,6 +64,17 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   sehr langer Username keinen großen Eintrag erzeugt. Kollisionen sind
   praktisch ausgeschlossen (sha256). Dokumentiert in `docs/auth.md` §11.
 
+### Removed
+
+- **TASK-46:** SOAP-Verweise aus der aktiven Dokumentation entfernt: README,
+  `docs/PROJECT.md`, `docs/architecture.md`, `docs/observability.md`,
+  `docs/testing.md`, `docs/auth.md`, die Spezifikationen (`mqtt.md`,
+  `database.md`, `rest.yaml`, `result.schema.json`) und
+  `docs/requirements/REQUIREMENTS.md` beschreiben gRPC
+  (`docs/specs/calculator.proto`, ADR-015) als einzigen
+  Frontend-Backend-Vertrag. Der WSDL-Altvertrag ist in Index und
+  Spezifikationsübersicht als entfernt markiert.
+
 ## [0.1.0]
 
 ### Added

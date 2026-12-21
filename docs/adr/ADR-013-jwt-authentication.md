@@ -75,3 +75,10 @@ Vier-Deployable-Architektur an: Frontend, Backend, PostgreSQL, Mosquitto.
 - Clock skew zwischen Frontend/Backend (< 2s Toleranz)
 - MQTT-Ergebnisse müssen per user_id gefiltert werden
 - Key Loss → keine neuen Tokens möglich bis Rotation
+
+## Nachtrag (TASK-46)
+
+Der Transport des Bearer-JWT ist seit ADR-015 gRPC statt SOAP: Das Token
+liegt in den gRPC-Metadaten statt im SOAP-Header. Die Entscheidung dieses
+Records — RS256-JWT, 60 s TTL, `aud=backend`, Validierung im Backend —
+bleibt unverändert gültig.
