@@ -35,21 +35,12 @@ APPLY_FIXES: none
 # Dateien/Verzeichnisse, die ignoriert werden.
 # .agents/ enthält fremde Skill-Dateien, die nicht zum Projekt gehören.
 #
-# TASK-11: Die vier folgenden Pfade werden bewusst ausgenommen statt
+# TASK-11: Die folgenden Pfade werden bewusst ausgenommen statt
 # umformatiert. Vertragstexte dürfen nicht stillschweigend geändert werden
 # (AGENTS.md, docs/project-start.md):
 # - docs/specs/rest.yaml: EditorConfig-Einrückungen liegen in einem
 #   YAML-Block-Skalar (`description: |`); eine Korrektur ändert den geparsten
 #   Vertragstext, u. a. den byte-genauen WebUI-Timeout-Text.
-# - docs/specs/calculator.wsdl: Attribut-Alignment; Vorlage, aus der TASK-4
-#   später src/backend/wsdl/calculator.wsdl byte-identisch kopiert. Der rote
-#   Test wsdl.test.ts im Worktree von TASK-4 verlangt diese Byte-Identität;
-#   weder Kopie noch Test existieren in main (vorausschauendes Erfordernis
-#   von TASK-4).
-# - src/backend/wsdl/calculator.wsdl: byte-identische Kopie der ausgenommenen
-#   Vorlage docs/specs/calculator.wsdl. Ihre Abweichungen sind dieselben wie
-#   in der Vorlage; ein Umformatieren bräche die Byte-Identität (TASK-4-AC #1,
-#   geprüft durch tests/unit/backend/wsdl.test.ts) und ist ausgeschlossen.
 # - docs/PROJECT.md, docs/architecture.md: die 21 Leerzeichen sind
 #   Ausrichtungsspalten eines ASCII-Diagramms im ```text-Block.
 # Hinweis: FILTER_REGEX_EXCLUDE schließt die Dateien von ALLEN MegaLinter-
@@ -70,8 +61,6 @@ FILTER_REGEX_EXCLUDE: >
     | dist/.*
     | coverage/.*
     | docs/specs/rest\.yaml
-    | docs/specs/calculator\.wsdl
-    | src/backend/wsdl/calculator\.wsdl
     | docs/PROJECT\.md
     | docs/architecture\.md
   )$

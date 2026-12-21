@@ -26,8 +26,10 @@ LOOPBACK="${LOOPBACK:-127.0.0.1}"
 
 # --- Umgebungsvariablen (Namen, keine Geheimnisse) mit Standardwerten --------
 FRONTEND_PORT="${FRONTEND_PORT:-8080}"
-BACKEND_PORT="${BACKEND_PORT:-8081}"
-BACKEND_SOAP_URL="${BACKEND_SOAP_URL:-http://${LOOPBACK}:${BACKEND_PORT}/soap/calculator}"
+# gRPC-Port des Backends (ADR-015, Projektblock 8150-8159). Die Adresse ist
+# host:port und wird vom Frontend als Verbindungsziel gelesen.
+BACKEND_GRPC_PORT="${BACKEND_GRPC_PORT:-8151}"
+BACKEND_GRPC_ADDRESS="${BACKEND_GRPC_ADDRESS:-${LOOPBACK}:${BACKEND_GRPC_PORT}}"
 MQTT_URL="${MQTT_URL:-mqtt://${LOOPBACK}:1883}"
 PGHOST="${PGHOST:-${MAIN_ROOT}/tmp/pg}"
 PGPORT="${PGPORT:-55432}"
@@ -73,7 +75,7 @@ mqtt_running() {
 # Der Betriebsvertrag lautet "Broker nur über die Loopback-Adresse, Port
 # 1883". Eine Nicht-Loopback-Adresse (z. B. 0.0.0.0 oder eine LAN-IP) würde
 # den MQTT-Dienst nach außen öffnen. Der Stack ist IPv4-only: MQTT_URL,
-# BACKEND_SOAP_URL und das Port-Binding sind auf IPv4 ausgelegt, deshalb ist
+# BACKEND_GRPC_ADDRESS und das Port-Binding sind auf IPv4 ausgelegt, deshalb ist
 # ausschließlich 127.0.0.1 erlaubt und ::1 wird abgelehnt. Alles andere bricht
 # vor dem Container-Start ab, damit kein halb gestarteter Zustand zurückbleibt.
 validate_loopback() {
