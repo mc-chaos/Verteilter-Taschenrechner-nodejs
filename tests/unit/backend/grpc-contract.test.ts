@@ -18,9 +18,10 @@
 //
 // Fehlerabbildung: Der Council hat die Proto-Fehlerdetails noch nicht
 // entschieden (ADR-015, offene Entscheidung 1). Sicher festgelegt ist
-// INVALID_ARGUMENT für ungültige Eingaben; INTERNAL/Server-Fehler,
-// UNAVAILABLE/DEADLINE_EXCEEDED, Metadaten-Auth und Streaming sind als
-// test.todo mit Verweis auf ADR-015 markiert.
+// INVALID_ARGUMENT für ungültige Eingaben; die INTERNAL-Abbildung eines
+// DB-Write-Fehlers prüft soap-endpoint.test.ts über den echten Transport.
+// UNAVAILABLE/DEADLINE_EXCEEDED am Client, Metadaten-Auth und Streaming sind
+// als test.todo mit Verweis auf ADR-015 markiert.
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import * as grpc from "@grpc/grpc-js";
@@ -329,9 +330,8 @@ describe(
       }
     );
 
-    it.todo(
-      "DB-Write-Fehler → gRPC INTERNAL, kein MQTT-Publish (Fehlerabbildung offen, ADR-015)"
-    );
+    // DB-Write-Fehler → INTERNAL ohne Ursache im Detail und ohne Publish
+    // prüft soap-endpoint.test.ts über den echten Transport.
 
     it.todo(
       "Transportfehler/Timeout am Client → UNAVAILABLE/DEADLINE_EXCEEDED (Fehlerabbildung offen, ADR-015)"

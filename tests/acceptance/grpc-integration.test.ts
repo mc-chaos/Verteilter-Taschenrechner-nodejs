@@ -133,11 +133,7 @@ async function boot(): Promise<IntegrationStack> {
   const calculator = await createCalculator(server);
   const pg = createFakePg([makeDbRow(42)]);
   const frontendMqtt = createFakeMqtt();
-  // TASK-45 kann die Rechner-Abhängigkeit von `soap` auf `calculator`
-  // umbenennen. Beide Schlüssel tragen denselben echten gRPC-Client; die
-  // Übergangsform wird mit TASK-46 (SOAP-Reste) aufgeräumt.
   const service = createFrontendService({
-    soap: calculator,
     calculator,
     pgClient: pg,
     mqttClient: frontendMqtt,

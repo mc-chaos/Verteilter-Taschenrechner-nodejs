@@ -15,7 +15,7 @@ import {
 } from "vitest";
 import { createApp } from "../../../src/frontend/src/app.js";
 import { createResultStore } from "../../../src/frontend/src/result-store.js";
-import type { SoapCalculator } from "../../../src/frontend/src/soap-calculator.js";
+import type { Calculator } from "../../../src/frontend/src/grpc-calculator.js";
 import { fakeHistory, startServer, type TestServer } from "./helpers.js";
 import {
   createStaticFixtures,
@@ -39,11 +39,11 @@ afterEach(async () => {
 });
 
 async function boot(): Promise<TestServer> {
-  const soap: SoapCalculator = { calculate: vi.fn(async () => {}) };
+  const calculator: Calculator = { calculate: vi.fn(async () => {}) };
   const store = createResultStore();
   const server = await startServer(
     createApp({
-      soap,
+      calculator,
       history: fakeHistory([]),
       store,
       publicDir: fixtures.dir,

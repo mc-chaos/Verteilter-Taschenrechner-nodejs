@@ -160,7 +160,7 @@ async function boot(
   mode: "off" | "session"
 ): Promise<TestServer> {
   const app = createApp({
-    soap: { calculate: vi.fn(async function () {}) },
+    calculator: { calculate: vi.fn(async function () {}) },
     history: createHistoryRepository(createScopedPg(table)),
     store: createResultStore(),
     auth: mode === "session" ? authSession() : undefined,

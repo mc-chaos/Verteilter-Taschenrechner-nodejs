@@ -17,7 +17,7 @@ import {
   vi,
 } from "vitest";
 import { createFrontendService } from "../../../src/frontend/src/index.js";
-import type { SoapCalculator } from "../../../src/frontend/src/soap-calculator.js";
+import type { Calculator } from "../../../src/frontend/src/grpc-calculator.js";
 import {
   makeResult,
   OTHER_REQUEST_ID,
@@ -66,16 +66,16 @@ interface Wired {
   server: Server;
   pg: FakePgClient;
   mqtt: FakeMqttClient;
-  soap: SoapCalculator;
+  calculator: Calculator;
   close(): Promise<void>;
 }
 
 async function boot(): Promise<Wired> {
   const pg = createFakePg(twelveDbRows());
   const mqtt = createFakeMqtt();
-  const soap: SoapCalculator = { calculate: vi.fn(async () => {}) };
+  const calculator: Calculator = { calculate: vi.fn(async () => {}) };
   const service = await createFrontendService({
-    soap,
+    calculator,
     pgClient: pg,
     mqttClient: mqtt,
     publicDir: fixtures.dir,
@@ -88,7 +88,7 @@ async function boot(): Promise<Wired> {
     server,
     pg,
     mqtt,
-    soap,
+    calculator,
     close: () => service.close(),
   };
 }
@@ -128,12 +128,12 @@ describe("createFrontendService — Verdrahtung und Startbereitschaft", () => {
     expect(wired.pg.calls.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("verdrahtet den SOAP-Client: POST /api/calculation erreicht den injizierten SOAP-Client", async () => {
+  it("verdrahtet den gRPC-Client: POST /api/calculation erreicht den injizierten gRPC-Client", async () => {
     const wired = await boot();
     const res = await postJson(wired.baseUrl, validRequest());
     expect(res.status).toBe(202);
-    expect(wired.soap.calculate).toHaveBeenCalledTimes(1);
-    expect(wired.soap.calculate).toHaveBeenCalledWith({
+    expect(wired.calculator.calculate).toHaveBeenCalledTimes(1);
+    expect(wired.calculator.calculate).toHaveBeenCalledWith({
       requestId: validRequest().requestId,
       operandA: 3,
       operandB: 4,

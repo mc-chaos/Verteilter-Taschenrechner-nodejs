@@ -67,7 +67,7 @@ async function boot() {
   };
 
   const app = createApp({
-    soap: { calculate: vi.fn(async () => {}) },
+    calculator: { calculate: vi.fn(async () => {}) },
     history,
     store: createResultStore(),
     auth: {
