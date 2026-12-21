@@ -1,9 +1,10 @@
 ---
 id: TASK-45
 title: 'Frontend: gRPC-Client statt SOAP-Client'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-21 21:44'
+updated_date: '2026-12-21 23:36'
 labels: []
 milestone: m-1
 dependencies: []
@@ -19,8 +20,18 @@ Aufgabe M2: Frontend ruft das Backend per gRPC; kein SOAP-Client mehr; Polling u
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Frontend ruft das Backend per gRPC
-- [ ] #2 kein SOAP-Client mehr
-- [ ] #3 Polling und MQTT unverändert
-- [ ] #4 Tests grün
+- [x] #1 Frontend ruft das Backend per gRPC
+- [x] #2 kein SOAP-Client mehr
+- [x] #3 Polling und MQTT unverändert
+- [x] #4 Tests grün
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: backlog
+created: 2026-12-21 23:36
+---
+M2 abgeschlossen. Merge 3637b85 (Frontend gRPC-Client).
+---
+<!-- COMMENTS:END -->
