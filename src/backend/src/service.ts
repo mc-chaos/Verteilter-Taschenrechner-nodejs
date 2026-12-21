@@ -1,8 +1,8 @@
-// Verarbeitungskern des Backends (FR-06/07/08): validiert die SOAP-Anfrage,
-// berechnet das Ergebnis, schreibt den Datensatz in die DB und veröffentlicht
-// das Ergebnis über MQTT. Die SOAP-Antwort ist ausschließlich eine
-// Bestätigung; sie trägt nie ein Ergebnis (R3, §2.3). Reihenfolge zwingend:
-// Validierung → DB-Write → MQTT-Publish → Ack (system-spec §6.2).
+// Verarbeitungskern des Backends (FR-06/07/08): validiert die
+// Berechnungsanfrage, berechnet das Ergebnis, schreibt den Datensatz in die DB
+// und veröffentlicht das Ergebnis über MQTT. Die Antwort ist ausschließlich
+// eine Bestätigung; sie trägt nie ein Ergebnis (R3, §2.3). Reihenfolge
+// zwingend: Validierung → DB-Write → MQTT-Publish → Ack (system-spec §6.2).
 import { calculate } from "./calculator.js";
 import { ClientFault, ServerFault } from "./faults.js";
 
