@@ -6,11 +6,8 @@
 //   Antworten von GET /api/result und GET /api/history werden gegen die
 //   zur Laufzeit gelesene Vertragsdatei geprüft (Mini-Interpreter ohne
 //   neue Abhängigkeit, siehe result-schema.ts).
-// - WSDL-Form (calculator.wsdl): Namespace, Port, Pfad, Operation,
-//   ack-only-Semantik — und Byte-Identität beider Kopien.
-// Die externen Systeme (SOAP, DB) sind hier kontrolliert ersetzt; der
+// Die externen Systeme (gRPC, DB) sind hier kontrolliert ersetzt; der
 // echte Vier-Prozess-Stack wird in stack.test.ts geprüft.
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -24,8 +21,8 @@ import type {
 } from "../../src/frontend/src/history-repository.js";
 import type {
   CalculationRequest,
-  SoapCalculator,
-} from "../../src/frontend/src/soap-calculator.js";
+  Calculator,
+} from "../../src/frontend/src/grpc-calculator.js";
 import { readSpec, repoRoot } from "../unit/backend/spec-source.js";
 import {
   expectSchemaValid,
@@ -57,16 +54,16 @@ function payload(
 
 // --- App mit kontrolliert ersetzt Externen, aber echtem REST-Kern --------
 const store = createResultStore();
-let soapMode: "ack" | "fail" | "mutate" = "ack";
-const soapCalls: CalculationRequest[] = [];
-const soap: SoapCalculator = {
+let calculatorMode: "ack" | "fail" | "mutate" = "ack";
+const calculatorCalls: CalculationRequest[] = [];
+const calculator: Calculator = {
   async calculate(request: CalculationRequest): Promise<void> {
-    soapCalls.push(request);
-    if (soapMode === "fail") {
+    calculatorCalls.push(request);
+    if (calculatorMode === "fail") {
       throw new Error("internes Transportdetail, das nie nach außen darf");
     }
-    if (soapMode === "mutate") {
-      // Während des SOAP-Aufrufs trifft ein neueres Ergebnis ein:
+    if (calculatorMode === "mutate") {
+      // Während des gRPC-Aufrufs trifft ein neueres Ergebnis ein:
       // baselineSeq muss trotzdem den Stand VOR dem Dispatch zeigen.
       store.update(payload(99));
     }
@@ -97,7 +94,7 @@ const historyRepo: HistoryRepository = {
 };
 
 const app = createApp({
-  soap,
+  calculator,
   history: historyRepo,
   store,
   publicDir: path.join(repoRoot, "src", "frontend", "public"),
@@ -239,7 +236,7 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
   });
 
   it("POST /api/calculation (gültig) → 202 mit exakt status/requestId/baselineSeq, niemals Ergebnisfelder", async function () {
-    soapMode = "ack";
+    calculatorMode = "ack";
     const res = await postCalculation(validRequest());
     expect(res.status).toBe(202);
     const body = await res.json();
@@ -256,8 +253,8 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
     expect(UUID_V4.test(body.requestId)).toBe(true);
     expect(Number.isInteger(body.baselineSeq)).toBe(true);
     expect(body.baselineSeq).toBeGreaterThanOrEqual(0);
-    // SOAP wurde genau einmal mit den unveränderten Werten gerufen.
-    expect(soapCalls.at(-1)).toEqual({
+    // gRPC wurde genau einmal mit den unveränderten Werten gerufen.
+    expect(calculatorCalls.at(-1)).toEqual({
       requestId: REQUEST_ID,
       operandA: 3,
       operandB: 4,
@@ -265,16 +262,16 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
     });
   });
 
-  it("baselineSeq ist der Stand VOR dem SOAP-Dispatch", async function () {
+  it("baselineSeq ist der Stand VOR dem gRPC-Dispatch", async function () {
     // Erst ein gehaltenes Ergebnis seq=41, dann ein Aufruf, während dessen
     // ein neueres Ergebnis (seq=99) eintrifft. baselineSeq muss 41 bleiben.
     store.update(payload(41));
-    soapMode = "mutate";
+    calculatorMode = "mutate";
     const res = await postCalculation(validRequest());
     expect(res.status).toBe(202);
     const body = await res.json();
     expect(body.baselineSeq).toBe(41);
-    soapMode = "ack";
+    calculatorMode = "ack";
   });
 
   it.each([
@@ -298,15 +295,15 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
   ] as Array<[string, Record<string, unknown>, string, string]>)(
     "POST /api/calculation: %s → 400 mit exaktem ErrorBody",
     async function (_name, overrides, field, reason) {
-      soapMode = "ack";
-      const callsBefore = soapCalls.length;
+      calculatorMode = "ack";
+      const callsBefore = calculatorCalls.length;
       const res = await postCalculation(validRequest(overrides));
       expect(res.status).toBe(400);
       expect(await res.json()).toEqual({
         error: { code: "VALIDATION_FAILED", field, reason },
       });
-      // FR-03/defense in depth: kein SOAP-Aufruf bei ungültiger Eingabe.
-      expect(soapCalls.length).toBe(callsBefore);
+      // FR-03/defense in depth: kein gRPC-Aufruf bei ungültiger Eingabe.
+      expect(calculatorCalls.length).toBe(callsBefore);
     }
   );
 
@@ -326,8 +323,8 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
     });
   });
 
-  it("SOAP-Fault/Transportfehler → 502 BACKEND_UNAVAILABLE ohne interne Details", async function () {
-    soapMode = "fail";
+  it("gRPC-Fault/Transportfehler → 502 BACKEND_UNAVAILABLE ohne interne Details", async function () {
+    calculatorMode = "fail";
     const res = await postCalculation(validRequest());
     expect(res.status).toBe(502);
     const text = await res.text();
@@ -336,7 +333,7 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
     });
     expect(text).not.toContain("internes Transportdetail");
     expect(text).not.toContain("stack");
-    soapMode = "ack";
+    calculatorMode = "ack";
   });
 
   it("GET /api/result → 204 ohne Körper, solange kein Ergebnis gehalten wird", async function () {
@@ -344,7 +341,7 @@ describe("REST-Vertrag (rest.yaml) gegen die Implementierung", function () {
     // eine eigene App-Instanz mit frischem Store geprüft.
     const freshStore = createResultStore();
     const freshApp = createApp({
-      soap,
+      calculator,
       history: historyRepo,
       store: freshStore,
     });
@@ -518,72 +515,5 @@ describe("result.schema.json-Interpreter: Gegenproben (nicht vakuös)", function
     for (const input of [null, 42, "text", [], [payload(42)]]) {
       expect(schemaViolations(input, schema).length).toBeGreaterThan(0);
     }
-  });
-});
-
-// --- WSDL-Form und Byte-Identität ------------------------------------------
-describe("WSDL-Vertrag (calculator.wsdl): Form und Byte-Identität", function () {
-  const spec = readSpec("calculator.wsdl");
-  const copyPath = path.join(
-    repoRoot,
-    "src",
-    "backend",
-    "wsdl",
-    "calculator.wsdl"
-  );
-  const copy = readFileSync(copyPath);
-  const wsdl = spec.toString("utf8");
-
-  it("beide Kopien sind byte-identisch (AC #1; ergänzt tests/unit/backend/wsdl.test.ts um die Formprüfung)", function () {
-    expect(copy.length).toBe(spec.length);
-    expect(copy.equals(spec)).toBe(true);
-  });
-
-  it("Namespace, Service, Port und Endpoint-Pfad entsprechen dem Vertrag", function () {
-    expect(wsdl).toContain(
-      'targetNamespace="urn:taschenrechner:calculator:v1"'
-    );
-    expect(wsdl).toContain('<service name="CalculatorService">');
-    expect(wsdl).toContain('<port name="CalculatorPort"');
-    expect(wsdl).toContain(
-      `<soap:address location="http://${LOOPBACK}:8081/soap/calculator"/>`
-    );
-  });
-
-  it("genau eine Operation Calculate mit document/literal und vertragsgemäßer SOAPAction", function () {
-    expect(wsdl).toContain('<operation name="Calculate">');
-    expect(wsdl).toContain('style="document"');
-    expect(wsdl).toContain('use="literal"');
-    expect(wsdl).toContain(
-      'soapAction="urn:taschenrechner:calculator:v1#Calculate"'
-    );
-    expect(wsdl).toContain('transport="http://schemas.xmlsoap.org/soap/http"');
-  });
-
-  it("CalculateResponse ist ack-only: nur status=accepted, kein result/seq/timestamp", function () {
-    const start = wsdl.indexOf('name="CalculateResponse"');
-    expect(start).toBeGreaterThan(-1);
-    const responseBlock = wsdl.slice(start, wsdl.indexOf("</xsd:schema>"));
-    expect(responseBlock).toContain('<xsd:element name="status">');
-    expect(responseBlock).toContain('value="accepted"');
-    expect(responseBlock).not.toMatch(/name="(result|seq|timestamp)"/);
-  });
-
-  it("Operanden 1..9999, Operatoren + - * /, requestId-Muster identisch zu rest.yaml", function () {
-    expect(wsdl).toContain('<xsd:minInclusive value="1"/>');
-    expect(wsdl).toContain('<xsd:maxInclusive value="9999"/>');
-    for (const op of ["+", "-", "*", "/"]) {
-      expect(wsdl).toContain(`<xsd:enumeration value="${op}"/>`);
-    }
-    const wsdlPattern = wsdl.match(/<xsd:pattern value="([^"]+)"/);
-    expect(wsdlPattern).not.toBeNull();
-    const restYaml = readSpec("rest.yaml").toString("utf8");
-    const restPattern = restYaml.match(/pattern: "(\^\[0-9a-f\]\{8\}[^"]+)"/);
-    expect(restPattern).not.toBeNull();
-    // rest.yaml verankert das Muster mit ^...$, die WSDL schreibt es ohne
-    // Anker (xsd:pattern ist immer verankert). Inhaltlich identisch:
-    expect((restPattern as RegExpMatchArray)[1]).toBe(
-      `^${(wsdlPattern as RegExpMatchArray)[1]}$`
-    );
   });
 });

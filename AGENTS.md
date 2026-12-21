@@ -214,7 +214,7 @@ Der Orchestrator liest davon nichts. Er fragt den Status ab und routet.
   und vor dem Merge** melden — nie erst danach.
 - **Die Spezifikation ist verbindlich.** Fachliche Anforderungen stehen in
   `docs/requirements/`, die Schnittstellenverträge in `docs/specs/`
-  (REST, SOAP/WSDL, MQTT, Datenbank, Ergebnis-Payload). Eine Abweichung von
+  (REST, gRPC/Proto, MQTT, Datenbank, Ergebnis-Payload). Eine Abweichung von
   einem Vertrag braucht einen ADR unter `docs/adr/` und eine Meldung an den
   Menschen — keine stillschweigende Anpassung.
 - **TDD:** Erst ein fehlschlagender Test (RED), dann die minimale
@@ -353,11 +353,11 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 - **Laufzeit:** Node.js auf dem Host, TypeScript mit `strict`. Die
   Versionsannahme steht in `package.json` (`engines`) und wird in
   `docs/adr/` begründet.
-- **Vier Deployables:** Frontend (HTTP, statische WebUI, REST, SOAP-Client,
-  MQTT-Subscriber), Backend (SOAP-Endpoint, Arithmetik, DB-Write,
+- **Vier Deployables:** Frontend (HTTP, statische WebUI, REST, gRPC-Client,
+  MQTT-Subscriber), Backend (gRPC-Endpoint, Arithmetik, DB-Write,
   MQTT-Publish), PostgreSQL, Mosquitto. Die WebUI ist kein eigener Dienst.
 - **Kein synchroner Ergebnisweg:** Das Ergebnis erreicht den Browser
-  ausschließlich über MQTT → Frontend → Polling. Der SOAP-Response trägt nie
+  ausschließlich über MQTT → Frontend → Polling. Die gRPC-Antwort trägt nie
   das Ergebnis.
 - **Betrieb:** Die Applikationsprozesse laufen als Host-Prozesse. PostgreSQL
   und Mosquitto werden über rootless Podman bereitgestellt; die Begründung

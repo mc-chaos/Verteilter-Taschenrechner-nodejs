@@ -1,15 +1,12 @@
-// Produktiver Einstiegspunkt des Backends (TASK-7, Schritt 1): verdrahtet die
-// Fabrik createSoapServer mit einem echten pg-Client über den Unix-Socket
+// Produktiver Einstiegspunkt des Backends (TASK-7, Schritt 1): verdrahtet den
+// gRPC-Server mit einem echten pg-Client über den Unix-Socket
 // (Trust-Auth, ohne Passwort) und einem echten MQTT-Publisher gegen die
 // Loopback-Adresse des Brokers. SIGINT/SIGTERM schließen alle Verbindungen
 // und beenden den Prozess, damit keine hängenden Verbindungen zurückbleiben.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
 import mqtt from "mqtt";
-import { createSoapServer } from "./index.js";
-import type { BackendAuthOptions } from "./index.js";
 import { createGrpcServer } from "./grpc-server.js";
 import type {
   CalculateHandlerDeps,
@@ -33,7 +30,6 @@ const INSERT_CALCULATION_USER_SQL =
   "VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING seq";
 
 const LOOPBACK = "127.0.0.1";
-const DEFAULT_BACKEND_PORT = 8081;
 // gRPC-Port des Backends (ADR-015, Projektblock 8150-8159).
 const DEFAULT_BACKEND_GRPC_PORT = 8151;
 const DEFAULT_PGPORT = 55432;
@@ -129,16 +125,12 @@ function requireLoopbackUrl(value: string): string {
   return value;
 }
 
-// AUTH_MODE=session aktiviert die Token-Prüfung am SOAP-Endpoint. Der
-// öffentliche Schlüssel kommt aus JWT_PUBLIC_KEY_PATH (config/jwt-keys/ ist
-// gitignored); Issuer und Audience müssen zum Frontend passen.
-//
-// Ist das Frontend im Session-Modus (Signal: JWT_PUBLIC_KEY_PATH gesetzt),
-// das Backend aber off, bricht der Start ab: Sonst würde das Backend jede
-// Rechnung ablehnen, die das Frontend mit einem Token schickt.
-export function resolveBackendAuth(
-  env: NodeJS.ProcessEnv
-): BackendAuthOptions | undefined {
+// AUTH_MODE-Kopplung (docs/auth.md, Abschnitt "AUTH_MODE-Kopplung"): Frontend
+// und Backend müssen denselben Modus sehen. Die Prüfung läuft vor dem Aufbau
+// jeder Verbindung, damit ein Mismatch als eindeutiger Konfigurationsfehler
+// sichtbar wird und nicht hinter einem DB-Fehler verschwindet. Nur nicht-leere
+// Variablen zählen; der Off-Modus ohne Schlüsselvariablen bleibt gültig.
+export function assertBackendAuthMode(env: NodeJS.ProcessEnv): void {
   const mode = env["AUTH_MODE"] ?? "off";
   const publicKeyPath = env["JWT_PUBLIC_KEY_PATH"];
   if (mode !== "session") {
@@ -149,27 +141,20 @@ export function resolveBackendAuth(
           "müssen denselben AUTH_MODE nutzen (docs/auth.md)."
       );
     }
-    return undefined;
+    return;
   }
   if (publicKeyPath === undefined || publicKeyPath === "") {
     throw new Error(
       "JWT_PUBLIC_KEY_PATH fehlt (AUTH_MODE=session). Schlüssel: scripts/gen-jwt-keys.sh."
     );
   }
-  return {
-    publicKey: readFileSync(publicKeyPath, "utf8"),
-    issuer: env["JWT_ISSUER"] ?? "http://localhost:8080",
-    audience: env["JWT_AUDIENCE"] ?? "backend",
-    ...(env["JWT_KID"] === undefined ? {} : { kid: env["JWT_KID"] }),
-    maxLifetimeSeconds: Number(env["JWT_TTL_SECONDS"] ?? "60") + 2,
-  };
 }
 
 export async function bootstrap(): Promise<void> {
+  assertBackendAuthMode(process.env);
   rejectPgPasswordEnv();
 
   const host = LOOPBACK;
-  const port = envInt("BACKEND_PORT", DEFAULT_BACKEND_PORT);
   const grpcPort = envInt("BACKEND_GRPC_PORT", DEFAULT_BACKEND_GRPC_PORT);
   const pgHost = requireSocketPath(process.env["PGHOST"] ?? defaultPgHost());
   const pgPort = envInt("PGPORT", DEFAULT_PGPORT);
@@ -237,14 +222,6 @@ export async function bootstrap(): Promise<void> {
     now: () => new Date(),
   };
 
-  const auth = resolveBackendAuth(process.env);
-  const handle = await createSoapServer({
-    port,
-    deps,
-    ...(auth === undefined ? {} : { auth }),
-  });
-  // Übergang (TASK-44): SOAP bleibt bis TASK-46 bestehen, weil das Frontend
-  // den Altvertrag noch bis TASK-45 nutzt; der gRPC-Server läuft parallel.
   const grpcHandle = await createGrpcServer({ port: grpcPort, deps });
 
   let shuttingDown = false;
@@ -255,14 +232,6 @@ export async function bootstrap(): Promise<void> {
     shuttingDown = true;
     void (async () => {
       console.log(`Backend beendet sich (${signal}) ...`);
-      try {
-        await handle.close();
-      } catch (error) {
-        console.error(
-          "SOAP-Server konnte nicht sauber geschlossen werden:",
-          error
-        );
-      }
       try {
         await grpcHandle.close();
       } catch (error) {
@@ -294,6 +263,5 @@ export async function bootstrap(): Promise<void> {
   process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 
-  console.log(`Backend lauscht auf http://${host}:${port}/soap/calculator`);
   console.log(`Backend gRPC lauscht auf ${host}:${grpcPort}`);
 }

@@ -16,7 +16,7 @@ ersetzt SOAP). Der folgende Text bleibt als historischer Stand erhalten.
 
 ## Kontext
 
-Die WSDL in [`docs/specs/calculator.wsdl`](../specs/calculator.wsdl) ist die
+Die WSDL in `docs/specs/calculator.wsdl` ist die
 library-neutrale Referenzform für den SOAP-Aufruf vom Frontend zum Backend.
 Sie legt als PROVISIONAL-Form SOAP 1.1, document/literal wrapped, den Namespace
 `urn:taschenrechner:calculator:v1` sowie Port `8081` und Pfad
@@ -91,7 +91,7 @@ Semantik und der Vertragstext bleiben unverändert.
 ## Referenzen
 
 - [TASK-13](../../backlog/tasks/task-13%20-%20T13-%E2%80%94-SOAP-Endpoint-und-SOAP-Library-ADR-anlegen.md)
-- [SOAP/WSDL-Vertrag](../specs/calculator.wsdl)
+- SOAP/WSDL-Vertrag: `docs/specs/calculator.wsdl`
 - [Requirements: System und Datenfluss sowie FR-06](../requirements/REQUIREMENTS.md)
 - [`soap` 1.14.2 — README](https://github.com/vpulim/node-soap/blob/v1.14.2/Readme.md)
 - [`soap` 1.14.2 — Features](https://github.com/vpulim/node-soap/blob/v1.14.2/Readme.md#features)

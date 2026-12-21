@@ -362,10 +362,8 @@ export async function bootstrap(): Promise<void> {
     },
   };
 
-  // TASK-45: Das Frontend ruft das Backend per gRPC auf (ADR-015). Der Client
-  // erfüllt dieselbe calculate-Schnittstelle wie der abgelöste SOAP-Client;
-  // die Rechner-Abhängigkeit heißt in createFrontendService noch `soap`
-  // (Übergangsform, Aufräumen in TASK-46).
+  // Das Frontend ruft das Backend per gRPC auf (ADR-015). Der injizierte
+  // Client erfüllt die calculate-Schnittstelle aus grpc-calculator.ts.
   const calculator = await createGrpcCalculator({ address: grpcAddress });
 
   const authWiring =
@@ -381,7 +379,7 @@ export async function bootstrap(): Promise<void> {
       : undefined;
 
   const service = createFrontendService({
-    soap: calculator,
+    calculator,
     pgClient: historyClient,
     mqttClient,
     publicDir: PUBLIC_DIR,

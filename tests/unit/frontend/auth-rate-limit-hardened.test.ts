@@ -69,7 +69,7 @@ async function boot(options: { host?: string } = {}) {
   const users = createFakeUsers();
   const rateLimiter = createRateLimiter({ now: () => Date.now() });
   const app = createApp({
-    soap: { calculate: vi.fn(async () => {}) },
+    calculator: { calculate: vi.fn(async () => {}) },
     history: fakeHistory([]),
     store: createResultStore(),
     auth: {

@@ -44,3 +44,9 @@ Backend und eine Historie pro Nutzer.
 - Externer IdP/OIDC: bleibt als Migrationspfad denkbar.
 - Immer aktive Auth: verworfen, weil sie die bestehenden Abnahmetests und
   die Spezifikation im Default bräche.
+
+## Nachtrag (TASK-46)
+
+Die JWTs werden seit ADR-015 für gRPC-Aufrufe ausgestellt und in den
+gRPC-Metadaten übergeben, nicht mehr im SOAP-Header. Die Entscheidung dieses
+Records bleibt unverändert gültig.

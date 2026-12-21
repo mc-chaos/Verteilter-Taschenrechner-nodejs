@@ -1,11 +1,10 @@
 // Vertrag I-2: Frontend-Service -> Backend-Service, gRPC (ADR-015).
 //
-// Ersetzt die abgelöste WSDL calculator.wsdl (SOAP). Die fachliche Semantik
-// ist 1:1 aus der WSDL übernommen; der Transport ist gRPC mit Protocol
+// Ersetzt den abgelösten SOAP/WSDL-Altvertrag. Die fachliche Semantik ist
+// unverändert übernommen; der Transport ist gRPC mit Protocol
 // Buffers (proto3).
 //
-// Feste Semantik (unverändert gegenüber der WSDL, REQUIREMENTS Kapitel
-// "Schnittstellenvertraege", FR-06):
+// Feste Semantik (REQUIREMENTS Kapitel "Schnittstellenvertraege", FR-06):
 //   - Eine Operation Calculate mit requestId, operandA, operandB, operator.
 //   - Die Antwort ist ausschließlich eine Annahmebestätigung ("accepted").
 //     Sie enthält niemals Ergebnis, seq oder Zeitstempel; das Ergebnis
@@ -16,14 +15,14 @@
 // Backend-Endpunkt: gRPC auf Port 8151 (Projektblock 8150-8159, ADR-015).
 //
 // Offene Entscheidungen (Council, siehe ADR-015): die Abbildung der
-// SOAP-Faults auf gRPC-Statuscodes und die Frage nach Streaming. Bis zur
+// Backend-Fehler auf gRPC-Statuscodes und die Frage nach Streaming. Bis zur
 // Entscheidung bleibt die Operation unär.
 
 syntax = "proto3";
 
 package taschenrechner.calculator.v1;
 
-// Frontend -> Backend. Genau eine Operation, wie in der WSDL.
+// Frontend -> Backend. Genau eine Operation.
 service Calculator {
   rpc Calculate(CalculateRequest) returns (CalculateResponse);
 }
@@ -41,8 +40,8 @@ message CalculateRequest {
   int32 operand_b = 3;
 
   // Einer der Werte "+", "-", "*", "/" (FR-01). Bewusst string statt enum:
-  // REST-Vertrag, WSDL-Enumeration, Datenbank und MQTT-Payload verwenden
-  // bereits dieselben Zeichen.
+  // REST-Vertrag, Datenbank und MQTT-Payload verwenden bereits dieselben
+  // Zeichen.
   string operator = 4;
 }
 

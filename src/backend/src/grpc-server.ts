@@ -1,5 +1,5 @@
-// gRPC-Server des Backends (TASK-44, ADR-015): ersetzt den SOAP-Transport für
-// den Aufruf Frontend → Backend durch gRPC mit dem Proto-Vertrag aus
+// gRPC-Server des Backends (TASK-44, ADR-015): Der einzige Weg vom Frontend
+// zum Backend ist gRPC mit dem Proto-Vertrag aus
 // docs/specs/calculator.proto. Die fachliche Semantik bleibt in service.ts:
 // Validierung → DB-Write → MQTT-Publish → Ack. Die Antwort ist ausschließlich
 // die Bestätigung "accepted", niemals das Ergebnis (FR-06/FR-08).

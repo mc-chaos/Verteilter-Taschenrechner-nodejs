@@ -16,7 +16,7 @@
 ## Kontext
 
 Der Vertrag zwischen Frontend und Backend (I-2) ist heute SOAP über die WSDL
-[`docs/specs/calculator.wsdl`](../specs/calculator.wsdl).
+`docs/specs/calculator.wsdl`.
 [ADR-005](ADR-005-soap-library-endpoint.md) bestätigte dafür die Library
 `soap` `1.14.2`, SOAP 1.1 document/literal wrapped, den Namespace
 `urn:taschenrechner:calculator:v1`, Port `8081` und den Pfad
@@ -133,7 +133,7 @@ zur Entscheidung vorgelegt, statt sie still zu setzen.
 
 - TASK-42: gRPC-ADR und Proto-Vertrag, SOAP ablösen
 - [Proto-Vertrag](../specs/calculator.proto)
-- [SOAP/WSDL-Altvertrag (abgelöst)](../specs/calculator.wsdl)
+- SOAP/WSDL-Altvertrag (abgelöst): `docs/specs/calculator.wsdl`
 - [ADR-005: SOAP-Library und Endpoint-Form](ADR-005-soap-library-endpoint.md)
 - [ADR-013: JWT Authentication](ADR-013-jwt-authentication.md)
 - [Requirements](../requirements/REQUIREMENTS.md) (System und Datenfluss,

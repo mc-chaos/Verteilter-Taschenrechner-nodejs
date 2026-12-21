@@ -87,3 +87,8 @@ stillschweigend geändert; der Record bleibt als Design-Stand erhalten.
   `tests/unit/frontend/auth-*.test.ts`.
 - Offen: Sollen Tabelle und Abschnitte auf den aktuellen Code nachgezogen
   werden, oder bleibt dieser Record ein historischer Design-Stand?
+
+## Nachtrag (TASK-46)
+
+Die Middleware hängt seit ADR-015 am gRPC-Dienst des Backends statt am
+SOAP-Endpunkt. Die Tabelle oben bleibt als Design-Stand erhalten.

@@ -6,7 +6,7 @@ import { createCalculateHandler } from "../../../src/backend/src/service";
 import { validRequest, fixedNow } from "./doubles";
 
 describe("Verarbeitungsreihenfolge Write → Publish → Ack", () => {
-  it("DB-Write vor MQTT-Publish vor SOAP-Ack (Ereignisprotokoll)", async () => {
+  it("DB-Write vor MQTT-Publish vor gRPC-Ack (Ereignisprotokoll)", async () => {
     const events: string[] = [];
     const db = {
       insert: vi.fn(async () => {
@@ -22,11 +22,11 @@ describe("Verarbeitungsreihenfolge Write → Publish → Ack", () => {
     const handler = createCalculateHandler({ db, mqtt, now: fixedNow });
 
     await handler(validRequest()).then((r) => {
-      events.push("soap:ack");
+      events.push("grpc:ack");
       return r;
     });
 
-    expect(events).toEqual(["db:write", "mqtt:publish", "soap:ack"]);
+    expect(events).toEqual(["db:write", "mqtt:publish", "grpc:ack"]);
   });
 
   it("Ack wartet auf den Abschluss des Publish (Publish strikt vor Ack)", async () => {

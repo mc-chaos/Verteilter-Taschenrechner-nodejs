@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../src/frontend/src/app.js";
 import { createResultStore } from "../../../src/frontend/src/result-store.js";
 import type { ResultStore } from "../../../src/frontend/src/result-store.js";
-import type { SoapCalculator } from "../../../src/frontend/src/soap-calculator.js";
+import type { Calculator } from "../../../src/frontend/src/grpc-calculator.js";
 import {
   fakeHistory,
   makeResult,
@@ -22,9 +22,9 @@ afterEach(async () => {
 });
 
 async function boot(store: ResultStore = createResultStore()) {
-  const soap: SoapCalculator = { calculate: vi.fn(async () => {}) };
+  const calculator: Calculator = { calculate: vi.fn(async () => {}) };
   const server = await startServer(
-    createApp({ soap, history: fakeHistory([]), store })
+    createApp({ calculator, history: fakeHistory([]), store })
   );
   servers.push(server);
   return { server, store };

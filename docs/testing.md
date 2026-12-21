@@ -9,7 +9,7 @@ Tests prüfen die fachlichen Anforderungen und die Verträge in
 verteilte System sind:
 
 - **Unit:** Arithmetik und Eingabevalidierung.
-- **Integration:** REST-, SOAP-, Datenbank- und MQTT-Verträge.
+- **Integration:** REST-, gRPC-, Datenbank- und MQTT-Verträge.
 - **End-to-End:** Berechnung vom Browserweg bis zum asynchron empfangenen
   Ergebnis und zum Datenbankverlauf.
 
@@ -48,11 +48,11 @@ Begründung siehe [ADR-003](adr/ADR-003-centralized-tests.md).
 
 ## Vertrags- und Abnahmetests
 
-`tests/acceptance/contract.test.ts` prüft das REST-Schema, die
-Ergebnis-Payload und die WSDL-Form. `tests/acceptance/stack.test.ts` prüft
-den Cross-Test zwischen SOAP-Client und echtem Backend sowie die Abnahmekriterien
-AC-1 bis AC-8 und die Ausfallisolierung nach FR-16 gegen den echten
-Vier-Prozess-Stack.
+`tests/acceptance/contract.test.ts` prüft das REST-Schema und die
+Ergebnis-Payload. `tests/acceptance/grpc-integration.test.ts` prüft den
+gRPC-Vertrag. `tests/acceptance/stack.test.ts` prüft den Cross-Test zwischen
+gRPC-Client und echtem Backend sowie die Abnahmekriterien AC-1 bis AC-8 und
+die Ausfallisolierung nach FR-16 gegen den echten Vier-Prozess-Stack.
 
 ```bash
 npm test -- tests/acceptance/contract.test.ts

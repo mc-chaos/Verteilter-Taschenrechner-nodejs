@@ -1,7 +1,7 @@
 // Start-Verdrahtung des Frontends (TASK-15, AC #4). Die Fabrik
 // createFrontendService führt createApp, den MQTT-Subscriber und die
 // Datenbankverbindung zusammen und liefert ein startfertiges Handle
-// { app, listen, close }. Alle Abhängigkeiten (SOAP-Client, pg-Client,
+// { app, listen, close }. Alle Abhängigkeiten (gRPC-Rechner, pg-Client,
 // MQTT-Client, publicDir) werden injiziert, damit der Dienst ohne echten
 // Broker, ohne echte Datenbank und ohne echtes Backend prüfbar bleibt.
 
@@ -17,10 +17,10 @@ import { startResultSubscriber } from "./mqtt-subscriber.js";
 import type { MqttClientLike } from "./mqtt-subscriber.js";
 import { createUserResultStore } from "./result-ownership.js";
 import type { UserResultStore } from "./result-ownership.js";
-import type { SoapCalculator } from "./soap-calculator.js";
+import type { Calculator } from "./grpc-calculator.js";
 
 export interface FrontendServiceDeps {
-  soap: SoapCalculator;
+  calculator: Calculator;
   pgClient: HistoryPgClient;
   mqttClient: MqttClientLike;
   publicDir?: string;
@@ -37,12 +37,12 @@ export interface FrontendService {
 export function createFrontendService(
   deps: FrontendServiceDeps
 ): FrontendService {
-  const { soap, pgClient, mqttClient, publicDir, auth } = deps;
+  const { calculator, pgClient, mqttClient, publicDir, auth } = deps;
   const store = createResultStore();
   const userResults = deps.userResults ?? createUserResultStore();
   const history = createHistoryRepository(pgClient);
   const app = createApp({
-    soap,
+    calculator,
     history,
     store,
     userResults,

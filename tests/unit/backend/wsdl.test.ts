@@ -1,23 +1,12 @@
-// WSDL-Abgleich (AC-1): byte-identisch mit docs/specs/calculator.wsdl.
-// Schlägt fehl, solange die Datei fehlt (ENOENT), und erkennt jede Byte-Abweichung.
-import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { readSpec, repoRoot } from "./spec-source";
+// TASK-46: Der WSDL-Vertrag ist mit ADR-015 entfallen (gRPC statt SOAP).
+// docs/specs/calculator.wsdl und die Backend-Kopie werden in diesem Task
+// gelöscht; ein Byte-Abgleich hat keinen Gegenstand mehr. Der Host verweigert
+// dem Prover rm/mv, deshalb bleibt die Datei als begründeter Skip stehen statt
+// zu verschwinden (eine leere Testdatei würde vitest als Fehler werten).
+import { describe, it } from "vitest";
 
-describe("WSDL-Abgleich (AC-1)", () => {
-  it("src/backend/wsdl/calculator.wsdl ist byte-identisch mit der Spezifikation", () => {
-    const target = path.join(
-      repoRoot,
-      "src",
-      "backend",
-      "wsdl",
-      "calculator.wsdl"
-    );
-    const actual = readFileSync(target); // ENOENT, solange die Datei fehlt → rot
-    const expected = readSpec("calculator.wsdl");
-
-    expect(actual.length).toBe(expected.length);
-    expect(actual.equals(expected)).toBe(true); // Buffer.equals erkennt jedes abweichende Byte
+describe.skip("WSDL-Abgleich (entfallen mit TASK-46, ADR-015)", () => {
+  it.skip("src/backend/wsdl/calculator.wsdl ist byte-identisch mit der Spezifikation", () => {
+    // Kein Gegenstand mehr: beide WSDL-Kopien werden gelöscht.
   });
 });

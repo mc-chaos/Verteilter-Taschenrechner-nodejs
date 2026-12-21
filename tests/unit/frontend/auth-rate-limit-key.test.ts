@@ -88,7 +88,7 @@ async function boot(): Promise<{ baseUrl: string; seenKeys: string[] }> {
     },
   };
   const app = createApp({
-    soap: { calculate: async () => undefined },
+    calculator: { calculate: async () => undefined },
     history: fakeHistory([]),
     store: createResultStore(),
     auth: {

@@ -43,7 +43,7 @@ siehe [result.schema.json](specs/result.schema.json).
 | Schnittstelle | Vertrag |
 |---|---|
 | Browser ↔ Frontend | [REST](specs/rest.yaml) |
-| Frontend → Backend | [WSDL](specs/calculator.wsdl) |
+| Frontend → Backend | WSDL |
 | Backend → Mosquitto → Frontend | [MQTT](specs/mqtt.md) |
 | Backend schreibt, Frontend liest | [Datenbank](specs/database.md) |
 

@@ -1,5 +1,5 @@
-// gRPC-Client des Frontends (TASK-45, ADR-015): ersetzt den SOAP-Transport
-// für den Aufruf Frontend → Backend durch gRPC mit dem Proto-Vertrag aus
+// gRPC-Client des Frontends (TASK-45, ADR-015): Der einzige Weg vom Frontend
+// zum Backend führt über gRPC mit dem Proto-Vertrag aus
 // docs/specs/calculator.proto. Die fachliche Semantik bleibt unverändert: Der
 // Aufruf wartet ausschließlich auf die Annahmebestätigung "accepted"; das
 // Ergebnis erreicht den Browser weiterhin nur über MQTT (FR-06/FR-08).
@@ -13,17 +13,51 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
-import type { CalculationRequest } from "./soap-calculator.js";
 
-export type { CalculationRequest };
+export interface CalculationRequest {
+  requestId: string;
+  operandA: number;
+  operandB: number;
+  operator: string;
+}
 
-export interface GrpcCalculator {
+// Der Aufruf braucht nur calculate; der konkrete gRPC-Client kann zusätzlich
+// seine Verbindung schließen.
+export interface Calculator {
   calculate(request: CalculationRequest, accessToken?: string): Promise<void>;
+}
+
+export interface GrpcCalculator extends Calculator {
   close(): void;
 }
 
-// Timeout aus rest.yaml (I-2): 5000 ms, wie beim abgelösten SOAP-Client.
+// Timeout aus rest.yaml (I-2): 5000 ms. Er begrenzt den Aufruf zusätzlich zur
+// gRPC-Deadline.
 export const GRPC_TIMEOUT_MS = 5000;
+
+// Lässt eine Promise nach timeoutMs ablehnen, falls sie nicht vorher settled.
+// Die innere Promise bleibt behandelt (keine unhandled rejection), egal ob sie
+// nach dem Timeout noch auflöst oder ablehnt.
+export function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`Zeitüberschreitung nach ${timeoutMs} ms`));
+    }, timeoutMs);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
 
 const DEFAULT_GRPC_ADDRESS = "127.0.0.1:8151";
 

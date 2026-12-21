@@ -12,16 +12,19 @@ import net from "node:net";
 import fs from "node:fs";
 import path from "node:path";
 import { repoRoot } from "../unit/backend/spec-source.js";
+import { GRPC_PORT } from "../unit/backend/grpc-config.js";
 
 const execFileAsync = promisify(execFile);
 
 export const LOOPBACK = "127.0.0.1";
 export const FRONTEND_PORT = 8080;
-export const BACKEND_PORT = 8081;
+// Das Backend spricht gRPC auf Port 8151 (ADR-015); einen HTTP-Port gibt es
+// seit TASK-46 nicht mehr. Die Zahl kommt aus grpc-config.ts, damit
+// Stack-Steuerung und Vertragstests dieselbe Quelle nutzen.
+export const BACKEND_GRPC_PORT = GRPC_PORT;
+export const BACKEND_GRPC_ADDRESS = `${LOOPBACK}:${GRPC_PORT}`;
 export const MQTT_PORT = 1883;
 export const FRONTEND_URL = `http://${LOOPBACK}:${FRONTEND_PORT}`;
-export const BACKEND_URL = `http://${LOOPBACK}:${BACKEND_PORT}`;
-export const SOAP_ENDPOINT = `${BACKEND_URL}/soap/calculator`;
 export const MQTT_URL = `mqtt://${LOOPBACK}:${MQTT_PORT}`;
 export const PG_CONTAINER = "taschenrechner-pg";
 export const MQTT_CONTAINER = "taschenrechner-mosquitto";
@@ -194,7 +197,7 @@ export async function stopSupervisor(child: ChildProcess): Promise<void> {
     30000,
     "Container wurden nicht abgeräumt"
   );
-  for (const port of [FRONTEND_PORT, BACKEND_PORT, MQTT_PORT]) {
+  for (const port of [FRONTEND_PORT, BACKEND_GRPC_PORT, MQTT_PORT]) {
     await waitFor(
       async function () {
         return !(await tcpUp(port));
@@ -302,7 +305,8 @@ export async function waitHttpStatus(
 }
 
 // PostgreSQL bereit (Socket im Container), Migrationen angewendet,
-// Frontend (History 200), Backend (WSDL 200) und Broker (TCP) erreichbar.
+// Frontend (History 200), Backend (gRPC-Port offen) und Broker (TCP)
+// erreichbar.
 export async function waitStackReady(): Promise<void> {
   await waitFor(
     async function () {
@@ -317,7 +321,13 @@ export async function waitStackReady(): Promise<void> {
   );
   await migrate();
   await waitHttpStatus(`${FRONTEND_URL}/api/history`, 200, 60000);
-  await waitHttpStatus(`${SOAP_ENDPOINT}?wsdl`, 200, 60000);
+  await waitFor(
+    function () {
+      return tcpUp(BACKEND_GRPC_PORT);
+    },
+    60000,
+    "Backend-gRPC nicht bereit"
+  );
   await waitFor(
     function () {
       return tcpUp(MQTT_PORT);
