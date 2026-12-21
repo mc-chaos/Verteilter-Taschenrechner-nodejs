@@ -11,7 +11,8 @@
 
 ## Status
 
-`accepted`
+`superseded` — abgelöst durch [ADR-015](ADR-015-grpc-statt-soap.md) (gRPC
+ersetzt SOAP). Der folgende Text bleibt als historischer Stand erhalten.
 
 ## Kontext
 
