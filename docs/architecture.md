@@ -92,9 +92,10 @@ Ein Broker-Ausfall darf den Start des Frontends und die Anzeige des vorhandenen
 Verlaufs nicht verhindern. Ein Datenbankausfall darf keine erfundenen
 Verlaufseinträge erzeugen.
 
-Das System ist für lokalen Einzelbenutzerbetrieb spezifiziert. Authentifizierung,
-Nutzerkonten, personenbezogene Datenspeicherung und Audit-Logs sind nicht
-vorgesehen.
+Das System ist für lokalen Mehrbenutzerbetrieb mit verpflichtender
+Authentifizierung spezifiziert. Nutzerkonten, Sitzungen und die Zuordnung
+von Berechnungen zu Nutzern sind vorgesehen. Speicherung von IP-Adressen und
+Audit-Logs sind nicht vorgesehen.
 
 ## Architekturentscheidungen
 

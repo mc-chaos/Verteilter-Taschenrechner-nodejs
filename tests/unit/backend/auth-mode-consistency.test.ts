@@ -1,7 +1,10 @@
-// TASK-29 (Review-Befund 9), fortgeschrieben für den gRPC-Pfad (TASK-46):
-// harte AUTH_MODE-Kopplung zwischen Frontend und Backend. Ein Mismatch darf
-// nicht nur warnen, sondern muss den Start mit einer eindeutigen
-// Fehlkonfiguration abbrechen (docs/auth.md, Abschnitt "AUTH_MODE-Kopplung").
+// TASK-29 (Review-Befund 9), fortgeschrieben für den gRPC-Pfad (TASK-46)
+// und TASK-47 (Auth verpflichtend): harte AUTH_MODE-Kopplung zwischen
+// Frontend und Backend. Ein Mismatch darf nicht nur warnen, sondern muss
+// den Start mit einer eindeutigen Fehlkonfiguration abbrechen (docs/auth.md,
+// Abschnitt "AUTH_MODE-Kopplung"). Seit TASK-47 ist der Default ohne
+// AUTH_MODE "session": Ohne JWT_PUBLIC_KEY_PATH bricht der Start ab, mit
+// gesetztem Public Key läuft er an (endet hier erst am fehlenden PG-Socket).
 //
 // Geprüft wird der Start des echten Backend-Einstiegs (npx tsx
 // src/backend/src/index.ts) als Verhalten, nicht mehr die entfernte interne
@@ -62,6 +65,10 @@ function runBackend(overrides: Record<string, string>): Promise<BackendRun> {
 }
 
 const AUTH_ERROR = /AUTH_MODE|JWT_PUBLIC_KEY_PATH/;
+// Wortlaut laut Spezifikation (TASK-47, docs/auth.md): der Default-Start
+// ohne Schlüssel bricht mit genau dieser Meldung ab.
+const MISSING_KEY_ERROR =
+  "JWT_PUBLIC_KEY_PATH fehlt (AUTH_MODE=session). Schlüssel: scripts/gen-jwt-keys.sh.";
 
 describe("AUTH_MODE-Kopplung Backend (gRPC-Pfad)", () => {
   it("bricht ab, wenn das Frontend session nutzt (Public Key gesetzt), das Backend aber off ist", async () => {
@@ -73,12 +80,21 @@ describe("AUTH_MODE-Kopplung Backend (gRPC-Pfad)", () => {
     expect(run.stderr).toMatch(AUTH_ERROR);
   }, 30000);
 
-  it("bricht auch bei ungesetztem AUTH_MODE ab, wenn ein Public Key gesetzt ist", async () => {
+  it("bricht ohne AUTH_MODE (Default session) ohne JWT_PUBLIC_KEY_PATH mit der spezifizierten Meldung ab", async () => {
+    const run = await runBackend({});
+    expect(run.exitCode).not.toBe(0);
+    expect(run.stderr).toContain(MISSING_KEY_ERROR);
+  }, 30000);
+
+  it("startet ohne AUTH_MODE (Default session) mit gesetztem Public Key ohne AUTH_MODE-Fehler", async () => {
+    // Der Default mit Schlüssel ist konsistent: kein Kopplungs-Abbruch.
+    // Der Prozess endet hier am nicht vorhandenen PG-Socket — aber eben
+    // nicht mit einer AUTH_MODE-Meldung.
     const run = await runBackend({
       JWT_PUBLIC_KEY_PATH: path.join(repoRoot, "tmp", "nicht-gelesen.pem"),
     });
     expect(run.exitCode).not.toBe(0);
-    expect(run.stderr).toMatch(AUTH_ERROR);
+    expect(run.stderr).not.toMatch(AUTH_ERROR);
   }, 30000);
 
   it("bricht ab, wenn AUTH_MODE=session ohne JWT_PUBLIC_KEY_PATH läuft", async () => {

@@ -1,14 +1,16 @@
-// TASK-29 (Review-Befund 9): Gegenrichtung der AUTH_MODE-Kopplung. Läuft das
-// Backend im Session-Modus (Signal: Schlüsselmaterial ist konfiguriert), das
-// Frontend aber off, würde das Frontend keine Tokens ausstellen und das
-// Backend jede Rechnung ablehnen. Deshalb bricht das Frontend bei dieser
-// Fehlkonfiguration ab, statt stillschweigend ohne Auth zu starten.
+// TASK-29 (Review-Befund 9), fortgeschrieben für TASK-47 (Auth verpflichtend):
+// Gegenrichtung der AUTH_MODE-Kopplung. Läuft das Backend im Session-Modus
+// (Signal: Schlüsselmaterial ist konfiguriert), das Frontend aber off, würde
+// das Frontend keine Tokens ausstellen und das Backend jede Rechnung ablehnen.
+// Deshalb bricht das Frontend bei dieser Fehlkonfiguration ab, statt
+// stillschweigend ohne Auth zu starten.
 //
 // Vertrag für die Implementierung: src/frontend/src/bootstrap.ts exportiert
 //   resolveFrontendAuthMode(env: NodeJS.ProcessEnv): "session" | "off"
-// Es liefert "session" bei AUTH_MODE=session, "off" ohne Signal und wirft bei
-// AUTH_MODE=off mit gesetztem JWT_KEY_DIR, JWT_SIGNING_KEY_PATH oder
-// JWT_PUBLIC_KEY_PATH.
+// Es liefert "session" bei AUTH_MODE=session und seit TASK-47 auch ohne
+// AUTH_MODE (Default session). "off" gibt es nur noch explizit per
+// AUTH_MODE=off; mit gesetztem JWT_KEY_DIR, JWT_SIGNING_KEY_PATH oder
+// JWT_PUBLIC_KEY_PATH wirft es dann weiterhin.
 import { describe, expect, it } from "vitest";
 import { resolveFrontendAuthMode } from "../../../src/frontend/src/bootstrap.js";
 
@@ -45,8 +47,18 @@ describe("AUTH_MODE-Kopplung Frontend", () => {
     expect(resolveFrontendAuthMode({ AUTH_MODE: "session" })).toBe("session");
   });
 
-  it("bleibt ohne Signal off", () => {
-    expect(resolveFrontendAuthMode({})).toBe("off");
+  it("liefert ohne AUTH_MODE den Default session (TASK-47)", () => {
+    expect(resolveFrontendAuthMode({})).toBe("session");
+  });
+
+  it("liefert ohne AUTH_MODE auch mit konfigurierten Schlüsseln session (kein Mismatch)", () => {
+    expect(
+      resolveFrontendAuthMode({
+        JWT_KEY_DIR: "/nicht/gelesen/jwt-keys",
+        JWT_SIGNING_KEY_PATH: "/nicht/gelesen/jwt-signing.key",
+        JWT_PUBLIC_KEY_PATH: "/nicht/gelesen/jwt-public.pem",
+      })
+    ).toBe("session");
   });
 
   it("wertet leere Schlüsselvariablen nicht als gesetzt", () => {

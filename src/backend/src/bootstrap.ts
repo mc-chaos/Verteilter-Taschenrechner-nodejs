@@ -131,7 +131,7 @@ function requireLoopbackUrl(value: string): string {
 // sichtbar wird und nicht hinter einem DB-Fehler verschwindet. Nur nicht-leere
 // Variablen zählen; der Off-Modus ohne Schlüsselvariablen bleibt gültig.
 export function assertBackendAuthMode(env: NodeJS.ProcessEnv): void {
-  const mode = env["AUTH_MODE"] ?? "off";
+  const mode = env["AUTH_MODE"] ?? "session";
   const publicKeyPath = env["JWT_PUBLIC_KEY_PATH"];
   if (mode !== "session") {
     if (publicKeyPath !== undefined && publicKeyPath !== "") {

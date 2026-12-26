@@ -339,7 +339,7 @@ paths:
         Authenticates a user and sets two cookies: `session` (HttpOnly,
         SameSite=Lax, Path=/, Secure only when configured) and `csrf`.
         The Origin header is checked in addition. Only mounted with
-        AUTH_MODE=session; with AUTH_MODE=off (default) the route answers 404
+        AUTH_MODE=session; with AUTH_MODE=off the route answers 404
         and the previous single-user behaviour is unchanged (ADR-012).
       requestBody:
         required: true
@@ -381,7 +381,8 @@ paths:
                 origin:
                   value: { error: { code: "ORIGIN_FORBIDDEN" } }
         "404":
-          description: AUTH_MODE=off (default) — the auth routes are not mounted (ADR-012).
+          description: >-
+            AUTH_MODE=off — the auth routes are not mounted (ADR-017).
         "429":
           description: Too many failed attempts from this client (rate limit).
           content:
@@ -431,7 +432,8 @@ paths:
                 csrf:
                   value: { error: { code: "CSRF_INVALID" } }
         "404":
-          description: AUTH_MODE=off (default) — the auth routes are not mounted (ADR-012).
+          description: >-
+            AUTH_MODE=off — the auth routes are not mounted (ADR-017).
   /api/session:
     get:
       operationId: readSession
@@ -459,7 +461,8 @@ paths:
                 noSession:
                   value: { error: { code: "UNAUTHORIZED" } }
         "404":
-          description: AUTH_MODE=off (default) — the auth routes are not mounted (ADR-012).
+          description: >-
+            AUTH_MODE=off — the auth routes are not mounted (ADR-017).
   /auth/jwks:
     get:
       operationId: readJwks
