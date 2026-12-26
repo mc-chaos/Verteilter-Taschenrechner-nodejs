@@ -24,6 +24,8 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-51:** WebUI und Frontend-HTTP auf Port 8150 im Projektblock
+  8150-8159 festgelegt (ADR-016).
 - **TASK-42:** SOAP als Vertrag zwischen Frontend und Backend durch gRPC
   abgelöst: ADR-015 angenommen, ADR-005 auf `superseded` gesetzt und der
   Proto-Vertrag `docs/specs/calculator.proto` ergänzt (Backend-gRPC-Port

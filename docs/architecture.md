@@ -56,14 +56,14 @@ liegen unter `scripts/`.
 
 PostgreSQL bleibt über Unix-Socket mit Trust-Authentifizierung ohne Passwort
 angebunden. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
-gebunden. Der Frontend-Dienst verwendet Port 8080; der SOAP-Endpoint lauscht
+gebunden. Der Frontend-Dienst verwendet Port 8150; der SOAP-Endpoint lauscht
 auf Port 8081 unter `/soap/calculator`. Die Containerisierung der
 Infrastrukturdienste verändert keine Schnittstellenverträge.
 
 Der Laufzeit-Supervisor in `scripts/run.sh` startet PostgreSQL und Mosquitto
 sowie die beiden `index.ts`-Einstiegspunkte. Bei direkter Ausführung rufen
 diese ihre Bootstrap-Module auf: Das Backend startet SOAP auf Port 8081 unter
-`/soap/calculator`; das Frontend startet REST und die WebUI auf Port 8080.
+`/soap/calculator`; das Frontend startet REST und die WebUI auf Port 8150.
 PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung angesprochen.
 Der MQTT-Broker und die ausgehende SOAP-Verbindung sind auf Loopback begrenzt.
 Die Bootstraps lesen `BACKEND_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,

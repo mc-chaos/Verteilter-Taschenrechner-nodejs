@@ -11,7 +11,7 @@ Version `0.1.0`.
 
 `run.sh` startet PostgreSQL und Mosquitto sowie die Backend- und
 Frontend-Dienste. Das Backend stellt den gRPC-Dienst auf Port 8151 bereit;
-das Frontend stellt auf Port 8080 die WebUI aus `src/frontend/public` und die
+das Frontend stellt auf Port 8150 die WebUI aus `src/frontend/public` und die
 REST-Schnittstelle bereit. Die Tests gegen den echten Stack und ihre
 Ergebnisse sind im [TASK-7-Nachweis](docs/nachweise/TASK-7.md) festgehalten.
 Anforderungen und Akzeptanzkriterien:
@@ -28,7 +28,7 @@ Anforderungen und Akzeptanzkriterien:
   Passwort.
 - Mosquitto wird ausschließlich an die IPv4-Loopback-Adresse und Port 1883
   gebunden.
-- Backend-gRPC: Port 8151; Frontend-HTTP-Port: 8080.
+- Backend-gRPC: Port 8151; Frontend-HTTP-Port: 8150.
 
 Die Gründe für Abweichungen zur Referenz sind in
 [docs/adr/](docs/adr/README.md) dokumentiert.

@@ -29,6 +29,7 @@ thematischen Dokumente.
 | [ADR-013](adr/ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) |
 | [ADR-014](adr/ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) |
 | [ADR-015](adr/ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag |
+| [ADR-016](adr/ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock |
 
 ## Schnittstellenverträge
 

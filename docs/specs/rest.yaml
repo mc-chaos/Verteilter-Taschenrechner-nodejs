@@ -73,13 +73,13 @@ info:
        FR-14 holds in every variant.
 
     Provisional parameters (decided by a project ADR, REQUIREMENTS §11):
-    port 8080 (§8.2 proposal, item 3). Exact German UI strings and operator
+     port 8150 (§8.2 proposal, item 3). Exact German UI strings and operator
     display symbols (REQUIREMENTS chapter "Explizit nicht festgelegt"). Error `code`/`reason` values below are
     machine-readable contract constants; the UI maps them to German messages.
   contact:
     name: Architekt (agent role)
 servers:
-  - url: http://127.0.0.1:8080
+  - url: http://127.0.0.1:8150
     description: >-
       Provisional port from REQUIREMENTS §8.2 (proposal, [A]); final value by
       a project ADR (REQUIREMENTS §11 item 3). Localhost only (NFR-06).

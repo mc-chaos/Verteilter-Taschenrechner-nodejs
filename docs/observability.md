@@ -23,7 +23,7 @@ Die Betriebswerkzeuge unter `scripts/` sind `doctor.sh`, `setup.sh`,
 `db-migrate.sh`, `run.sh`, `smoke-runtime.sh` und `clean-tmp.sh`. `setup.sh`
 startet PostgreSQL und Mosquitto und wendet Migrationen an; `run.sh` startet
 die Container und die Frontend- und Backend-Dienste. Das Frontend läuft auf
-Port 8080, das Backend stellt den gRPC-Dienst auf Port 8151 bereit.
+Port 8150, das Backend stellt den gRPC-Dienst auf Port 8151 bereit.
 PostgreSQL und Mosquitto werden als rootless Podman-Container betrieben.
 Details und Stack-Nachweise stehen in der
 [Projektübersicht](PROJECT.md) und im [TASK-7-Nachweis](nachweise/TASK-7.md).

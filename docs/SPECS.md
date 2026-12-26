@@ -49,7 +49,7 @@ gRPC ist dagegen ein Vertragswechsel und in
   in rootless Podman-Containern.
 - PostgreSQL-Vertrag: Unix-Socket, Trust-Authentifizierung, kein Passwort.
 - Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883 gebunden.
-- Frontend-HTTP-Port: 8080. Backend-gRPC-Port: 8151 (Projektblock
+- Frontend-HTTP-Port: 8150. Backend-gRPC-Port: 8151 (Projektblock
   8150-8159, [ADR-015](adr/ADR-015-grpc-statt-soap.md)).
 
 Die Betriebsskripte liegen unter `scripts/`: `doctor.sh` prüft die Umgebung,
@@ -58,7 +58,7 @@ Migrationen an, `run.sh` startet den Supervisor und `smoke-runtime.sh` prüft
 den PostgreSQL- und MQTT-Laufzeitweg. `clean-tmp.sh` zeigt veraltete
 Scratch-Einträge an. `run.sh` startet außerdem die beiden Anwendungsdienste:
 das Backend mit dem gRPC-Dienst auf Port 8151 und das Frontend mit WebUI auf
-Port 8080 (Umstellung von SOAP auf gRPC in M2, TASK-44/TASK-45). Die
+Port 8150 (Umstellung von SOAP auf gRPC in M2, TASK-44/TASK-45). Die
 produktive Verdrahtung und Tests gegen den echten Stack sind im
 [TASK-7-Nachweis](nachweise/TASK-7.md) belegt. Details zu `clean-tmp.sh`
 stehen unter [Observability](observability.md).
