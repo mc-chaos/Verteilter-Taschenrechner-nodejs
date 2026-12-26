@@ -77,8 +77,12 @@ festgelegt.
 
 PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung ohne Passwort
 erreicht. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
-gebunden. Die Anwendungen laufen als Host-Prozesse. Frontend-HTTP verwendet
-Port 8150; der gRPC-Dienst des Backends verwendet Port 8151.
+gebunden. Die Anwendungen laufen als Host-Prozesse. Das Frontend verwendet
+HTTPS auf Port 8150; der gRPC-Dienst des Backends verwendet Port 8151.
+Für die Entwicklung erzeugt das Setup ein selbstsigniertes Zertifikat unter
+`config/tls/`; im Betrieb werden Zertifikat und Schlüssel über
+`TLS_CERT_PATH` und `TLS_KEY_PATH` angegeben
+([ADR-018](adr/ADR-018-https-tls-webui.md)).
 Begründungen siehe [ADRs](adr/README.md).
 
 Die Betriebswerkzeuge sind `scripts/doctor.sh`, `scripts/setup.sh`,
@@ -87,8 +91,8 @@ Die Betriebswerkzeuge sind `scripts/doctor.sh`, `scripts/setup.sh`,
 Migrationen an. `run.sh` startet PostgreSQL über den Unix-Socket mit
 Trust-Authentifizierung und Mosquitto auf Loopback. Anschließend startet es
 die beiden Node.js-Dienste: Das Backend stellt den gRPC-Dienst auf Port 8151
-bereit; das Frontend stellt auf Port 8150 REST und die
-WebUI aus `src/frontend/public` bereit. `clean-tmp.sh` zeigt Scratch-Einträge
+bereit; das Frontend stellt REST und die WebUI über HTTPS auf Port 8150 bereit.
+`clean-tmp.sh` zeigt Scratch-Einträge
 älter als 60 Minuten an und löscht sie nur mit `--apply`; Einzelheiten und
 Sicherheitsgrenzen stehen unter [Observability](observability.md).
 

@@ -79,7 +79,7 @@ info:
   contact:
     name: Architekt (agent role)
 servers:
-  - url: http://127.0.0.1:8150
+  - url: https://localhost:8150
     description: >-
       Provisional port from REQUIREMENTS §8.2 (proposal, [A]); final value by
       a project ADR (REQUIREMENTS §11 item 3). Localhost only (NFR-06).

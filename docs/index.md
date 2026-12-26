@@ -31,6 +31,7 @@ thematischen Dokumente.
 | [ADR-015](adr/ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag |
 | [ADR-016](adr/ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock |
 | [ADR-017](adr/ADR-017-auth-verpflichtend.md) | Verpflichtende Auth |
+| [ADR-018](adr/ADR-018-https-tls-webui.md) | HTTPS/TLS für die WebUI |
 
 ## Schnittstellenverträge
 

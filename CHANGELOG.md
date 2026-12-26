@@ -25,6 +25,8 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-52:** WebUI und Frontend-REST werden auf HTTPS mit Port 8150
+  festgelegt; ADR-018 dokumentiert Zertifikate für Entwicklung und Betrieb.
 - **TASK-47:** `AUTH_MODE=session` als Default und verpflichtende
   Authentifizierung festgelegt (ADR-017); ADR-012 ist durch ADR-017
   superseded.

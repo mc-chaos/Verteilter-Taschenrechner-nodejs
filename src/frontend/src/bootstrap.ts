@@ -65,6 +65,54 @@ function defaultKeyDir(): string {
   }
 }
 
+// TLS-Zertifikatsablage (gitignored): standardmäßig config/tls unter der
+// Haupt-Git-Wurzel, damit Haupt-Checkout und Worktrees dasselbe Zertifikat
+// sehen. TLS_CERT_PATH bzw. TLS_KEY_PATH überschreiben die Defaults.
+function defaultTlsDir(): string {
+  try {
+    const commonDir = execFileSync("git", ["rev-parse", "--git-common-dir"], {
+      encoding: "utf8",
+    }).trim();
+    const mainRoot = commonDir.startsWith(path.sep)
+      ? path.dirname(commonDir)
+      : path.resolve(process.cwd(), path.dirname(commonDir));
+    return path.join(mainRoot, "config", "tls");
+  } catch {
+    return path.join(process.cwd(), "config", "tls");
+  }
+}
+
+// TASK-52: Die WebUI ist ausschließlich über HTTPS erreichbar. Zertifikat und
+// Schlüssel werden aus TLS_CERT_PATH/TLS_KEY_PATH geladen (Defaults: cert-
+// bzw. key-Datei unter config/tls der Haupt-Git-Wurzel). Fehlen die Dateien,
+// bricht der Start mit einem Hinweis auf scripts/gen-tls-cert.sh ab — im Stil
+// der JWT-Schlüssel-Fehler.
+function loadTlsMaterial(): { key: Buffer; cert: Buffer } {
+  const tlsDir = defaultTlsDir();
+  const certPath =
+    process.env["TLS_CERT_PATH"] ?? path.join(tlsDir, "cert.pem");
+  const keyPath = process.env["TLS_KEY_PATH"] ?? path.join(tlsDir, "key.pem");
+  let key: Buffer;
+  try {
+    key = readFileSync(keyPath);
+  } catch {
+    throw new Error(
+      `TLS_KEY_PATH=${keyPath} fehlt oder ist nicht lesbar. ` +
+        "Zertifikat: scripts/gen-tls-cert.sh."
+    );
+  }
+  let cert: Buffer;
+  try {
+    cert = readFileSync(certPath);
+  } catch {
+    throw new Error(
+      `TLS_CERT_PATH=${certPath} fehlt oder ist nicht lesbar. ` +
+        "Zertifikat: scripts/gen-tls-cert.sh."
+    );
+  }
+  return { key, cert };
+}
+
 function envInt(name: string, fallback: number): number {
   const raw = process.env[name];
   if (raw === undefined || raw === "") {
@@ -324,6 +372,10 @@ export async function bootstrap(): Promise<void> {
     process.env["BACKEND_GRPC_ADDRESS"] ?? DEFAULT_BACKEND_GRPC_ADDRESS
   );
 
+  // TASK-52: TLS-Material wird VOR dem Erzeugen eines Clients geladen, damit
+  // ein Abbruch keinen halb gestarteten Zustand hinterlässt.
+  const tls = loadTlsMaterial();
+
   const pgClient = new Client({
     host: pgHost,
     port: pgPort,
@@ -383,6 +435,7 @@ export async function bootstrap(): Promise<void> {
     pgClient: historyClient,
     mqttClient,
     publicDir: PUBLIC_DIR,
+    tls,
     ...(authWiring === undefined
       ? {}
       : { auth: authWiring.auth, userResults: authWiring.userResults }),
@@ -429,5 +482,5 @@ export async function bootstrap(): Promise<void> {
   process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 
-  console.log(`Frontend lauscht auf http://${host}:${port}`);
+  console.log(`Frontend lauscht auf https://${host}:${port}`);
 }

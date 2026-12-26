@@ -7,6 +7,10 @@ vorgesehene Default. Ohne Anmeldung ist kein Rechnerzugriff möglich.
 `AUTH_MODE=off` bleibt ein ausdrücklich zu setzender Ausnahmemodus für
 Entwicklung und Tests. Die Entscheidung steht in
 [ADR-017](adr/ADR-017-auth-verpflichtend.md).
+Die WebUI und ihre REST-Schnittstelle verwenden HTTPS auf Port 8150. Das
+Entwicklungszertifikat ist selbstsigniert; für den Betrieb werden Zertifikat
+und Schlüssel über `TLS_CERT_PATH` und `TLS_KEY_PATH` angegeben
+([ADR-018](adr/ADR-018-https-tls-webui.md)).
 
 ## 1. Zweck und Modi
 
@@ -158,6 +162,9 @@ Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
 | `JWT_KEY_DIR` | — |
 | `SEED_ADMIN_USERNAME` | — |
 | `SEED_ADMIN_PASSWORD` | — |
+
+`JWT_ISSUER` bleibt trotz HTTPS unverändert: Der Wert ist ein Token-Identifier
+und legt nicht das Transportprotokoll der WebUI fest.
 
 ## 10. Sicherheitsgrenzen
 
