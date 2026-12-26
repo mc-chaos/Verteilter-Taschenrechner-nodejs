@@ -121,7 +121,20 @@ export function createCalculateHandler(
       throw new ServerFault("Datenbank-Write fehlgeschlagen");
     }
 
-    const payload = JSON.stringify({ seq, ...record });
+    // Der MQTT-Payload folgt exakt result.schema.json
+    // (additionalProperties: false): nur seq, requestId, operandA, operandB,
+    // operator, result und timestamp. userId gehört ausschließlich in den
+    // DB-Record (calculation.user_id, ADR-013); ein zusätzliches Feld ließe
+    // den Frontend-Subscriber das Ergebnis verwerfen.
+    const payload = JSON.stringify({
+      seq,
+      requestId: record.requestId,
+      operandA: record.operandA,
+      operandB: record.operandB,
+      operator: record.operator,
+      result: record.result,
+      timestamp: record.timestamp,
+    });
     try {
       await mqtt.publish(TOPIC, payload, { qos: 1, retain: false });
     } catch {

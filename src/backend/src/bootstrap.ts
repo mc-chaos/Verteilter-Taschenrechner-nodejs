@@ -4,10 +4,13 @@
 // Loopback-Adresse des Brokers. SIGINT/SIGTERM schließen alle Verbindungen
 // und beenden den Prozess, damit keine hängenden Verbindungen zurückbleiben.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
 import mqtt from "mqtt";
 import { createGrpcServer } from "./grpc-server.js";
+import { verifyJwt } from "./auth-verify.js";
+import { parseUserId } from "./index.js";
 import type {
   CalculateHandlerDeps,
   CalculationRecord,
@@ -32,6 +35,9 @@ const INSERT_CALCULATION_USER_SQL =
 const LOOPBACK = "127.0.0.1";
 // gRPC-Port des Backends (ADR-015, Projektblock 8150-8159).
 const DEFAULT_BACKEND_GRPC_PORT = 8151;
+// Frontend-Port als Issuer-Default des Access-Tokens (muss zum Frontend
+// passen: http://localhost:<FRONTEND_PORT>, docs/auth.md, ADR-013).
+const DEFAULT_FRONTEND_PORT = 8150;
 const DEFAULT_PGPORT = 55432;
 const DEFAULT_PGUSER = "postgres";
 const DEFAULT_PGDATABASE = "taschenrechner";
@@ -150,9 +156,52 @@ export function assertBackendAuthMode(env: NodeJS.ProcessEnv): void {
   }
 }
 
+// AUTH_MODE=session: baut die auth-Option für createGrpcServer aus den
+// JWT-Env-Variablen (ADR-013/ADR-017). Der Public Key stammt aus
+// JWT_PUBLIC_KEY_PATH (Pflicht; assertBackendAuthMode hat die Variable bereits
+// geprüft). Die Defaults für Issuer/Audience/kid/TTL müssen zum Frontend
+// passen (docs/auth.md): Issuer http://localhost:<FRONTEND_PORT>, Audience
+// "backend". verifyToken wirft bei ungültigen Tokens; grpc-server.ts mappt das
+// auf UNAUTHENTICATED. Im Off-Modus bleibt die Option weg (anonym).
+function buildGrpcAuth():
+  { verifyToken: (token: string) => number } | undefined {
+  if ((process.env["AUTH_MODE"] ?? "session") !== "session") {
+    return undefined;
+  }
+  const publicKeyPath = process.env["JWT_PUBLIC_KEY_PATH"];
+  if (publicKeyPath === undefined || publicKeyPath === "") {
+    // assertBackendAuthMode hat diesen Fall bereits abgefangen; hier nur für
+    // die Typverengung und als zweite Sicherheitsschranke.
+    throw new Error(
+      "JWT_PUBLIC_KEY_PATH fehlt (AUTH_MODE=session). Schlüssel: scripts/gen-jwt-keys.sh."
+    );
+  }
+  const publicKey = readFileSync(publicKeyPath, "utf8");
+  const issuer =
+    process.env["JWT_ISSUER"] ??
+    `http://localhost:${envInt("FRONTEND_PORT", DEFAULT_FRONTEND_PORT)}`;
+  const audience = "backend";
+  const kid = process.env["JWT_KID"] ?? "default";
+  const maxLifetimeSeconds = envInt("JWT_TTL_SECONDS", 60);
+
+  return {
+    verifyToken: (token: string) =>
+      parseUserId(
+        verifyJwt(token, {
+          publicKey,
+          issuer,
+          audience,
+          kid,
+          maxLifetimeSeconds,
+        }).sub
+      ),
+  };
+}
+
 export async function bootstrap(): Promise<void> {
   assertBackendAuthMode(process.env);
   rejectPgPasswordEnv();
+  const auth = buildGrpcAuth();
 
   const host = LOOPBACK;
   const grpcPort = envInt("BACKEND_GRPC_PORT", DEFAULT_BACKEND_GRPC_PORT);
@@ -222,7 +271,11 @@ export async function bootstrap(): Promise<void> {
     now: () => new Date(),
   };
 
-  const grpcHandle = await createGrpcServer({ port: grpcPort, deps });
+  const grpcHandle = await createGrpcServer({
+    port: grpcPort,
+    deps,
+    ...(auth === undefined ? {} : { auth }),
+  });
 
   let shuttingDown = false;
   const shutdown = (signal: string): void => {
