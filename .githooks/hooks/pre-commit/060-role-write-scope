@@ -16,7 +16,7 @@
 # enthalten in diesem Moment die Vorgänger-Nachricht und wären eine
 # unzuverlässige, falsche Rolle — beide Rückfälle sind deshalb entfernt.
 #
-# `Role: orchestrator` darf genau eine Datei schreiben: `AGENTS.md`.
+# `Role: orchestrator` darf `AGENTS.md` und `backlog/**` schreiben.
 #
 # Ohne Rolle wird der Commit abgelehnt, sobald das Projekt `backlog/`
 # besitzt. Davor gilt die Pre-Projekt-Ausnahme.
@@ -81,6 +81,9 @@ path_allowed() {
   case "$role" in
   orchestrator)
     [ "$file" = "AGENTS.md" ] && return 0
+    case "$file" in
+      backlog/*) return 0 ;;
+    esac
     ;;
   governance)
     case "$file" in
