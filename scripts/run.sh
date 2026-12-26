@@ -24,7 +24,7 @@ port_in_use() {
   (echo >/dev/tcp/"$1"/"$2") >/dev/null 2>&1
 }
 
-# Ein belegter Port 8080 ist startfatal.
+# Ein belegter Frontend-Port ($FRONTEND_PORT) ist startfatal.
 if port_in_use "$LOOPBACK" "$FRONTEND_PORT"; then
   die "Port $FRONTEND_PORT (FRONTEND_PORT) ist bereits belegt — Start abgebrochen."
 fi

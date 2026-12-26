@@ -42,6 +42,7 @@ Jeder Record enthält:
 | [ADR-013](ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) | accepted |
 | [ADR-014](ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) | accepted |
 | [ADR-015](ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag | accepted |
+| [ADR-016](ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock | accepted |
 
 ## Vorlage
 

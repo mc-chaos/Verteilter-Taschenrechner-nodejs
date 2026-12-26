@@ -25,7 +25,7 @@ unset _main_root _common_dir
 LOOPBACK="${LOOPBACK:-127.0.0.1}"
 
 # --- Umgebungsvariablen (Namen, keine Geheimnisse) mit Standardwerten --------
-FRONTEND_PORT="${FRONTEND_PORT:-8080}"
+FRONTEND_PORT="${FRONTEND_PORT:-8150}"
 # gRPC-Port des Backends (ADR-015, Projektblock 8150-8159). Die Adresse ist
 # host:port und wird vom Frontend als Verbindungsziel gelesen.
 BACKEND_GRPC_PORT="${BACKEND_GRPC_PORT:-8151}"

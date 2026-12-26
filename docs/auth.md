@@ -147,7 +147,7 @@ Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
 | `AUTH_MODE` | `off` |
 | `SESSION_TTL_MINUTES` | `480` |
 | `SESSION_COOKIE_SECURE` | `false` |
-| `JWT_ISSUER` | `http://localhost:8080` |
+| `JWT_ISSUER` | `http://localhost:8150` |
 | `JWT_TTL_SECONDS` | `60` |
 | `JWT_SIGNING_KEY_PATH` | — |
 | `JWT_PUBLIC_KEY_PATH` | — |
