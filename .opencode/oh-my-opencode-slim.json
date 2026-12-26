@@ -905,7 +905,9 @@
           "*git ls-files*": "allow",
           "*backlog task list*": "allow",
           "*backlog task view*": "allow",
-          "*backlog milestone list*": "allow"
+          "*backlog milestone list*": "allow",
+          "backlog *": "allow",
+          "*backlog.sh*": "allow"
         },
         "shell": {
           "*": "deny",
@@ -920,7 +922,9 @@
           "*git ls-files*": "allow",
           "*backlog task list*": "allow",
           "*backlog task view*": "allow",
-          "*backlog milestone list*": "allow"
+          "*backlog milestone list*": "allow",
+          "backlog *": "allow",
+          "*backlog.sh*": "allow"
         }
       },
       "skills_add": [
