@@ -3,11 +3,12 @@
 // Stack (PostgreSQL, Mosquitto, Backend, Frontend), gesteuert über die
 // Projekt-Skripte (scripts/run.sh, scripts/db-migrate.sh, scripts/lib.sh).
 //
-// Öffentliche Schnittstellen only: HTTP gegen den Frontend-Dienst, die
-// echte WebUI (public/app.js) mit echtem fetch und echten Timern, MQTT
-// gegen den Broker, gRPC gegen den Backend-Port 8151 (ADR-015). SQL gegen
-// die Datenbank nur, wo ein AC es verlangt (AC-3: kein Eintrag, AC-8:
-// Eintrag trotz Broker-Ausfall) und für das Cleanup der eigenen Testdaten.
+// Öffentliche Schnittstellen only: HTTPS gegen den Frontend-Dienst
+// (TASK-52, ADR-018 — die WebUI ist nur über HTTPS erreichbar), die echte
+// WebUI (public/app.js) mit echtem fetch und echten Timern, MQTT gegen den
+// Broker, gRPC gegen den Backend-Port 8151 (ADR-015). SQL gegen die
+// Datenbank nur, wo ein AC es verlangt (AC-3: kein Eintrag, AC-8: Eintrag
+// trotz Broker-Ausfall) und für das Cleanup der eigenen Testdaten.
 //
 // Reproduzierbarkeit (AC #4): beforeAll startet den Stack frisch,
 // afterAll entfernt NUR die eigenen Zeilen (seq > baseline) und räumt
@@ -903,4 +904,38 @@ describe("Abnahmetests AC-1 bis AC-8 gegen den echten Stack", function () {
       ui.dispose();
     }
   }, 180000);
+});
+
+// --- TASK-52: WebUI ausschließlich über HTTPS erreichbar (ADR-018) ---------
+describe("TASK-52: WebUI nur über HTTPS erreichbar", function () {
+  it("GET /api/history liefert über HTTPS 200; derselbe Aufruf über HTTP scheitert", async function () {
+    // Ein Klartext-HTTP-Dienst könnte den TLS-Handshake nicht beantworten:
+    // Dieser Aufruf kann nur gegen einen echten HTTPS-Dienst erfolgreich
+    // sein (selbstsigniertes Zertifikat; die Prüfung ist nur im Testprozess
+    // deaktiviert, siehe stack-control.ts).
+    const res = await fetch(`${FRONTEND_URL}/api/history`, {
+      signal: AbortSignal.timeout(5000),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as HistoryPage;
+    expect(Array.isArray(body.entries)).toBe(true);
+
+    // Gegenprobe: derselbe Pfad über Klartext-HTTP darf keinen Erfolg
+    // liefern — Verbindungsfehler oder kein HTTP-200.
+    let plainStatus: number | null = null;
+    let plainError: unknown = null;
+    try {
+      const plain = await fetch(
+        `http://${LOOPBACK}:${FRONTEND_PORT}/api/history`,
+        { signal: AbortSignal.timeout(5000) }
+      );
+      plainStatus = plain.status;
+    } catch (err) {
+      plainError = err;
+    }
+    expect(
+      plainError !== null || plainStatus !== 200,
+      `HTTP-Aufruf hätte scheitern müssen (Status: ${String(plainStatus)}, Fehler: ${String(plainError)})`
+    ).toBe(true);
+  }, 15000);
 });

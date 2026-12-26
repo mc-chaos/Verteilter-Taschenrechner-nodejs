@@ -5,7 +5,11 @@
 // den run.sh benutzt (npx tsx <entry>). SQL nur über psql im Container
 // (Unix-Socket, Trust-Auth, wie scripts/lib.sh psql_in_container).
 // Alle Laufzeitdaten und Logs bleiben unter der Git-Wurzel (tmp/).
-import { spawn, execFile } from "node:child_process";
+//
+// TASK-52 (ADR-018): Das Frontend lauscht ausschließlich per HTTPS. Die
+// Stack-Steuerung erzeugt das selbstsignierte Zertifikat vor dem Start über
+// scripts/gen-tls-cert.sh und spricht den Dienst über https:// an.
+import { spawn, execFile, execFileSync } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { promisify } from "node:util";
 import net from "node:net";
@@ -16,6 +20,12 @@ import { GRPC_PORT } from "../unit/backend/grpc-config.js";
 
 const execFileAsync = promisify(execFile);
 
+// TASK-52, NUR für die Tests: Das Stack-Zertifikat ist selbstsigniert und
+// würde von Node-fetch (undici) sonst abgelehnt. Die Zertifikatsprüfung wird
+// deshalb ausschließlich im Testprozess deaktiviert — Produktivcode und
+// Betriebsskripte setzen diese Variable nie.
+process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
+
 export const LOOPBACK = "127.0.0.1";
 export const FRONTEND_PORT = 8150;
 // Das Backend spricht gRPC auf Port 8151 (ADR-015); einen HTTP-Port gibt es
@@ -24,13 +34,23 @@ export const FRONTEND_PORT = 8150;
 export const BACKEND_GRPC_PORT = GRPC_PORT;
 export const BACKEND_GRPC_ADDRESS = `${LOOPBACK}:${GRPC_PORT}`;
 export const MQTT_PORT = 1883;
-export const FRONTEND_URL = `http://${LOOPBACK}:${FRONTEND_PORT}`;
+// TASK-52 (ADR-018): Die WebUI ist ausschließlich über HTTPS erreichbar.
+export const FRONTEND_URL = `https://${LOOPBACK}:${FRONTEND_PORT}`;
 export const MQTT_URL = `mqtt://${LOOPBACK}:${MQTT_PORT}`;
 export const PG_CONTAINER = "taschenrechner-pg";
 export const MQTT_CONTAINER = "taschenrechner-mosquitto";
 export const BACKEND_ENTRY = "src/backend/src/index.ts";
 export const FRONTEND_ENTRY = "src/frontend/src/index.ts";
 export const RESULT_TOPIC = "taschenrechner/result";
+
+// TASK-52: Zertifikat und Schlüssel liegen unter config/tls der Git-Wurzel
+// (gitignored, wird zur Laufzeit erzeugt). Die Pfade werden explizit gesetzt,
+// damit Worktree- und Haupt-Checkout-Läufe dasselbe Material nutzen: der
+// Bootstrap-Default nimmt die Haupt-Git-Wurzel, das Erzeugungsskript legt
+// relativ zu seiner eigenen Position ab.
+const TLS_DIR = path.join(repoRoot, "config", "tls");
+const TLS_CERT_PATH = path.join(TLS_DIR, "cert.pem");
+const TLS_KEY_PATH = path.join(TLS_DIR, "key.pem");
 
 const LOG_DIR = path.join(repoRoot, "tmp", "acceptance");
 
@@ -174,14 +194,36 @@ export async function pinnedImages(): Promise<string[]> {
 // (tests/unit/*/auth-mode-consistency.test.ts). Die Umgebung des Vitest-
 // Prozesses selbst bleibt unverändert — nichts zu restaurieren.
 function stackEnv(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process["env"], AUTH_MODE: "off" };
+  const env: NodeJS.ProcessEnv = {
+    ...process["env"],
+    AUTH_MODE: "off",
+    // TASK-52: geerbte TLS_*-Werte überschreiben — Supervisor und selbst
+    // gestartete Dienste nutzen genau das von ensureTlsCert() erzeugte
+    // Material, unabhängig von der Umgebung des Aufrufers.
+    TLS_CERT_PATH,
+    TLS_KEY_PATH,
+  };
   for (const key of Object.keys(env)) {
     if (key.startsWith("JWT_")) delete env[key];
   }
   return env;
 }
 
+// TASK-52: Erzeugt das selbstsignierte TLS-Zertifikat, falls es fehlt
+// (scripts/gen-tls-cert.sh überschreibt Vorhandenes nie). TLS_DIR wird
+// explizit gesetzt, damit ein geerbter Wert das Material nicht woanders
+// ablegt. Scheitert das Skript (Exit != 0), wirft execFileSync und der
+// Stack-Start bricht ab, statt ohne Zertifikat loszulaufen.
+export function ensureTlsCert(): void {
+  execFileSync("bash", ["scripts/gen-tls-cert.sh"], {
+    cwd: repoRoot,
+    env: { ...process["env"], TLS_DIR },
+    timeout: 60000,
+  });
+}
+
 export function startSupervisor(): ChildProcess {
+  ensureTlsCert();
   const fd = openLog("run");
   const child = spawn("bash", ["scripts/run.sh"], {
     cwd: repoRoot,
