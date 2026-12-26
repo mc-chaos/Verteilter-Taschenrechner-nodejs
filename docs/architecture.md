@@ -32,7 +32,11 @@ liest den Verlauf direkt aus PostgreSQL.
 
 Die WebUI-Assets liegen unter `src/frontend/public`. Der produktive
 Frontend-Bootstrap übergibt dieses Verzeichnis als `publicDir`, sodass die
-WebUI vom Frontend-Dienst ausgeliefert wird.
+WebUI vom Frontend-Dienst über HTTPS auf Port 8150 ausgeliefert wird. Für
+die Entwicklung wird ein selbstsigniertes Zertifikat unter `config/tls/`
+verwendet; im Betrieb werden Zertifikat und Schlüssel über `TLS_CERT_PATH`
+und `TLS_KEY_PATH` angegeben (siehe
+[ADR-018](adr/ADR-018-https-tls-webui.md)).
 
 ## Datenmodell und Verträge
 
@@ -56,14 +60,16 @@ liegen unter `scripts/`.
 
 PostgreSQL bleibt über Unix-Socket mit Trust-Authentifizierung ohne Passwort
 angebunden. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
-gebunden. Der Frontend-Dienst verwendet Port 8150; der SOAP-Endpoint lauscht
-auf Port 8081 unter `/soap/calculator`. Die Containerisierung der
-Infrastrukturdienste verändert keine Schnittstellenverträge.
+gebunden. Der Frontend-Dienst verwendet HTTPS auf Port 8150; der
+SOAP-Endpoint lauscht auf Port 8081 unter `/soap/calculator`. Die
+Containerisierung der Infrastrukturdienste verändert keine
+Schnittstellenverträge.
 
 Der Laufzeit-Supervisor in `scripts/run.sh` startet PostgreSQL und Mosquitto
 sowie die beiden `index.ts`-Einstiegspunkte. Bei direkter Ausführung rufen
 diese ihre Bootstrap-Module auf: Das Backend startet SOAP auf Port 8081 unter
-`/soap/calculator`; das Frontend startet REST und die WebUI auf Port 8150.
+`/soap/calculator`; das Frontend startet REST und die WebUI über HTTPS auf
+Port 8150.
 PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung angesprochen.
 Der MQTT-Broker und die ausgehende SOAP-Verbindung sind auf Loopback begrenzt.
 Die Bootstraps lesen `BACKEND_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,

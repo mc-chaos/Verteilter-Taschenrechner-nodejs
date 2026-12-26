@@ -53,6 +53,8 @@ Ergebnis-Payload. `tests/acceptance/grpc-integration.test.ts` prüft den
 gRPC-Vertrag. `tests/acceptance/stack.test.ts` prüft den Cross-Test zwischen
 gRPC-Client und echtem Backend sowie die Abnahmekriterien AC-1 bis AC-8 und
 die Ausfallisolierung nach FR-16 gegen den echten Vier-Prozess-Stack.
+Stack- und Robot-Tests müssen die WebUI über HTTPS mit dem selbstsignierten
+Entwicklungszertifikat prüfen. Das Setup stellt es unter `config/tls/` bereit.
 
 ```bash
 npm test -- tests/acceptance/contract.test.ts

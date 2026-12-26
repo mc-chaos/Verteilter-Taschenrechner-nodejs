@@ -44,6 +44,7 @@ Jeder Record enthält:
 | [ADR-015](ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag | accepted |
 | [ADR-016](ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock | accepted |
 | [ADR-017](ADR-017-auth-verpflichtend.md) | Authentifizierung verpflichtend | accepted |
+| [ADR-018](ADR-018-https-tls-webui.md) | HTTPS/TLS für die WebUI | accepted |
 
 ## Vorlage
 
