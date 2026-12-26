@@ -7,6 +7,7 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-50:** WebUI zeigt den Projektnamen `nodejs` im Kopf.
 - `scripts/clean-tmp.sh` versioniert: räumt veraltete Kratzdateien unter
   `tmp/` auf, Standardmodus ist ein Dry-Run, `--apply` löscht; symbolische
   Links und direkt git-getrackte Kandidatenpfade werden übersprungen (TASK-21).

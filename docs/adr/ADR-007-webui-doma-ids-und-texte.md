@@ -173,3 +173,16 @@ entschieden; der REST-Vertrag delegiert diese Frage ausdrücklich
 - [Fachliche Anforderungen](../requirements/REQUIREMENTS.md)
 - [Projektübergabe: bekannte Referenz-IDs](../../backlog/docs/uebergabe.md)
 - [ADR-Index](README.md)
+
+## Nachtrag (TASK-50)
+
+Auf Grundlage der Direktive des Menschen vom 2026-12-21 ergänzt die WebUI im
+`<header>` die DOM-ID `project-name`. Das Element ist ein `<p>`; sein
+byte-genauer Text lautet `nodejs`:
+
+```html
+<p id="project-name">nodejs</p>
+```
+
+Diese Ergänzung lässt die vorstehenden Entscheidungen und ihre Tabelle
+unverändert.

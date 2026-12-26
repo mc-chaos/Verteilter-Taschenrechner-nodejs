@@ -123,3 +123,32 @@ describe("Byte-genaue WebUI-Texte in den Assets (AC #4, ADR-007)", () => {
     }
   );
 });
+
+// TASK-50 — AC #1: Der WebUI-Kopf (<header>) zeigt den Projektnamen.
+// Geprüft wird die ausgelieferte Antwort von GET /, nicht die Quelldatei:
+// Ein Element mit id="project-name" muss den sichtbaren Text exakt "nodejs"
+// tragen und innerhalb des <header> stehen. Tag-Wahl, weitere Attribute und
+// Whitespace bleiben tolerant; der Text selbst ist byte-genau (kein "NodeJS",
+// keine verschachtelten Elemente, kein zusätzlicher Text im Element).
+describe("WebUI-Kopf zeigt den Projektnamen (TASK-50, AC #1)", () => {
+  // \s vor id verhindert Treffer auf data-id="project-name"; die Rückreferenz
+  // \1 erzwingt denselben Tag für Öffnen und Schließen.
+  const projectNameElement =
+    /<([a-z][a-z0-9]*)\b[^>]*\sid=["']project-name["'][^>]*>\s*nodejs\s*<\/\1\s*>/;
+  const headerBlock = /<header\b[^>]*>([\s\S]*?)<\/header\s*>/;
+
+  it("GET / liefert 200 text/html; #project-name mit Text nodejs steht im <header>", async () => {
+    const server = await boot();
+    const res = await fetch(`${server.baseUrl}/`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toMatch(/text\/html/);
+    const body = await res.text();
+    expect(body).toMatch(projectNameElement);
+    const header = headerBlock.exec(body);
+    expect(
+      header,
+      "kein <header>-Block in der Antwort von GET /"
+    ).not.toBeNull();
+    expect(header?.[1] ?? "").toMatch(projectNameElement);
+  });
+});
