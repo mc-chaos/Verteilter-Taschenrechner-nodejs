@@ -25,11 +25,12 @@ thematischen Dokumente.
 | [ADR-009](adr/ADR-009-merge-hook-boundary.md) | Grenze der Merge-Plausibilisierung |
 | [ADR-010](adr/ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung |
 | [ADR-011](adr/ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen |
-| [ADR-012](adr/ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung |
+| [ADR-012](adr/ADR-012-auth-deviation.md) | Superseded durch ADR-017 |
 | [ADR-013](adr/ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) |
 | [ADR-014](adr/ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) |
 | [ADR-015](adr/ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag |
 | [ADR-016](adr/ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock |
+| [ADR-017](adr/ADR-017-auth-verpflichtend.md) | Verpflichtende Auth |
 
 ## Schnittstellenverträge
 
@@ -54,7 +55,7 @@ thematischen Dokumente.
 | [testing.md](testing.md) | Teststrategie und Ablage |
 | [quality.md](quality.md) | Qualitätswerkzeuge und Prüfungen |
 | [security.md](security.md) | Sicherheitsgrundsätze |
-| [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb (optional) |
+| [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb |
 | [observability.md](observability.md) | Protokollierung und Fehlerdiagnose |
 | [tools.md](tools.md) | Werkzeugquellen und lokale Installation |
 | [lsp.md](lsp.md) | Language-Server-Konfiguration |

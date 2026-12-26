@@ -66,11 +66,10 @@ This document deliberately contains no migration.
 
 ### 2.1 Auth extension (TASK-26, ADR-012)
 
-Optional multi-user authentication is a deliberate deviation from the original
-single-user contract, justified in [ADR-012](../adr/ADR-012-auth-deviation.md).
-It is applied by `config/migrations/V002__auth.sql` only when
-`AUTH_MODE=session`; with `AUTH_MODE=off` (default) tables and behaviour are
-unchanged.
+Multi-user authentication is required by
+[ADR-017](../adr/ADR-017-auth-verpflichtend.md). It is applied by
+`config/migrations/V002__auth.sql` when `AUTH_MODE=session`; with explicitly
+selected `AUTH_MODE=off`, tables and behaviour are unchanged.
 
 | Table / column | Type | Constraints |
 |---|---|---|
@@ -213,12 +212,12 @@ and ignores `requestId` for display.
   rule; whether it is additionally enforced by DB grants is an ADR schema
   detail.
 
-## 6. Optional authentication (TASK-26, ADR-012)
+## 6. Authentication mode (TASK-26, ADR-017)
 
-Auth is a mode switch, not a new default:
+Authentication is the default mode:
 
-- `AUTH_MODE=off` (default): the contract above applies unchanged; no session,
-  no CSRF, history limited to anonymous rows (`user_id IS NULL`),
+- `AUTH_MODE=off` (explicit exception): the contract above applies unchanged;
+  no session, no CSRF, history limited to anonymous rows (`user_id IS NULL`),
   `calculation.user_id` stays `NULL`.
 - `AUTH_MODE=session`: session cookie `session` plus CSRF cookie `csrf`; the
   REST surface gains `/api/login`, `/api/logout`, `/api/session`, `/auth/jwks`
@@ -226,8 +225,8 @@ Auth is a mode switch, not a new default:
   bearer JWT between Frontend and Backend is RS256 with `aud=backend` and a
   60 s TTL, and the Backend answers 401 without a valid token.
 
-The deviation from the original single-user specification is justified in
-[ADR-012](../adr/ADR-012-auth-deviation.md); the REST side is in
+The required authentication decision is recorded in
+[ADR-017](../adr/ADR-017-auth-verpflichtend.md); the REST side is in
 [rest.yaml](rest.yaml).
 
 ## 7. Traceability
@@ -246,4 +245,4 @@ The deviation from the original single-user specification is justified in
 | REQUIREMENTS chapter "Schnittstellenvertraege" (socket auth, no passwords) | §5 |
 | AC-8 (DB writes with broker down) | §3 |
 | NFR-07 (no loss — no history loss, no wrong result) | §1, §3, §4 |
-| ADR-012 (optional auth, per-user history) | §2.1, §3, §4, §6 |
+| ADR-012 (abgelöste Auth-Einführung) | §2.1, §3, §4, §6 |

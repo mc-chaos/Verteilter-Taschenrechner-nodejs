@@ -11,7 +11,7 @@
 
 ## Status
 
-`accepted`
+`superseded` durch [ADR-017](ADR-017-auth-verpflichtend.md).
 
 ## Kontext
 

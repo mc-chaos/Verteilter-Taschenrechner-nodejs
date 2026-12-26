@@ -24,6 +24,9 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-47:** `AUTH_MODE=session` als Default und verpflichtende
+  Authentifizierung festgelegt (ADR-017); ADR-012 ist durch ADR-017
+  superseded.
 - **TASK-51:** WebUI und Frontend-HTTP auf Port 8150 im Projektblock
   8150-8159 festgelegt (ADR-016).
 - **TASK-42:** SOAP als Vertrag zwischen Frontend und Backend durch gRPC

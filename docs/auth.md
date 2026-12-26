@@ -2,14 +2,17 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **auth.md**
 
-Die Authentifizierung ist optional. Sie ist im Default aus und wird nur
-über `AUTH_MODE=session` aktiviert. Die Abweichung von der Spezifikation
-ist in [ADR-012](adr/ADR-012-auth-deviation.md) begründet.
+Die Authentifizierung ist verpflichtend; `AUTH_MODE=session` ist der
+vorgesehene Default. Ohne Anmeldung ist kein Rechnerzugriff möglich.
+`AUTH_MODE=off` bleibt ein ausdrücklich zu setzender Ausnahmemodus für
+Entwicklung und Tests. Die Entscheidung steht in
+[ADR-017](adr/ADR-017-auth-verpflichtend.md).
 
 ## 1. Zweck und Modi
 
-- `AUTH_MODE=off` (Default): bisheriges Verhalten im Einzelbenutzerbetrieb.
-- `AUTH_MODE=session`: aktiviert alles Weitere in diesem Dokument.
+- `AUTH_MODE=session` (Default): Authentifizierung und Mehrbenutzerbetrieb.
+- `AUTH_MODE=off`: ausdrücklich gewählter Ausnahmemodus ohne
+  Authentifizierung.
 
 ## 2. Endpunkte
 
@@ -106,11 +109,12 @@ klaren Abbruch.
 
 Frontend und Backend müssen denselben `AUTH_MODE` sehen; üblicherweise
 starten beide aus derselben Umgebung. Nur nicht-leere Umgebungsvariablen
-zählen: Vorhandene Schlüsseldateien auf der Platte allein sind unkritisch,
-der Default-Start (`AUTH_MODE=off` ohne Schlüsselvariablen) bleibt grün.
+zählen: Vorhandene Schlüsseldateien auf der Platte allein sind unkritisch.
+Der vorgesehene Default-Start ist `AUTH_MODE=session` mit Schlüsselmaterial.
 
-- `AUTH_MODE=off`: Das Frontend bricht ab, wenn `JWT_KEY_DIR`,
-  `JWT_SIGNING_KEY_PATH` oder `JWT_PUBLIC_KEY_PATH` nicht-leer gesetzt ist
+- Bei `AUTH_MODE=off` (nur explizit gewählt) bricht das Frontend ab, wenn
+  `JWT_KEY_DIR`, `JWT_SIGNING_KEY_PATH` oder `JWT_PUBLIC_KEY_PATH`
+  nicht-leer gesetzt ist
   (`src/frontend/src/bootstrap.ts:141-164`), das Backend, wenn
   `JWT_PUBLIC_KEY_PATH` nicht-leer gesetzt ist
   (`src/backend/src/bootstrap.ts:136-163`). Die Frontend-Meldung nennt dabei
@@ -144,7 +148,7 @@ Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
 
 | Variable | Default |
 |---|---|
-| `AUTH_MODE` | `off` |
+| `AUTH_MODE` | `session` |
 | `SESSION_TTL_MINUTES` | `480` |
 | `SESSION_COOKIE_SECURE` | `false` |
 | `JWT_ISSUER` | `http://localhost:8150` |

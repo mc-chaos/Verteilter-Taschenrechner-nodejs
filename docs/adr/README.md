@@ -38,11 +38,12 @@ Jeder Record enthält:
 | [ADR-009](ADR-009-merge-hook-boundary.md) | Grenze der Merge-Plausibilisierung | accepted |
 | [ADR-010](ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung | accepted |
 | [ADR-011](ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen | accepted |
-| [ADR-012](ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung | accepted |
+| [ADR-012](ADR-012-auth-deviation.md) | Siehe ADR-017 | superseded |
 | [ADR-013](ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) | accepted |
 | [ADR-014](ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) | accepted |
 | [ADR-015](ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag | accepted |
 | [ADR-016](ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock | accepted |
+| [ADR-017](ADR-017-auth-verpflichtend.md) | Authentifizierung verpflichtend | accepted |
 
 ## Vorlage
 

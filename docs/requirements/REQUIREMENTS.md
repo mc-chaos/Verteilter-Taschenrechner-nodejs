@@ -81,17 +81,19 @@ Anwendungsworkspaces verwenden TypeScript mit `strict` gemäß Projektvorgabe.
 
 - Gespeichert werden Operand A, Operand B, Operator, Ergebnis und Zeitstempel;
   Aufbewahrung ist unbegrenzt.
-- Es gibt keine Konten, Sitzungen, Nutzerkennungen oder Speicherung von
-  IP-Adressen und keine Audit-Logs. Prozessausgaben gehen nach stdout.
-- Einzelbenutzerbetrieb; sequenzielle Verwendung und ungefähr höchstens eine
-  Berechnung pro Sekunde.
+- Authentifizierung ist verpflichtend. Nutzerkonten, Sitzungen und
+  Nutzerkennungen gehören zum Betrieb; IP-Adressen werden nicht gespeichert,
+  Audit-Logs gibt es nicht. Prozessausgaben gehen nach stdout.
+- Mehrbenutzerbetrieb mit Login; Berechnungen weiterhin sequenziell und
+  ungefähr höchstens eine pro Sekunde.
 - Das Ergebnis soll spätestens eine Sekunde nach dem Absenden sichtbar sein.
 - Lokal auf Linux, über einen Startbefehl. Im Betrieb ist kein Internetzugriff
   vorgesehen; Komponenten binden an localhost.
 - Es werden keine zusätzlichen Verfügbarkeits-, Latenz-, Redundanz- oder
   Backup-Ziele festgelegt.
-- Nicht gewünscht sind Dezimal-/Gleitkomma-Arithmetik, zusätzliche Operationen,
-  mehrere Nutzer, Konten, Suche, Filter, Export, weitere Sprachen,
+- Nicht gewünscht sind Dezimal-/Gleitkomma-Arithmetik, zusätzliche
+  Operationen,
+  Suche, Filter, Export, weitere Sprachen,
   Cloudbetrieb, Speicherung des aktuellen Ergebnisses nach Neustart,
   Auditlogging, Analytics, Telemetrie und E-Mail-Eskalation.
 - Die Oberfläche ist deutschsprachig und bietet zwei Operandenfelder, eine
