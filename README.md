@@ -83,6 +83,9 @@ Migrationsausführung steht `bash scripts/db-migrate.sh` zur Verfügung.
 Die gesamte Suite umfasst 275 Tests in 22 Dateien. Darunter sind 55
 Vertragstests und 13 Abnahmetests gegen den echten Stack; gezielte Befehle und
 Ergebnisse stehen in [testing.md](docs/testing.md).
+Die Robot-Auth-Suite gegen den echten Stack startet mit
+`scripts/run-robot.sh`; Voraussetzungen und Ausgaben stehen ebenfalls in
+[testing.md](docs/testing.md#robot-auth-suite).
 
 ## Dokumentation
 

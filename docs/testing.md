@@ -65,6 +65,35 @@ Die Gesamt-Suite umfasst 275 Tests in 22 Dateien. Die Vertragstests umfassen
 55 Tests; die Abnahmetests gegen den Stack umfassen 13 Tests. Der
 [TASK-7-Nachweis](nachweise/TASK-7.md) hält Läufe und Prüfinhalte fest.
 
+## Robot-Auth-Suite
+
+Die Robot-Framework-Suite unter `tests/robot/` prüft fünf Auth-Flüsse gegen
+den echten Stack: Login, Zugriffssperre ohne Anmeldung, Logout, Userwechsel
+nach Logout und getrennte Historien pro Nutzer. Der Runner startet den Stack
+mit `AUTH_MODE=session` und führt die Suite über HTTPS mit dem
+selbstsignierten Entwicklungszertifikat aus. Das Test-Setup prüft dieses
+Zertifikat nicht.
+
+Voraussetzungen sind Node.js, Podman, OpenSSL sowie `uv` oder `python3` zum
+Anlegen der projektlokalen `.venv`. Der Runner installiert darin
+Robot Framework 7.5.1 und `robotframework-requests` 0.9.7; globale
+Installationen sind nicht erforderlich.
+
+```bash
+scripts/run-robot.sh
+```
+
+Der Runner setzt das Ausführungs-Gate `CALC_RUN_ROBOT=1`. Ohne dieses Gate
+überspringt die Suite ihre Tests. Er legt die Testnutzer `robot_a` und
+`robot_b` an und erzeugt ihre Passwörter bei jedem Lauf neu. Die Suite und
+das Seed-Skript beziehen die Zugangsdaten über
+`SEED_USER1_USERNAME`, `SEED_USER1_PASSWORD`, `SEED_USER2_USERNAME` und
+`SEED_USER2_PASSWORD`; Passwörter werden nicht in der Dokumentation oder im
+Repository hinterlegt.
+
+Robot-Berichte und Laufprotokoll liegen unter `tmp/robot/`: `log.html`,
+`report.html`, `output.xml` und `run.log`.
+
 ## Testdaten und Coverage
 
 Testdaten sind deterministisch und synthetisch. Tests erzeugen und entfernen

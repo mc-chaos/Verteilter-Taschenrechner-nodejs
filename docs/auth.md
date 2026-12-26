@@ -12,6 +12,11 @@ Entwicklungszertifikat ist selbstsigniert; für den Betrieb werden Zertifikat
 und Schlüssel über `TLS_CERT_PATH` und `TLS_KEY_PATH` angegeben
 ([ADR-018](adr/ADR-018-https-tls-webui.md)).
 
+Die Robot-Auth-Suite prüft Login, Zugriffssperre ohne Anmeldung, Logout,
+Userwechsel und getrennte Historien gegen den echten Stack. Details und
+Ausführung mit `scripts/run-robot.sh` stehen in
+[docs/testing.md](testing.md#robot-auth-suite).
+
 ## 1. Zweck und Modi
 
 - `AUTH_MODE=session` (Default): Authentifizierung und Mehrbenutzerbetrieb.
