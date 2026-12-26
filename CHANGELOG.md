@@ -25,6 +25,9 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-54:** Schreibhoheit des Orchestrators auf `AGENTS.md` und
+  `backlog/**` erweitert; Nutzung der backlog-CLI, `scripts/backlog.sh` und
+  `git log` freigegeben.
 - **TASK-52:** WebUI und Frontend-REST werden auf HTTPS mit Port 8150
   festgelegt; ADR-018 dokumentiert Zertifikate für Entwicklung und Betrieb.
 - **TASK-47:** `AUTH_MODE=session` als Default und verpflichtende

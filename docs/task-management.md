@@ -10,7 +10,8 @@ Worktrees dienen der Arbeit am Code, nicht der Verwaltung des Backlogs.
 ## 1. Werkzeug
 
 Aufgaben werden mit backlog.md verwaltet. Tasks liegen unter
-`backlog/tasks/`; Arbeitsabläufe stehen im
+`backlog/tasks/`. Der Wrapper `scripts/backlog.sh` führt die CLI immer im
+Haupt-Checkout aus und reicht die Argumente weiter. Arbeitsabläufe stehen im
 [Workflow](workflow.md).
 
 ## 2. Definition of Ready
@@ -59,8 +60,9 @@ Dokumentationsfeld. Der Record nennt die auslösende Task-ID zurück.
 Gate-Voten und abgehakte Abnahmekriterien werden im Backlog-Task festgehalten.
 Lange, dauerhafte Nachweise liegen unter `docs/nachweise/<task-id>.md` und sind
 im Task verlinkt. Nachweise nennen ausgeführte Befehle und tatsächliche
-Ergebnisse. Der Task-Status wird gemäß `AGENTS.md` von der Lane gesetzt, die
-die Arbeit beendet hat.
+Ergebnisse. Der Orchestrator darf das Backlog pflegen und den Task-Status
+setzen; die Lane, die die Arbeit beendet, dokumentiert weiterhin ihren
+Abschluss.
 
 Details zu Gates stehen in [project-start.md](project-start.md); Tasks folgen
 dem [Workflow](workflow.md).

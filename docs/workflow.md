@@ -87,7 +87,7 @@ festgelegt.
 
 | Rolle | Schreibbereich |
 |---|---|
-| `orchestrator` | `AGENTS.md` |
+| `orchestrator` | `AGENTS.md`, `backlog/**` |
 | `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `CLAUDE.md` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` |
 | `prover` | `tests/**` |
@@ -97,6 +97,8 @@ festgelegt.
 Der Rollenbereich wird nicht eigenmächtig überschritten. Änderungen über
 mehrere Bereiche werden in getrennte Tasks aufgeteilt oder an die zuständige
 Rolle zurückgegeben.
+
+Der Orchestrator pflegt das Backlog über die CLI bzw. `scripts/backlog.sh`.
 
 ## Temporäre und persistente Dateien
 
