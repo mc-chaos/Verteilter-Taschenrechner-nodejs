@@ -17,7 +17,7 @@ import { GRPC_PORT } from "../unit/backend/grpc-config.js";
 const execFileAsync = promisify(execFile);
 
 export const LOOPBACK = "127.0.0.1";
-export const FRONTEND_PORT = 8080;
+export const FRONTEND_PORT = 8150;
 // Das Backend spricht gRPC auf Port 8151 (ADR-015); einen HTTP-Port gibt es
 // seit TASK-46 nicht mehr. Die Zahl kommt aus grpc-config.ts, damit
 // Stack-Steuerung und Vertragstests dieselbe Quelle nutzen.
