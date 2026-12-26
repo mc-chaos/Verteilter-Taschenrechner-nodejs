@@ -154,7 +154,7 @@ function requireLoopbackAddress(value: string): string {
 export function resolveFrontendAuthMode(
   env: NodeJS.ProcessEnv
 ): "session" | "off" {
-  const mode = env["AUTH_MODE"] ?? "off";
+  const mode = env["AUTH_MODE"] ?? "session";
   if (mode === "session") {
     return "session";
   }
