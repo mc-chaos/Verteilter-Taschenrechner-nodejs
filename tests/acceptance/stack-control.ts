@@ -166,10 +166,26 @@ export async function pinnedImages(): Promise<string[]> {
   return stdout.trim().split("\n");
 }
 
+// TASK-47: Der Produktions-Default ist AUTH_MODE=session. Die Abnahmetests
+// AC-1 bis AC-8 prüfen anonym gegen den echten Stack; die Auth-Flüsse decken
+// TASK-49 (Robot) und die Auth-Unit-Tests ab. Deshalb bekommt jeder vom Test
+// gestartete Stack-Prozess explizit AUTH_MODE=off. Geerbte JWT_*-Variablen
+// werden entfernt, damit sie die Off-Kopplung nicht zum Abbruch bringen
+// (tests/unit/*/auth-mode-consistency.test.ts). Die Umgebung des Vitest-
+// Prozesses selbst bleibt unverändert — nichts zu restaurieren.
+function stackEnv(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process["env"], AUTH_MODE: "off" };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith("JWT_")) delete env[key];
+  }
+  return env;
+}
+
 export function startSupervisor(): ChildProcess {
   const fd = openLog("run");
   const child = spawn("bash", ["scripts/run.sh"], {
     cwd: repoRoot,
+    env: stackEnv(),
     stdio: ["ignore", fd, fd],
   });
   fs.closeSync(fd);
@@ -244,11 +260,13 @@ export async function killService(entry: string, port: number): Promise<void> {
   );
 }
 
-// Startet einen Dienst mit demselben Befehl, den scripts/run.sh benutzt.
+// Startet einen Dienst mit demselben Befehl, den scripts/run.sh benutzt —
+// inklusive der anonymen Stack-Umgebung aus stackEnv() (TASK-47).
 export function startService(entry: string, logName: string): ChildProcess {
   const fd = openLog(logName);
   const child = spawn("npx", ["tsx", entry], {
     cwd: repoRoot,
+    env: stackEnv(),
     stdio: ["ignore", fd, fd],
     detached: true,
   });

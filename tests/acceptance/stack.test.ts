@@ -14,6 +14,11 @@
 // Container und Prozesse ab. Zwei Läufe hintereinander liefern dasselbe
 // Ergebnis. Alle Adressen sind Loopback, alle Images lokal gepinnt —
 // kein Internetzugriff.
+//
+// TASK-47: Der Produktions-Default ist AUTH_MODE=session. AC-1 bis AC-8
+// bleiben anonym prüfbar: stack-control.ts startet Supervisor und Dienste
+// explizit mit AUTH_MODE=off (siehe stackEnv dort). Die Auth-Flüsse prüfen
+// TASK-49 (Robot) und die Auth-Unit-Tests.
 import { randomUUID } from "node:crypto";
 import net from "node:net";
 import type { AddressInfo } from "node:net";
