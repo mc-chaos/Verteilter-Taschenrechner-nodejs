@@ -13,8 +13,8 @@
   "lsp": {
     "typescript": {
       "command": ["npx", "typescript-language-server", "--stdio"],
-      "extensions": [".ts", ".tsx", ".js", ".mjs", ".cjs"]
-    }
+      "extensions": [".ts", ".tsx", ".js", ".mjs", ".cjs"],
+    },
   },
 
   // Der Agent-Bus als lokaler MCP-Server. Das Skript liegt im Workroot;
@@ -23,17 +23,18 @@
     "servers": {
       "bus": {
         "type": "local",
-        "command": ["python3", "../scripts/bus_mcp.py"]
-      }
-    }
+        "command": ["python3", "../scripts/bus_mcp.py"],
+      },
+    },
   },
 
-  // Der Orchestrator dieses Projekts darf Git-Befehle ausführen. Dateien
-  // schreibt er weiterhin nur über AGENTS.md; eine Git-Ausführung kann den
-  // Schreibschutz dennoch umgehen (checkout, restore, commit). Die
-  // Schreibhoheit der Rollen setzt deshalb der Rollen-Hook durch, nicht diese
-  // Schranke. Die Muster für Statusbefehle entsprechen AGENTS.md Abschnitt 0;
-  // sie greifen nur, wenn der Host sie für Befehlswerkzeuge auswertet.
+  // Der Orchestrator dieses Projekts darf Git-Statusbefehle (git log) und die
+  // backlog-CLI ausführen. Dateien schreibt er über AGENTS.md und backlog/**;
+  // eine Git-Ausführung kann den Schreibschutz dennoch umgehen (checkout,
+  // restore, commit). Die Schreibhoheit der Rollen setzt deshalb der
+  // Rollen-Hook durch, nicht diese Schranke. Die Muster für Statusbefehle
+  // entsprechen AGENTS.md Abschnitt 0; sie greifen nur, wenn der Host sie für
+  // Befehlswerkzeuge auswertet.
   "agent": {
     "orchestrator": {
       "permission": {
@@ -49,32 +50,38 @@
           "*": "deny",
           "AGENTS.md": "allow",
           "**/AGENTS.md": "allow",
-          ".bus/**": "allow"
+          ".bus/**": "allow",
         },
         "write": {
           "*": "deny",
           "AGENTS.md": "allow",
           "**/AGENTS.md": "allow",
-          ".bus/**": "allow"
+          ".bus/**": "allow",
         },
         "apply_patch": {
           "*": "deny",
           "AGENTS.md": "allow",
-          ".bus/**": "allow"
+          ".bus/**": "allow",
         },
         "bash": {
           "*": "deny",
           "*git *": "allow",
           "*backlog task list*": "allow",
-          "*backlog task view*": "allow"
+          "*backlog task view*": "allow",
+          "backlog *": "allow",
+          "*backlog.sh*": "allow",
+          "git log*": "allow",
         },
         "shell": {
           "*": "deny",
           "*git *": "allow",
           "*backlog task list*": "allow",
-          "*backlog task view*": "allow"
-        }
-      }
-    }
-  }
+          "*backlog task view*": "allow",
+          "backlog *": "allow",
+          "*backlog.sh*": "allow",
+          "git log*": "allow",
+        },
+      },
+    },
+  },
 }
