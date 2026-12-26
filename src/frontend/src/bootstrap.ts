@@ -24,7 +24,7 @@ import type { AuthDependencies, AuthUserRepository } from "./app.js";
 const { Client } = pg;
 
 const LOOPBACK = "127.0.0.1";
-const DEFAULT_FRONTEND_PORT = 8080;
+const DEFAULT_FRONTEND_PORT = 8150;
 const DEFAULT_PGPORT = 55432;
 const DEFAULT_PGUSER = "postgres";
 const DEFAULT_PGDATABASE = "taschenrechner";
