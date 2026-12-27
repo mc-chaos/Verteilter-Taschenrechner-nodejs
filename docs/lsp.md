@@ -9,6 +9,12 @@ Repository-Root. Derzeit aktiviert sie die eingebauten Language-Server-
 Integrationen. Es ist kein zusätzliches Language-Server-Paket als
 Projektabhängigkeit dokumentiert.
 
+Dieselbe Datei enthält auch die nativen Agenten-Berechtigungen unter
+`agents.<id>.permissions` für `judge`, `orchestrator`, `smith`, `prover` und
+`warden`. Die entsprechenden Permission-Blöcke stehen nicht mehr in
+`.opencode/oh-my-opencode-slim.json`; diese Trennung ist ab
+oh-my-opencode-slim 3.0.11 erforderlich.
+
 ## Installation
 
 Falls für TypeScript oder JavaScript ein zusätzlicher Language Server benötigt

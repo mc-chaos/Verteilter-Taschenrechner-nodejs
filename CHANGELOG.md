@@ -27,6 +27,10 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-56:** Agenten-Berechtigungen für `judge`, `orchestrator`, `smith`,
+  `prover` und `warden` 1:1 von `.opencode/oh-my-opencode-slim.json` nach
+  `opencode.jsonc` unter `agents.<id>.permissions` migriert; kompatibel mit
+  oh-my-opencode-slim 3.0.11.
 - **TASK-54:** Schreibhoheit des Orchestrators auf `AGENTS.md` und
   `backlog/**` erweitert; Nutzung der backlog-CLI, `scripts/backlog.sh` und
   `git log` freigegeben.
