@@ -15,6 +15,9 @@ waehrend die Tests zur Laufzeit rot sind (RED), solange die Module fehlen.
 - `tests/unit/` — Unit-Tests der Arithmetik (FR-01..FR-05) und der
   Eingabevalidierung (FR-02/FR-03, requestId), getrieben ueber die
   Dienstschnittstelle `calculate` (TASK-65.2.1).
+- `tests/webui/` — WebUI-Verhaltenstests in der Node-VM mit DOM-Double
+  (ADR-010): Polling/Timeout, Anzeige-Gate, Validierungstexte, Verlauf
+  (TASK-65.3.1). Harness: `tests/helpers/webui.ts`.
 - `tests/helpers/` — Typen, Fixtures, Harness, schema-getriebener Validierer;
   `backend.ts` (Dienst-Harness/Request-Builder) und `grpc.ts` (gRPC-Client).
 - `tests/hooks/`, `tests/scripts/` — bestehende Prozess- und Hook-Tests.
@@ -80,6 +83,78 @@ ephemeralen Port; die Tests sprechen HTTP gegen `localhost`.
 Die MQTT-Client-Interfaces (`MqttPublishClient`, `MqttSubscribeClient`) sind
 minimal und mit `mqtt@5` kompatibel (Publish async, Subscribe mit
 `{ qos: 1 }`, `message`-Event mit Buffer).
+
+### WebUI-Assets und VM-Vertrag (TASK-65.3.1, bindend fuer TASK-65.3.2)
+
+Die WebUI-Tests (`tests/webui/`, `tests/contract/rest-webui.test.ts`) pinnen
+folgende Pfade und Schnittstellen. ADR-010 bleibt verbindlich: Node-VM mit
+minimalem DOM-Double, kein jsdom, keine neue npm-Abhaengigkeit.
+
+**Assets (neu, unter `src/frontend/public/`):**
+
+| Datei        | Auslieferung                                                 |
+| ------------ | ------------------------------------------------------------ |
+| `index.html` | `GET /` — 200 `text/html`, byte-identisch mit der Datei      |
+| `app.js`     | `GET /app.js` — 200 `application/javascript`, byte-identisch |
+| `style.css`  | `GET /style.css` — 200 `text/css`, byte-identisch            |
+
+HTML-Pins (ADR-007): alle acht IDs als `id="..."` (`operand-a`, `operand-b`,
+`operator`, `submit`, `result-text`, `history-list`, `history-message`,
+`project-name`); byte-genau `<p id="project-name">nodejs</p>` im Header;
+Einbindung ueber `src="app.js"` und `href="style.css"` (fuehrender `/` erlaubt);
+je ein `<option value="X">X</option>` fuer `+ - * /` (ASCII, doppelte
+Anfuehrungszeichen, Whitespace zwischen Tags erlaubt); keine typografischen
+Zeichen `×`, `÷`, `−` (U+2212).
+
+**app.js in der VM (`tests/helpers/webui.ts`):**
+
+- Plain-Script (kein ES-Modul, keine Imports); Initialisierung sofort bei
+  Auswertung, kein `DOMContentLoaded`-Warten. Das DOM-Double ist vorher
+  vollstaendig bereitgestellt.
+- Globals in der VM: `document`, `fetch`, `crypto.randomUUID`, `setTimeout`,
+  `clearTimeout`, `AbortController`, `URL`, `URLSearchParams`, `Date`
+  (`Date.now()` = Fake-Uhr), `console`. **Kein `setInterval`**: Polling-Raster
+  und Frist laufen ueber verkettete `setTimeout`.
+- DOM-Double-API: `document.getElementById(id)` (nur die acht IDs),
+  `document.createElement(tag)`; Elemente mit `.value` (Eingaben als String),
+  `.textContent` (Ausgaben), `.disabled`, `.children`, `.appendChild(el)`,
+  `.replaceChildren(...els)`, `.addEventListener("click", fn)`. Submit wird
+  als Klick-Listener auf `#submit` registriert; ein Klick auf ein
+  deaktiviertes Element loest nichts aus.
+- Verlauf-Rendering: `#history-list` wird mit `replaceChildren()` geleert und
+  mit genau einem `li` je Eintrag (newest first) gefuellt. Das Textformat der
+  Eintraege und `history-message` sind nicht gepinnt.
+- Ergebnis-Anzeige: Format delegiert; gepinnt ist, dass der Ergebniswert als
+  Dezimalzahl im `textContent` von `#result-text` erscheint.
+- `fetch` mit relativen URLs (`/api/calculation`, `/api/result`,
+  `/api/history?beforeSeq=N`); der POST traegt ein `AbortSignal` und wird an
+  der Frist abgebrochen. Response-Double: `{ status, ok, json(), text() }`.
+- `requestId` je Einsendung frisch aus `crypto.randomUUID()` (Fake liefert
+  deterministische Fixture-UUIDs).
+
+**Timing-Pins (rest.yaml Zeilen 32-73, ADR-007):**
+
+- `t0` = POST-Dispatch; absolute Frist `t0 + 10000 ms`, unabhaengig von der
+  POST-Latenz; eine spaete 202/502 verlaengert nichts.
+- Erster Poll 500 ms nach POST-Abschluss, dann 500-ms-Raster; kein Poll ab
+  der Frist (bei sofortiger 202 genau 19 Polls: 500..9500 ms).
+- Ist der POST an der Frist offen: abbrechen (`signal.aborted`) und direkt
+  Timeout-Zustand. Timeout-Text byte-genau (U+2014), Wartend-Text `Rechnet …`
+  (U+2026) nach 202 und nach 502.
+- Anzeige nur bei eigener 202 UND exakter requestId-Gleichheit UND
+  `seq > baselineSeq`; 502/Transport haelt keine Acceptance (auch nicht bei
+  gleicher requestId); eine spaete 202 einer abgebrochenen/vergangenen POST
+  wird nie adoptiert.
+- `#submit` ab Dispatch deaktiviert (NFR-01), wieder frei nach Anzeige,
+  Timeout oder 400; 400 zeigt den gemappten Text und pollt nicht.
+- Nach Anzeige Verlauf-Refresh mit `beforeSeq` = seq des angezeigten
+  Ergebnisses; beim Seitenstart ohne `beforeSeq`; 503 laesst den gerenderten
+  Block unveraendert; die UI schreibt keine Daten (nur der eine POST).
+
+**D1-Lesart `beforeSeq=-1` (TASK-65.3.1):** rest.yaml:306 ("integer >= 0")
+und die Beispielantwort rest.yaml:313 (`not_integer`) werden zusammen gelesen:
+nicht-ganze und negative Werte ergeben `INVALID_QUERY` / `not_integer`
+(kein `out_of_range`). Gepinnt in `rest-history.test.ts` seit TASK-65.1.2.
 
 ### Auth (TASK-65.4.2)
 
