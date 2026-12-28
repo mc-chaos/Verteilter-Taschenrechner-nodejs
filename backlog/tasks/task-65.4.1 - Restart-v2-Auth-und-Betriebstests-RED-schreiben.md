@@ -5,6 +5,9 @@ status: To Do
 assignee:
   - prover
 created_date: '2026-12-28T20:00:23Z'
+updated_date: '2026-12-28T22:15:27Z'
+field_updated_at:
+  content: '2026-12-28T22:15:27.305Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -14,9 +17,10 @@ references:
   - docs/auth.md
   - docs/security.md
   - docs/requirements/REQUIREMENTS.md
-  - docs/adr/ADR-014-auth-jwt-scrypt.md
-  - docs/adr/ADR-015-tls-und-port-8150.md
-  - docs/adr/ADR-017-auth-pflicht.md
+  - docs/adr/ADR-014-auth-design.md
+  - docs/adr/ADR-016-webui-port-8150.md
+  - docs/adr/ADR-018-https-tls-webui.md
+  - docs/adr/ADR-017-auth-verpflichtend.md
 parent_task_id: TASK-65.4
 type: task
 ordinal: 86000

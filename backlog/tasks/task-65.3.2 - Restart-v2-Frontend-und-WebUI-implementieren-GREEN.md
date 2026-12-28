@@ -5,9 +5,9 @@ status: To Do
 assignee:
   - smith
 created_date: '2026-12-28T20:00:12Z'
-updated_date: '2026-12-28T22:13:10Z'
+updated_date: '2026-12-28T22:15:45Z'
 field_updated_at:
-  content: '2026-12-28T22:13:10.099Z'
+  content: '2026-12-28T22:15:45.219Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -17,7 +17,7 @@ references:
   - docs/specs/mqtt.md
   - docs/specs/result.schema.json
   - docs/requirements/REQUIREMENTS.md
-  - docs/adr/ADR-010-webui-ids-und-texte.md
+  - docs/adr/ADR-007-webui-doma-ids-und-texte.md
 parent_task_id: TASK-65.3
 type: task
 ordinal: 84000
@@ -36,7 +36,7 @@ Implementiert src/frontend: Express-HTTPS auf Port 8150, WebUI (statische Dateie
 <!-- AC:BEGIN -->
 - [ ] #1 Alle Frontend-/WebUI- und Vertragstests sind gruen (GREEN-Beleg im Task)
 - [ ] #2 REST erfuellt docs/specs/rest.yaml; Ergebnis ausschliesslich ueber MQTT->Polling, kein Ergebnis in der REST-Berechnung-Antwort
-- [ ] #3 WebUI-IDs und Texte stimmen byte-genau mit ADR-010 ueberein
+- [ ] #3 WebUI-IDs und Texte stimmen byte-genau mit ADR-007 ueberein
 - [ ] #4 Lint, Typecheck und Build sind gruen
 <!-- AC:END -->
 

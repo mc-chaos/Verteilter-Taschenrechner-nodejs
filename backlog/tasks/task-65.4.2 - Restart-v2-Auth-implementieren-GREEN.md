@@ -5,9 +5,9 @@ status: To Do
 assignee:
   - smith
 created_date: '2026-12-28T20:00:27Z'
-updated_date: '2026-12-28T22:13:10Z'
+updated_date: '2026-12-28T22:15:52Z'
 field_updated_at:
-  content: '2026-12-28T22:13:10.203Z'
+  content: '2026-12-28T22:15:52.125Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -18,9 +18,10 @@ references:
   - docs/auth.md
   - docs/security.md
   - docs/requirements/REQUIREMENTS.md
-  - docs/adr/ADR-014-auth-jwt-scrypt.md
-  - docs/adr/ADR-015-tls-und-port-8150.md
-  - docs/adr/ADR-017-auth-pflicht.md
+  - docs/adr/ADR-014-auth-design.md
+  - docs/adr/ADR-016-webui-port-8150.md
+  - docs/adr/ADR-018-https-tls-webui.md
+  - docs/adr/ADR-017-auth-verpflichtend.md
 parent_task_id: TASK-65.4
 type: task
 ordinal: 87000
@@ -38,8 +39,8 @@ Implementiert die Authentifizierung in Frontend/Backend: Login/Logout/Session mi
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Alle Auth- und Betriebstests sind gruen (GREEN-Beleg im Task)
-- [ ] #2 Auth-Pflicht ist erzwungen; Login/Logout/Session/CSRF, JWT, scrypt, Rate-Limit und Per-User-History entsprechen docs/auth.md und ADR-014/015/017
-- [ ] #3 WebUI und REST laufen ueber HTTPS auf Port 8150; HTTP wird nicht akzeptiert/umgeleitet gemaess ADR-015
+- [ ] #2 Auth-Pflicht ist erzwungen; Login/Logout/Session/CSRF, JWT, scrypt, Rate-Limit und Per-User-History entsprechen docs/auth.md und ADR-014/ADR-018/ADR-017
+- [ ] #3 WebUI und REST laufen ueber HTTPS auf Port 8150; HTTP wird nicht akzeptiert/umgeleitet gemaess ADR-018
 - [ ] #4 Lint, Typecheck und Build sind gruen
 <!-- AC:END -->
 
