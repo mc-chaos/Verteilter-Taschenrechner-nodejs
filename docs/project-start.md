@@ -11,6 +11,26 @@ Dieses Projekt ist ab TASK-1 im aufgabenbezogenen Workflow. Jeder Branch und
 Worktree gehört zu genau einem Task und folgt dem Muster in
 [workflow.md](workflow.md#branch-und-worktree).
 
+## GitHub-Repoeinstellungen
+
+Für `main` ist Branch Protection eingerichtet: Änderungen erfolgen nur per
+Pull Request, Force-Pushes und direkte Pushes sind nicht erlaubt, und
+„Require conversation resolution before merging“ ist aktiviert. Required
+Status Checks werden erst verpflichtend gesetzt, sobald CI-Workflows
+existieren (siehe [ADR-019](adr/ADR-019-pr-workflow-und-remote-sync.md)).
+
+Weitere Repository-Einstellungen:
+
+- `delete_branch_on_merge = true` (Branch nach dem Merge löschen).
+- Wiki deaktiviert.
+- Repository-Beschreibung und Topics gesetzt.
+
+Bei privaten Repositories setzt Branch Protection mindestens GitHub Pro voraus
+(alternativ Team oder Enterprise). Code Scanning einschließlich CodeQL und
+Secret Scanning sind in öffentlichen Repositories kostenlos; private
+Repositories benötigen dafür GitHub Advanced Security. Ohne aktiviertes Code
+Scanning schlägt der Upload-Schritt des CodeQL-Workflows fehl.
+
 ## Projektstart-Marker
 
 Nachweise für die nicht direkt prüfbaren Startpunkte liegen unter

@@ -7,6 +7,10 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-61:** Spec-vor-Code-Regeln, Fragen-Tasks mit Assignee `Mensch` und
+  die Vorabfreigabe von Rollen- und Berechtigungserweiterungen dokumentiert;
+  Skill-Review-Regeln, GitHub-Repoeinstellungen sowie Agent-Bus-Kommunikation
+  und Proxy-Regeln ergänzt.
 - **TASK-60:** 41 fehlende Template-Skills übernommen und das Skill-Review-
   Register in `docs/skills-review.md` mit 77 Einträgen ergänzt; außerdem das
   Bus-Watcher-Plugin `.opencode/plugins/bus-watcher` ergänzt.

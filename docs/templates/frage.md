@@ -1,25 +1,47 @@
-# Vorlage für eine Frage
+# Vorlage für eine Frage an den Menschen
 
 [README](../../README.md) → [docs/index.md](../index.md) →
 **templates/frage.md**
 
-Eine blockierende Frage wird mit Kontext, benötigter Antwort und
-Auswirkung auf die Arbeit festgehalten. Für Fragen an den Menschen gelten
-zusätzlich die Regeln in [AGENTS.md](../../AGENTS.md).
+Jede Frage, Entscheidung oder Ausnahme an den Menschen wird zusätzlich zum
+Chat als Backlog-Task festgehalten. Die Regeln stehen in
+[AGENTS.md, Abschnitt 4](../../AGENTS.md#4-sprache-und-dokumentation) und
+[Task-Management, Abschnitt 6](../task-management.md#6-fragen-und-entscheidungen-an-den-menschen).
 
-## Felder
+## Felder und Titel
 
-- **Titel/ID:** `{{eindeutige-frage-id-und-titel}}`
-- **Assignee:** `{{zustaendige-person-oder-rolle}}`
-- **Frage:** `{{vollstaendige-frage}}`
-- **Benötigt bis:** `{{datum-oder-offen}}`
+- **Titel:** `[{{frage-id}}] {{frage-titel}}`, zum Beispiel
+  `[Q1] {{frage-titel}}`, `[E1] {{frage-titel}}` oder
+  `[A1] {{frage-titel}}`.
+- **Assignee:** `Mensch`.
+- **CLI-Typ:** ein in
+  [Task-Management, Abschnitt 4](../task-management.md#4-task-typen-und-hierarchie)
+  aufgeführter Typ.
+- **Frage und Kontext:** `{{vollständige-frage-und-entscheidungskontext}}`
 
-## Kontext
-
-`{{warum-die-antwort-benoetigt-wird-und-welche-optionen-bestehen}}`
+Die Typpräfixe kennzeichnen die Frage-ID: `Q` für Fragen, `E` für
+Entscheidungen und `A` für Ausnahmen. IDs werden innerhalb der Sitzung
+fortlaufend vergeben und nicht wiederverwendet.
 
 ## Abnahmekriterien
 
-- `{{antwort-und-quelle-sind-im-task-festgehalten}}`
-- `{{auswirkung-auf-den-arbeitsplan-ist-aktualisiert}}`
-- `{{taskstatus-entspricht-dem-ergebnis}}`
+- `{{frage-ist-dem-menschen-zur-beantwortung-vorgelegt}}`
+- `{{antwort-ist-im-task-vermerkt}}`
+- `{{task-ist-nach-der-antwort-geschlossen}}`
+
+## Ablauf
+
+1. Task mit der eindeutigen ID im Titel anlegen und `Mensch` zuweisen.
+2. Die Antwort im Task vermerken.
+3. Den Task nach der Antwort schließen.
+
+## CLI-Kommando
+
+```bash
+backlog task create "[{{frage-id}}] {{frage-titel}}" \
+  --type {{cli-typ-aus-abschnitt-4}} \
+  --assignee Mensch \
+  --description "{{frage-und-kontext}}" \
+  --ac "{{antwort-ist-im-task-vermerkt}}" \
+  --ac "{{task-ist-nach-der-antwort-geschlossen}}"
+```

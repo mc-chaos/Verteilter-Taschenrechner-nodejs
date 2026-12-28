@@ -21,6 +21,14 @@
 - Zugangsdaten dürfen nicht als Kommandozeilenargumente übergeben werden.
 - Container und Laufzeitdaten werden projektbezogen über `config/`, die
   Betriebs-Skripte und projektlokale Datenpfade verwaltet.
+- Es gibt keinen vorgeschalteten Proxy; das Frontend terminiert TLS direkt auf
+  Port 8150 ([ADR-018](adr/ADR-018-https-tls-webui.md)). Client-Adressen
+  stammen aus der Socket-Verbindung (`req.ip`, siehe [auth.md](auth.md)).
+  Eine X-Forwarded-For-Regel ist deshalb derzeit nicht anwendbar.
+- Wird künftig ein Proxy eingeführt, muss er `X-Forwarded-For` selbst setzen
+  und überschreiben. Das Frontend darf den Header nur von seinem eigenen Proxy
+  akzeptieren. Spoofing-Tests sind verpflichtend; die Umsetzung erfolgt
+  testgetrieben.
 
 ## Daten und Protokollierung
 
@@ -37,6 +45,10 @@ zugehörigen ADRs.
 
 Portable Skills liegen unter `.agents/skills/` und werden in `skills-lock.json`
 nachvollziehbar gepinnt. Neue Skills werden vor Verwendung geprüft.
+Jeder Skill hat außerdem einen Eintrag in
+[docs/skills-review.md](skills-review.md) mit dem Hash aus `skills-lock.json`.
+Eine Hash-Änderung erfordert einen neuen Review; ein Skill ohne Eintrag wird
+nicht genutzt.
 Rechnergebundene LLM-Konfiguration gehört nicht in versionierte
 Projektdateien. Schutzregeln müssen in den versionierten Projektrichtlinien
 stehen und dürfen nicht nur von lokalen Einstellungen abhängen.
