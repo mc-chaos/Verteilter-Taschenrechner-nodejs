@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: Die Dateien unter backlog/milestones/ führen die IDs m-0, m-1 und m-2; keine Datei führt die ID M1. Der Titel des Datensatzes m-0 lautet jedoch "M1 Walking Skeleton". Der Direct-Check milestone-m1 in scripts/lib/project-start-checks.sh prüft nicht die ID, sondern sucht mit backlog milestone list --plain und grep nach der Zeichenfolge M1. Dieser Waiver behandelt die abweichenden ID- und Titelkonventionen projektspezifisch und verhindert, dass ein Texttreffer als passende Meilenstein-ID gilt.

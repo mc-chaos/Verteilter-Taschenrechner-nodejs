@@ -1,6 +1,9 @@
 #!/usr/bin/env bats
-# TASK-57 / E2-2026-12-28-SYNC-REGEL — RED-Test für den pre-commit-Hook
-# .githooks/hooks/pre-commit/070-prevent-main-commit (Implementierung: warden).
+# TASK-57 / E2-2026-12-28-SYNC-REGEL — Test für den pre-commit-Hook
+# .githooks/hooks/pre-commit/090-prevent-main-commit (Implementierung: warden).
+# TASK-59: Hook von 070- auf 090-prevent-main-commit umbenannt (Freigabe
+# erteilt); Test und Hook-Pfad entsprechend umgestellt. Solange warden die
+# Umbenennung nicht abgeschlossen hat, sind (a)/(d) RED.
 #
 # Verhalten laut Auftrag:
 #   (a) Direkte Commits auf main werden abgelehnt (Exit != 0, HEAD unverändert).
@@ -25,7 +28,7 @@
 
 setup() {
   PROJECT_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
-  HOOK_SOURCE="$PROJECT_ROOT/.githooks/hooks/pre-commit/070-prevent-main-commit"
+  HOOK_SOURCE="$PROJECT_ROOT/.githooks/hooks/pre-commit/090-prevent-main-commit"
   FEATURE_BRANCH="M3/task-57-test-feature"
 
   mkdir -p "$PROJECT_ROOT/tmp"

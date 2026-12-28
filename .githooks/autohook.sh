@@ -85,7 +85,7 @@ fi
 
 install() {
 	local repo_root hooks_offset hooks_dir autohooksh_dir autohook_linktarget
-	local hook_type
+	local hook_type hook_target_path is_autohook backup_path
 	local -a install_hooks=()
 
 	repo_root="$(git rev-parse --show-toplevel)"
@@ -117,7 +117,38 @@ install() {
 	for hook_type in "${install_hooks[@]}"; do
 		hook_type="${hook_type//[[:space:]]/}"
 		[ -n "$hook_type" ] || continue
-		ln -sf "$autohook_linktarget" "$hooks_dir/$hook_type"
+		hook_target_path="$hooks_dir/$hook_type"
+		is_autohook=0
+		if [ -L "$hook_target_path" ] && [ "$(basename "$(readlink "$hook_target_path")")" = "autohook.sh" ]; then
+			is_autohook=1
+		fi
+		if [ "$is_autohook" -eq 0 ] && { [ -e "$hook_target_path" ] || [ -L "$hook_target_path" ]; }; then
+			backup_path="${hook_target_path}.pre-autohook.bak"
+			if [ -e "$backup_path" ] || [ -L "$backup_path" ]; then
+				echo "Backup-Datei existiert bereits: $backup_path"
+				echo "Hook wird nicht ueberschrieben: $hook_target_path"
+				exit 1
+			fi
+			mv "$hook_target_path" "$backup_path"
+			echo "Fremden Hook gesichert: $hook_target_path -> $backup_path"
+		fi
+		ln -sf "$autohook_linktarget" "$hook_target_path"
+	done
+
+	# Erfolgspruefung: jeder angelegte Eintrag muss existieren und
+	# ausfuehrbar sein.
+	for hook_type in "${install_hooks[@]}"; do
+		hook_type="${hook_type//[[:space:]]/}"
+		[ -n "$hook_type" ] || continue
+		hook_target_path="$hooks_dir/$hook_type"
+		if [ ! -e "$hook_target_path" ] && [ ! -L "$hook_target_path" ]; then
+			echo "Hook wurde nicht angelegt: $hook_target_path"
+			exit 1
+		fi
+		if [ ! -x "$hook_target_path" ]; then
+			echo "Hook ist nicht ausfuehrbar: $hook_target_path"
+			exit 1
+		fi
 	done
 }
 
@@ -202,7 +233,8 @@ main() {
 		local file scriptname script_exit_code
 
 		if reads_stdin "$hook_type"; then
-			tmpfile="$(mktemp "${TMPDIR:-/tmp}/autohook.XXXXXX")"
+			mkdir -p "$repo_root/.tmp"
+			tmpfile="$(mktemp "$repo_root/.tmp/autohook.XXXXXX")"
 			cat - >"$tmpfile"
 		fi
 

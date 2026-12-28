@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: opencode.jsonc konfiguriert den TypeScript-Language-Server über npx. docs/lsp.md dokumentiert die projektlokale Laufzeit und stellt klar, dass kein zusätzliches Language-Server-Paket als Projektabhängigkeit festgelegt ist.

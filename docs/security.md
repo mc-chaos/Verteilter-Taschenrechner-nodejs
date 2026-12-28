@@ -40,3 +40,10 @@ nachvollziehbar gepinnt. Neue Skills werden vor Verwendung geprüft.
 Rechnergebundene LLM-Konfiguration gehört nicht in versionierte
 Projektdateien. Schutzregeln müssen in den versionierten Projektrichtlinien
 stehen und dürfen nicht nur von lokalen Einstellungen abhängen.
+`.claude/` bleibt als lokale Konfiguration unversioniert; die Projektvorlage
+enthält kein `.claude/`-Verzeichnis.
+
+## Schwachstellenmeldung
+
+Die Melderichtlinie und der vertrauliche Meldeweg über GitHub Security
+Advisories stehen in der [Root-Sicherheitsrichtlinie](../SECURITY.md).

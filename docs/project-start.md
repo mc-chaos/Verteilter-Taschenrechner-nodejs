@@ -11,6 +11,42 @@ Dieses Projekt ist ab TASK-1 im aufgabenbezogenen Workflow. Jeder Branch und
 Worktree gehört zu genau einem Task und folgt dem Muster in
 [workflow.md](workflow.md#branch-und-worktree).
 
+## Projektstart-Marker
+
+Nachweise für die nicht direkt prüfbaren Startpunkte liegen unter
+`docs/projekt-start/`. Der Hook `070-project-start` nutzt die gemeinsame
+Prüflogik in `scripts/lib/project-start-checks.sh`; dort ist
+`project_start_marker_keys()` die Quelle der Marker-Schlüssel.
+
+| Schlüssel             | Thema             |
+| -------------------- | ----------------- |
+| `fragen`             | Startklärung      |
+| `runtime`            | Runtime           |
+| `versionsmanager`    | Versionsmanager   |
+| `paketmanager`       | Paketmanager      |
+| `testframework`      | Tests             |
+| `webui`              | WebUI             |
+| `datenbank`          | Datenbank         |
+| `schnittstellen`     | Verträge          |
+| `deployment`         | Deployment        |
+| `namenskonventionen` | Benennung/Sprache |
+| `abnahmekriterien`   | Abnahme           |
+| `lsp-runtime`        | LSP               |
+| `mcp-runtime`        | MCP               |
+
+Für jeden Schlüssel enthält `docs/projekt-start/<key>.ok` Datum, Prüfer und
+Beleg. Ist ein Punkt nicht anwendbar, wird stattdessen
+`docs/projekt-start/<key>-entfaellt.ok` mit Begründung geführt. Teilweise
+belegte Punkte werden im Marker ausdrücklich als solche beschrieben.
+Der direkte Check `milestone-m1` ist für dieses Projekt mit
+[`milestone-m1-entfaellt.ok`](projekt-start/milestone-m1-entfaellt.ok)
+begründet ausgenommen: Die IDs lauten `m-0`, `m-1` und `m-2`; keine davon ist
+`M1`. Der Titel des Datensatzes `m-0` enthält allerdings `M1`. Der direkte
+Check sucht nach diesem Text, nicht nach der Meilenstein-ID.
+`PROJECT_START_CHECK=off` überspringt die gesamte Prüfung des Hooks; die
+projektspezifische Ausnahme erfolgt stattdessen über den dokumentierten
+Waiver.
+
 ## Entscheidungen und Spezifikationsdeltas
 
 Architekturentscheidungen stehen als ADR unter `docs/adr/`. Eine Änderung an

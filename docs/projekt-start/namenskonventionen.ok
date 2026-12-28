@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: docs/workflow.md legt das Branchmuster fest; AGENTS.md bestimmt Deutsch als Dokumentationssprache. docs/PROJECT.md nennt den Projektnamen Verteilter-Taschenrechner-nodejs.

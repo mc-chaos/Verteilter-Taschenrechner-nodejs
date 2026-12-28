@@ -96,6 +96,7 @@ Anker-Kette: [README.md](README.md) → [docs/index.md](docs/index.md) →
 
 Weitere Themen: [Architektur](docs/architecture.md) ·
 [Tests](docs/testing.md) · [Sicherheit](docs/security.md) ·
+[Schwachstellen melden](SECURITY.md) ·
 [Workflow](docs/workflow.md) · [Changelog](CHANGELOG.md).
 
 ## Mitwirken

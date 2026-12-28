@@ -1,0 +1,4 @@
+Datum: 2026-12-28
+Prüfer: governance
+Status: teilweise belegt; kein Cloud-Ziel festgelegt
+Nachweis: docs/PROJECT.md beschreibt Frontend und Backend als Host-Prozesse sowie PostgreSQL und Mosquitto in rootless Podman. Ein Cloud- oder externes Zieldeployment ist nicht festgelegt.

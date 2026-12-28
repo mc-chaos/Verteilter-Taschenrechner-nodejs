@@ -49,7 +49,9 @@ taskbezogene Branches eingebracht werden.
   verlangt einen Pull Request; zusätzlich schützt der pre-push-Hook
   `.githooks/hooks/pre-push/010-prevent-main-push` vor direkten Pushes und der
   lokale pre-commit-Hook
-  `.githooks/hooks/pre-commit/070-prevent-main-commit` vor direkten Commits.
+  `.githooks/hooks/pre-commit/090-prevent-main-commit` vor direkten Commits
+  (seit der Ergänzung der Projektstart- und Backlog-Worktree-Hooks von 070
+  auf 090 verschoben).
   Merge-Commits, die durch `git merge` entstehen, bleiben erlaubt.
 - Die Branch-Protection verlangt derzeit null Approvals, verwirft veraltete
   Approvals, erzwingt die Regel auch für Administratoren und verbietet Force-

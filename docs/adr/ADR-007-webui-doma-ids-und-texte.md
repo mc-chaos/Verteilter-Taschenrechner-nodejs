@@ -168,7 +168,7 @@ entschieden; der REST-Vertrag delegiert diese Frage ausdrücklich
 
 ## Referenzen
 
-- [TASK-9: WebUI](../../backlog/tasks/task-9%20-%20T9-%E2%80%94-WebUI-mit-Polling-Anzeige-und-History-Darstellung.md)
+- [TASK-9: WebUI](../../backlog/tasks/task-9%20-%20T9-—-WebUI-mit-Polling-Anzeige-und-History-Darstellung.md)
 - [REST-Vertrag](../specs/rest.yaml)
 - [Fachliche Anforderungen](../requirements/REQUIREMENTS.md)
 - [Projektübergabe: bekannte Referenz-IDs](../../backlog/docs/uebergabe.md)

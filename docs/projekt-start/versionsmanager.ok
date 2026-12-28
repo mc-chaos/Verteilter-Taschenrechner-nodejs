@@ -1,0 +1,4 @@
+Datum: 2026-12-28
+Prüfer: governance
+Status: teilweise belegt; kein verpflichtender Versionsmanager
+Nachweis: ADR-001 hält fest, dass nvm verfügbar war und Node.js v24.23.0 darüber getestet wurde. package.json definiert den Node.js-Bereich unabhängig davon; eine Pflicht zur Nutzung von nvm oder eines anderen Versionsmanagers ist nicht dokumentiert.

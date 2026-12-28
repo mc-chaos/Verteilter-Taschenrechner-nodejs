@@ -55,5 +55,5 @@ Durchsetzungsebenen; die Host-Berechtigungen bilden die unumgehbare Schranke.
 ## Referenzen
 
 - [Hook 060](../../.githooks/hooks/pre-commit/060-role-write-scope)
-- [TASK-8](../../backlog/tasks/task-8%20-%20T8-%E2%80%94-Betriebssicherheit-und-Rollen-Hook-nachziehen.md)
+- [TASK-8](../../backlog/tasks/task-8%20-%20T8-—-Betriebssicherheit-und-Rollen-Hook-nachziehen.md)
 - [Projektrichtlinien](../../AGENTS.md)

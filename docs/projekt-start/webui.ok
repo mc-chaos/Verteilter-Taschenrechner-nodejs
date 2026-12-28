@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: docs/PROJECT.md beschreibt die vom Frontend bereitgestellte WebUI; ADR-018 legt HTTPS auf Port 8150 und das selbstsignierte Entwicklungszertifikat fest.

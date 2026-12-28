@@ -90,7 +90,7 @@ Semantik und der Vertragstext bleiben unverändert.
 
 ## Referenzen
 
-- [TASK-13](../../backlog/tasks/task-13%20-%20T13-%E2%80%94-SOAP-Endpoint-und-SOAP-Library-ADR-anlegen.md)
+- [TASK-13](../../backlog/tasks/task-13%20-%20T13-—-SOAP-Endpoint-und-SOAP-Library-ADR-anlegen.md)
 - SOAP/WSDL-Vertrag: `docs/specs/calculator.wsdl`
 - [Requirements: System und Datenfluss sowie FR-06](../requirements/REQUIREMENTS.md)
 - [`soap` 1.14.2 — README](https://github.com/vpulim/node-soap/blob/v1.14.2/Readme.md)
