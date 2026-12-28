@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Linting: shellcheck scripts/lib/project-start-checks.sh
 # Testing: bash -n scripts/lib/project-start-checks.sh
-# Frameworks: bash, git, node (jsonc-parser, optional)
+# Frameworks: bash, git, node (nur Node-Builtins, kein externes npm-Paket)
 #
 # Gemeinsame Prueflogik fuer den Projektstart. Wird von
 # .githooks/hooks/pre-commit/070-project-start und scripts/doctor.sh gesourct.
@@ -96,8 +96,55 @@ project_start_direct_checks() {
       if command -v node > /dev/null 2>&1; then
         if node - "$repo_root/opencode.jsonc" << 'NODE' > /dev/null 2>&1
 const fs = require("fs");
-const { parse } = require("jsonc-parser");
-const data = parse(fs.readFileSync(process.argv[2], "utf8"));
+function stripJsonc(s) {
+  // Pass 1: Kommentare (// und /* */) ausserhalb von Strings entfernen,
+  // jeweils durch ein Leerzeichen ersetzt (verhindert Token-Verklebung).
+  let o = "", str = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (str) {
+      o += c;
+      if (c === "\\") { if (i + 1 < s.length) { o += s[i + 1]; i++; } continue; }
+      if (c === "\"") str = false;
+      continue;
+    }
+    if (c === "\"") { str = true; o += c; continue; }
+    if (c === "/" && s[i + 1] === "/") {
+      o += " ";
+      i += 2;
+      while (i < s.length && s[i] !== "\n") i++;
+      continue;
+    }
+    if (c === "/" && s[i + 1] === "*") {
+      o += " ";
+      i += 2;
+      while (i < s.length && !(s[i] === "*" && s[i + 1] === "/")) i++;
+      if (i < s.length) i += 1;
+      continue;
+    }
+    o += c;
+  }
+  // Pass 2: Trailing Commas (Komma direkt vor } oder ]) entfernen.
+  let t = "", str2 = false;
+  for (let i = 0; i < o.length; i++) {
+    const c = o[i];
+    if (str2) {
+      t += c;
+      if (c === "\\") { if (i + 1 < o.length) { t += o[i + 1]; i++; } continue; }
+      if (c === "\"") str2 = false;
+      continue;
+    }
+    if (c === "\"") { str2 = true; t += c; continue; }
+    if (c === ",") {
+      let j = i + 1;
+      while (j < o.length && /\s/.test(o[j])) j++;
+      if (o[j] === "}" || o[j] === "]") continue;
+    }
+    t += c;
+  }
+  return t;
+}
+const data = JSON.parse(stripJsonc(fs.readFileSync(process.argv[2], "utf8")));
 const lsp = data && data.lsp;
 process.exit(lsp === true || (typeof lsp === "object" && lsp !== null) ? 0 : 1);
 NODE
@@ -130,8 +177,55 @@ NODE
       if command -v node > /dev/null 2>&1; then
         if node - "$repo_root/opencode.jsonc" << 'NODE' > /dev/null 2>&1
 const fs = require("fs");
-const { parse } = require("jsonc-parser");
-const data = parse(fs.readFileSync(process.argv[2], "utf8"));
+function stripJsonc(s) {
+  // Pass 1: Kommentare (// und /* */) ausserhalb von Strings entfernen,
+  // jeweils durch ein Leerzeichen ersetzt (verhindert Token-Verklebung).
+  let o = "", str = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (str) {
+      o += c;
+      if (c === "\\") { if (i + 1 < s.length) { o += s[i + 1]; i++; } continue; }
+      if (c === "\"") str = false;
+      continue;
+    }
+    if (c === "\"") { str = true; o += c; continue; }
+    if (c === "/" && s[i + 1] === "/") {
+      o += " ";
+      i += 2;
+      while (i < s.length && s[i] !== "\n") i++;
+      continue;
+    }
+    if (c === "/" && s[i + 1] === "*") {
+      o += " ";
+      i += 2;
+      while (i < s.length && !(s[i] === "*" && s[i + 1] === "/")) i++;
+      if (i < s.length) i += 1;
+      continue;
+    }
+    o += c;
+  }
+  // Pass 2: Trailing Commas (Komma direkt vor } oder ]) entfernen.
+  let t = "", str2 = false;
+  for (let i = 0; i < o.length; i++) {
+    const c = o[i];
+    if (str2) {
+      t += c;
+      if (c === "\\") { if (i + 1 < o.length) { t += o[i + 1]; i++; } continue; }
+      if (c === "\"") str2 = false;
+      continue;
+    }
+    if (c === "\"") { str2 = true; t += c; continue; }
+    if (c === ",") {
+      let j = i + 1;
+      while (j < o.length && /\s/.test(o[j])) j++;
+      if (o[j] === "}" || o[j] === "]") continue;
+    }
+    t += c;
+  }
+  return t;
+}
+const data = JSON.parse(stripJsonc(fs.readFileSync(process.argv[2], "utf8")));
 const servers = data && data.mcp && data.mcp.servers;
 process.exit(servers && typeof servers === "object" && !Array.isArray(servers) && Object.keys(servers).length > 0 ? 0 : 1);
 NODE
