@@ -34,7 +34,9 @@ Tasks, die mehrere Rollenbereiche umfassen, werden aufgeteilt.
 Ein Task enthält Kontext, Ergebnis, Abnahmekriterien, Referenzen, Schreibbereich,
 Testart und Nachweis. Felder werden nur ausgefüllt, wenn die Information
 bestätigt ist. Nicht belegte Details werden als offen markiert und nicht
-erfunden.
+erfunden. Die Spezifikation beziehungsweise das Spec-Delta wird im Task über
+`--ref` referenziert (siehe
+[AGENTS.md, Abschnitt 5](../AGENTS.md#5-qualität-und-task-management)).
 
 ## 4. Task-Typen und Hierarchie
 
@@ -63,6 +65,16 @@ im Task verlinkt. Nachweise nennen ausgeführte Befehle und tatsächliche
 Ergebnisse. Der Orchestrator darf das Backlog pflegen und den Task-Status
 setzen; die Lane, die die Arbeit beendet, dokumentiert weiterhin ihren
 Abschluss.
+
+## 6. Fragen und Entscheidungen an den Menschen
+
+Jede Frage, Entscheidung oder Ausnahme an den Menschen wird zusätzlich zum
+Chat als Backlog-Task angelegt und dem Assignee `Mensch` zugeordnet, damit sie
+im Dashboard sichtbar ist. Die ID steht im Titel: `Q` für Fragen, `E` für
+Entscheidungen und `A` für Ausnahmen (zum Beispiel `Q1`, `E1`, `A1`). Der
+Task-Typ folgt Abschnitt 4. Die Antwort wird im Task vermerkt, danach wird der
+Task geschlossen. Eine Vorlage steht unter
+[Vorlage für Fragen](templates/frage.md).
 
 Details zu Gates stehen in [project-start.md](project-start.md); Tasks folgen
 dem [Workflow](workflow.md).

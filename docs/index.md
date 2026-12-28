@@ -67,7 +67,7 @@ thematischen Dokumente.
 | [lsp.md](lsp.md) | Language-Server-Konfiguration |
 | [suggested_skills.md](suggested_skills.md) | Skills im Projektkontext |
 | [agents.md](agents.md) | Rollen und Schreibbereiche |
-| [communication.md](communication.md) | Agent-Bus und Übergabe |
+| [communication.md](communication.md) | Agent-Bus, Council und Übergabe |
 | [best-practices-code-dokumentation.md](best-practices-code-dokumentation.md) | Code-nahe Dokumentation in TypeScript |
 | [post-finish.md](post-finish.md) | Prüfliste für den Meilenstein-Rückblick |
 | [skills-review.md](skills-review.md) | Skill-Review-Regeln und Register |

@@ -136,6 +136,11 @@ Rolle zurückgegeben.
 
 Der Orchestrator pflegt das Backlog über die CLI bzw. `scripts/backlog.sh`.
 
+Rollen- und Berechtigungserweiterungen brauchen die Freigabe des Menschen
+oder ein Mehrheits-Council-Votum **vor** der Umsetzung. Erst danach folgt die
+Pflegereihenfolge Tabelle → Hook → Host-Berechtigungen (siehe
+[AGENTS.md](../AGENTS.md)).
+
 ## Temporäre und persistente Dateien
 
 Laufzeitdaten, Caches und temporäre Daten verbleiben im Projektbaum. Datenbank-

@@ -17,11 +17,23 @@ Entscheidung.
 Jeder Task hat ein eindeutiges Ergebnis und einzeln prüfbare Abnahmekriterien.
 Ein Task wird einer Rolle und einem Schreibbereich zugeordnet.
 
-## 3. Spezifikation vor Implementierung
+## 3. Spec vor Code
 
-Verhalten und Verträge werden vor der Implementierung festgelegt. Tests
-entstehen zuerst und prüfen die festgelegten Anforderungen; sie werden nicht
-nachträglich an die Implementierung angepasst.
+Jede Coding-Session folgt der Reihenfolge **Spezifikation → Vertrag → Test →
+Implementierung**. Vor der ersten Code-Zeile liegt die Spezifikation vor; bei
+einer Verhaltensänderung ist das ein Spec-Delta. Der Task verweist mit `--ref`
+auf die Spezifikation. Ändert sich das Verhalten, wird zuerst die Spezifikation
+fortgeschrieben, dann der Test erstellt und danach implementiert. Code ohne
+vorherige Spezifikation ist ein Prozessbefund.
+
+Fachliche Anforderungen stehen in
+[`docs/requirements/REQUIREMENTS.md`](requirements/REQUIREMENTS.md),
+Schnittstellenverträge unter [`docs/specs/`](specs/), die
+Spezifikationsübersicht in [`docs/SPECS.md`](SPECS.md) und die Vorlagen unter
+[`docs/templates/`](templates/).
+
+Tests entstehen zuerst und prüfen die festgelegten Anforderungen; sie werden
+nicht nachträglich an die Implementierung angepasst.
 
 ## 4. Trennung von Implementierung und Prüfung
 

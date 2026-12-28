@@ -40,3 +40,7 @@ Schreibbereichen wird aufgeteilt und den zuständigen Rollen zugewiesen.
 Diese Übersicht ersetzt weder Agenten-Konfiguration noch die verbindliche
 Schreibhoheit. Änderungen an Rollen oder Rechten müssen zuerst in
 `AGENTS.md` und den dort genannten Durchsetzungsquellen geprüft werden.
+Rollen- und Berechtigungserweiterungen brauchen **vor der Umsetzung** die
+Freigabe des Menschen oder ein Mehrheits-Council-Votum. Danach gilt die
+Pflegereihenfolge Tabelle → Hook → Host-Berechtigungen (siehe
+[Schreibhoheit im Workflow](workflow.md#schreibhoheit)).
