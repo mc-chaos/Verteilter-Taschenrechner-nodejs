@@ -2,11 +2,20 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **testing.md**
 
+## Status nach Restart v2
+
+Die früheren Anwendungs-, Vertrags-, Stack- und Robot-Tests wurden zusammen
+mit der Implementierung in TASK-64 abgebaut. Die derzeit vorhandenen Tests
+prüfen Projektprozesse und Hooks. Die beschriebenen fachlichen Testebenen
+bleiben die vorgesehene Strategie für den Neuaufbau in TASK-65; frühere
+Testnamen und Ergebnisse sind historische Nachweise und keine ausführbaren
+aktuellen Tests.
+
 ## Testumfang
 
-Tests prüfen die fachlichen Anforderungen und die Verträge in
-`docs/requirements/` und `docs/specs/`. Die notwendigen Ebenen für das
-verteilte System sind:
+Der künftige Anwendungstestbestand soll die fachlichen Anforderungen und die
+Verträge in `docs/requirements/` und `docs/specs/` prüfen. Die vorgesehenen
+Ebenen für das verteilte System sind:
 
 - **Unit:** Arithmetik und Eingabevalidierung.
 - **Integration:** REST-, gRPC-, Datenbank- und MQTT-Verträge.
@@ -29,16 +38,15 @@ projektweiten Qualitätsbefehle sind:
 npm test
 npm run lint
 npm run typecheck
-npm run build
 npm run format:check
 ```
 
 ## Ablage und Stack
 
 - **Ablage:** alle Tests ausschließlich unter `tests/`.
-- **Anwendungs- und Vertragstests:** TypeScript mit Vitest und
-  Vitest-Assertions. `npm test` startet `vitest run`; die übrigen
-  projektweiten Befehle stehen im Wurzelmanifest.
+- **Verbliebene TypeScript-Tests:** Vitest mit Vitest-Assertions.
+  `npm test` startet `vitest run`; die übrigen projektweiten Befehle stehen im
+  Wurzelmanifest.
 - **Hook-Tests:** Shell-Tests unter `tests/hooks/*.bats`, ausgeführt mit bats
   1.14.0. Alle Hook-Tests lassen sich mit folgendem Befehl starten:
 
@@ -48,56 +56,23 @@ npm run format:check
 
 - **Installation:** Systemweite Installationen sind nicht erforderlich.
 
-Co-located Tests in `src/frontend` oder `src/backend` sind ausgeschlossen;
-Begründung siehe [ADR-003](adr/ADR-003-centralized-tests.md).
+Die verbindliche Regel zur Testablage steht in
+[ADR-003](adr/ADR-003-centralized-tests.md). Im aktuellen Stand gibt es keine
+Anwendungsquellverzeichnisse oder co-located App-Tests.
 
 ## Vertrags- und Abnahmetests
 
-`tests/acceptance/contract.test.ts` prüft das REST-Schema und die
-Ergebnis-Payload. `tests/acceptance/grpc-integration.test.ts` prüft den
-gRPC-Vertrag. `tests/acceptance/stack.test.ts` prüft den Cross-Test zwischen
-gRPC-Client und echtem Backend sowie die Abnahmekriterien AC-1 bis AC-8 und
-die Ausfallisolierung nach FR-16 gegen den echten Vier-Prozess-Stack.
-Stack- und Robot-Tests müssen die WebUI über HTTPS mit dem selbstsignierten
-Entwicklungszertifikat prüfen. Das Setup stellt es unter `config/tls/` bereit.
+Vertragstests und Abnahmetests gegen eine wiederhergestellte Anwendung sind
+für den Neuaufbau erforderlich. Die früheren Ausführungsbefehle und
+Testdateien wurden entfernt. Der [TASK-7-Nachweis](nachweise/TASK-7.md)
+beschreibt einen historischen Testlauf.
 
-```bash
-npm test -- tests/acceptance/contract.test.ts
-npm test -- tests/acceptance/stack.test.ts
-```
+## Robot Framework
 
-Die Gesamt-Suite umfasst 275 Tests in 22 Dateien. Die Vertragstests umfassen
-55 Tests; die Abnahmetests gegen den Stack umfassen 13 Tests. Der
-[TASK-7-Nachweis](nachweise/TASK-7.md) hält Läufe und Prüfinhalte fest.
-
-## Robot-Auth-Suite
-
-Die Robot-Framework-Suite unter `tests/robot/` prüft fünf Auth-Flüsse gegen
-den echten Stack: Login, Zugriffssperre ohne Anmeldung, Logout, Userwechsel
-nach Logout und getrennte Historien pro Nutzer. Der Runner startet den Stack
-mit `AUTH_MODE=session` und führt die Suite über HTTPS mit dem
-selbstsignierten Entwicklungszertifikat aus. Das Test-Setup prüft dieses
-Zertifikat nicht.
-
-Voraussetzungen sind Node.js, Podman, OpenSSL sowie `uv` oder `python3` zum
-Anlegen der projektlokalen `.venv`. Der Runner installiert darin
-Robot Framework 7.5.1 und `robotframework-requests` 0.9.7; globale
-Installationen sind nicht erforderlich.
-
-```bash
-scripts/run-robot.sh
-```
-
-Der Runner setzt das Ausführungs-Gate `CALC_RUN_ROBOT=1`. Ohne dieses Gate
-überspringt die Suite ihre Tests. Er legt die Testnutzer `robot_a` und
-`robot_b` an und erzeugt ihre Passwörter bei jedem Lauf neu. Die Suite und
-das Seed-Skript beziehen die Zugangsdaten über
-`SEED_USER1_USERNAME`, `SEED_USER1_PASSWORD`, `SEED_USER2_USERNAME` und
-`SEED_USER2_PASSWORD`; Passwörter werden nicht in der Dokumentation oder im
-Repository hinterlegt.
-
-Robot-Berichte und Laufprotokoll liegen unter `tmp/robot/`: `log.html`,
-`report.html`, `output.xml` und `run.log`.
+Der frühere Robot-Framework-Ansatz für Authentifizierungs-Abnahmetests ist
+historisch; Suite und Runner sind im Restart-v2-Stand nicht vorhanden. Eine
+künftige Wiederaufnahme richtet sich nach den bestätigten Anforderungen und
+wird in TASK-65 festgelegt.
 
 ## Testdaten und Coverage
 
@@ -109,10 +84,10 @@ Es ist keine Coverage-Mindestschwelle durch die fachliche Quelle festgelegt.
 Eine Schwelle wird erst verbindlich, wenn sie in einer bestätigten
 Projektentscheidung und der Testkonfiguration eingetragen wurde.
 
-Die WebUI-Verhaltenstests führen `app.js` in einer Node-VM mit einem
-minimalen DOM-Double aus. Eine DOM-Testumgebung wie jsdom wird nicht verwendet;
-die Entscheidung ist in [ADR-010](adr/ADR-010-webui-test-environment.md)
-dokumentiert.
+Die frühere WebUI-Testentscheidung ist in
+[ADR-010](adr/ADR-010-webui-test-environment.md) dokumentiert. Das dort
+beschriebene Test-Harness ist entfernt; ADR-010 ist kein Nachweis eines
+aktuellen WebUI-Tests.
 
 ## Test-Gate
 

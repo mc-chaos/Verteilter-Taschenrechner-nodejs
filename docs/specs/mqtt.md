@@ -1,6 +1,11 @@
 # Contracts I-5 / I-6 — MQTT (Backend-Service → MQ publish, MQ → Frontend-Service subscribe)
 
-<!-- Contract transferred from the reference project. Mosquitto runs in rootless Podman; topic and delivery semantics are unchanged. -->
+> **Restart v2:** Dieser MQTT-Vertrag bleibt als Zielvertrag gültig. Die
+> Broker-Konfiguration, App-Dienste und Laufzeitverdrahtung wurden abgebaut;
+> die folgenden Betriebsbeschreibungen sind keine Aussage über aktuell
+> vorhandene Laufzeitdateien oder Prozesse.
+
+<!-- Contract transferred from the reference project. The target uses rootless Podman; topic and delivery semantics are unchanged. -->
 
 Sources: REQUIREMENTS chapter "System und Datenfluss" (MQ service, result path [V]),
 chapter "Schnittstellenvertraege" (I-5/I-6, MQTT contract), FR-08, FR-15, FR-16,
@@ -16,8 +21,9 @@ chapter "Daten und Betriebsgrenzen" (localhost), AC-7, AC-8, NFR-06.
 | Authentication | anonymous access permitted locally | FIXED (§5.1); no credentials anywhere (§9.2/§9.4) |
 | Subscribers | exactly one: the Frontend-Service | FIXED (§5.6); multi-user correlation out of scope (R4) |
 
-Die Broker-Konfiguration liegt unter `config/`; Betriebsaktionen erfolgen
-über Skripte unter `scripts/`.
+Die frühere Broker-Konfiguration lag unter `config/`; sie wurde mit Restart v2
+entfernt. Dieser Vertrag legt keinen Konfigurationspfad und kein Betriebsskript
+fest.
 
 ## 2. Topic and delivery parameters (FIXED, §5.2..§5.4)
 

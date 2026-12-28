@@ -1,5 +1,9 @@
 # ADR-006: Physisches Datenbankschema und Frontend-Laufzeitentscheidungen
 
+> Die Datenbank- und MQTT-Entscheidungen bleiben Teil des Zielstands. Die
+> Implementierung und zugehörigen Laufzeitartefakte wurden mit Restart v2
+> entfernt; dieser akzeptierte ADR belegt keine aktuell laufenden Dienste.
+
 ## Datum und Autor
 
 - **Datum:** 2026-12-09

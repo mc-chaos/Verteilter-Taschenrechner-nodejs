@@ -1,4 +1,4 @@
 Datum: 2026-12-28
 Prüfer: governance
 Status: teilweise belegt; kein Cloud-Ziel festgelegt
-Nachweis: docs/PROJECT.md beschreibt Frontend und Backend als Host-Prozesse sowie PostgreSQL und Mosquitto in rootless Podman. Ein Cloud- oder externes Zieldeployment ist nicht festgelegt.
+Nachweis: Die Zielarchitektur in docs/PROJECT.md sieht Frontend und Backend als Host-Prozesse sowie PostgreSQL und Mosquitto in rootless Podman vor. Die Dienste und Deployment-Artefakte wurden mit Restart v2 abgebaut. Ein Cloud- oder externes Zieldeployment ist nicht festgelegt.

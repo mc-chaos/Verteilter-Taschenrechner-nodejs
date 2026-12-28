@@ -1,5 +1,10 @@
 # ADR-015: gRPC ersetzt SOAP als Frontend-Backend-Vertrag
 
+> Der gRPC-Vertrag bleibt gültige Zielentscheidung. Die Umsetzung und
+> Anwendungsdateien, auf die dieser ADR verweist, wurden mit Restart v2
+> entfernt; Portangaben und frühere Umsetzungsschritte beschreiben keinen
+> aktuell laufenden gRPC-Dienst.
+
 ## Datum und Autor
 
 - **Datum:** 2026-12-21

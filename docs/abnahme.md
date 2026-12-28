@@ -9,21 +9,26 @@ Akzeptanzkriterien stehen in
 Schnittstellenverträgen richten sich nach [SPECS.md](SPECS.md). Der
 [Testplan](testing.md) beschreibt Testebenen und Ablage.
 
+**Restart v2:** Die Anwendung und ihre App-Abnahmetests sind abgebaut. Die
+Kriterien bleiben gültig, sind aber im aktuellen Stand nicht durch laufende
+Anwendungs- oder Stacktests nachgewiesen. Ein neuer Nachweis entsteht erst
+beim Neuaufbau in TASK-65.
+
 ## Fachliche Abnahme
 
 Die Kriterien AC-1 bis AC-8 werden gegen ihre Definition in
 [REQUIREMENTS.md](requirements/REQUIREMENTS.md) geprüft. Für jeden Lauf werden
 der Task, der verwendete Test und dessen tatsächliches Ergebnis festgehalten.
-Die Stack-Abnahmetests und ihr bisheriger Nachweis sind in
+Frühere Stack-Abnahmetests und ihr historischer Nachweis sind in
 [testing.md](testing.md) und [TASK-7-Nachweis](nachweise/TASK-7.md)
 beschrieben.
 
 | Kriterium                                            | Prüfnachweis                                                                                  |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | AC-1 bis AC-8                                        | Jeweils zugehöriger Test und Ergebnis; keine Beispielwerte als ausgeführte Nachweise ausgeben |
-| REST-, gRPC-, MQTT-, Datenbank- und Ergebnisverträge | Vertragstests gegen die Dateien unter `docs/specs/`                                           |
-| Asynchrone Ergebniszustellung                        | Stack-Test: Ergebnisweg über MQTT, Frontend und REST-Polling                                  |
-| Authentifizierung                                    | Auth-Tests gegen die bestätigten Anforderungen und Verträge                                   |
+| REST-, gRPC-, MQTT-, Datenbank- und Ergebnisverträge | Künftige Vertragstests gegen die Dateien unter `docs/specs/` |
+| Asynchrone Ergebniszustellung                        | Künftiger Stack-Test des spezifizierten Ergebniswegs |
+| Authentifizierung                                    | Künftige Tests gegen die bestätigten Anforderungen und Verträge |
 
 Ein Kriterium gilt nur dann als erfüllt, wenn der konkrete Nachweis vom
 bearbeiteten Stand stammt und im Task oder einem verlinkten Dokument
@@ -50,9 +55,10 @@ Prüfschritte sind keine implizite Abnahmeanforderung.
 
 ## Projektbezug
 
-Der belegte Projekt-Stack umfasst TypeScript/Node.js, npm, Vitest, REST,
-gRPC, PostgreSQL, Mosquitto und eine WebUI über HTTPS auf Port 8150. Der
-Betrieb von PostgreSQL und Mosquitto erfolgt mit rootless Podman. Weitere
+Der spezifizierte Ziel-Stack umfasst TypeScript/Node.js, npm, REST, gRPC,
+PostgreSQL, Mosquitto und eine WebUI über HTTPS auf Port 8150. Der vorgesehene
+Betrieb von PostgreSQL und Mosquitto erfolgt mit rootless Podman. Diese
+Komponenten laufen derzeit nicht als Anwendung. Weitere
 Abnahmekriterien, insbesondere zusätzliche Tracing- oder Metrik-Anforderungen,
 werden nur aufgenommen, wenn sie in einer bestätigten Spezifikation oder
 Entscheidung stehen.

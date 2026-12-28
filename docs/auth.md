@@ -2,6 +2,13 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **auth.md**
 
+> **Historischer Implementierungsstand vor Restart v2.** Die Authentifizierungs-
+> und Mehrbenutzeranforderungen sowie die zugehörigen Verträge und ADRs bleiben
+> gültig. Die App-Codepfade, Seeds, Schlüsselwerkzeuge und Auth-Tests, auf die
+> die Umsetzungsdetails unten verweisen, wurden in TASK-64 entfernt. Diese
+> Einzelheiten belegen daher kein aktuell ausführbares Verhalten; der
+> Neuaufbau folgt in TASK-65.
+
 Die Authentifizierung ist verpflichtend; `AUTH_MODE=session` ist der
 vorgesehene Default. Ohne Anmeldung ist kein Rechnerzugriff möglich.
 `AUTH_MODE=off` bleibt ein ausdrücklich zu setzender Ausnahmemodus für
@@ -12,10 +19,10 @@ Entwicklungszertifikat ist selbstsigniert; für den Betrieb werden Zertifikat
 und Schlüssel über `TLS_CERT_PATH` und `TLS_KEY_PATH` angegeben
 ([ADR-018](adr/ADR-018-https-tls-webui.md)).
 
-Die Robot-Auth-Suite prüft Login, Zugriffssperre ohne Anmeldung, Logout,
-Userwechsel und getrennte Historien gegen den echten Stack. Details und
-Ausführung mit `scripts/run-robot.sh` stehen in
-[docs/testing.md](testing.md#robot-auth-suite).
+Die früheren Robot-Auth-Tests gegen den echten Stack sind abgebaut. Die
+vorgesehenen Auth-Anforderungen bleiben in den Verträgen und ADRs festgehalten.
+Der historische Teststand ist in [testing.md](testing.md#robot-framework)
+eingeordnet.
 
 ## 1. Zweck und Modi
 

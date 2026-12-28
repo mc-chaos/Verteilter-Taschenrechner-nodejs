@@ -52,6 +52,12 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-64.1.1, TASK-64.2.1, TASK-64.3.1, TASK-64.4.1:** Restart v2
+  abgeschlossen: Die bisherige Anwendungsimplementierung, App-Tests,
+  Laufzeitkonfigurationen, App-Betriebsskripte und Workspaces wurden abgebaut.
+  Dokumentation, ADRs und Schnittstellenverträge bleiben erhalten; sie bilden
+  die Grundlage für den in TASK-65 vorgesehenen Neuaufbau und beschreiben
+  keinen derzeit laufenden App-Stand.
 - **TASK-66 (Workroot TASK-5):** Project-Manager-Backlog-Skill auf den Stand
   der Backlog-CLI 2.0.4 aktualisiert und die projektspezifische Nutzung von
   `scripts/backlog.sh` festgehalten.

@@ -4,10 +4,10 @@
 
 ## Qualitätswerkzeuge
 
-Der Anwendungscode verwendet TypeScript mit `strict`. ESLint prüft den Code,
-Prettier formatiert ihn und Vitest führt die Tests aus. Werkzeuge werden
-projektlokal über npm verwaltet; globale Installationen sind nicht zulässig.
-Konkrete Anwendungsprüfungen stehen in den npm-Skripten.
+Die Projektkonfiguration enthält TypeScript mit `strict`; im Restart-v2-Stand
+gibt es keinen Anwendungscode. ESLint, Prettier und Vitest bleiben als
+projektlokale Werkzeuge für den verbliebenen Test- und Prozessbestand
+vorhanden. Globale Installationen sind nicht zulässig.
 
 Für YAML stellt `.yamllint` die Projektregeln bereit. Der Pre-Commit-Hook
 prüft außerdem gestagte Dateien mit den jeweils verfügbaren Werkzeugen. Ein
@@ -126,6 +126,7 @@ behauptet.
 
 ## Prüfstatus
 
-Die Projektmanifeste und Skripte legen `npm test`, `npm run lint`,
-`npm run typecheck`, `npm run build` und `npm run format:check` fest. Der
-Node-24-Testlauf ist in [ADR-001](adr/ADR-001-node22-host.md) dokumentiert.
+Die Projektmanifeste legen `npm test`, `npm run lint`, `npm run typecheck` und
+`npm run format:check` fest. Ein Build-Skript ist im aktuellen Manifest nicht
+vorhanden. Der Node-24-Testlauf ist in
+[ADR-001](adr/ADR-001-node22-host.md) dokumentiert.

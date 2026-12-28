@@ -1,5 +1,9 @@
 # ADR-010: WebUI-Tests ohne DOM-Testumgebung
 
+> Die Entscheidung dokumentiert den früheren WebUI-Teststand. Das Harness
+> wurde mit Restart v2 entfernt; die Entscheidung belegt keine aktuell
+> ausführbaren WebUI-Tests.
+
 ## Datum und Autor
 
 - **Datum:** 2026-12-10
@@ -45,6 +49,7 @@ DOM-Schnittstellen ab.
 
 ## Referenzen
 
-- [WebUI-Test-Harness](../../tests/unit/frontend/webui-harness.ts)
+- Früheres WebUI-Test-Harness (mit Restart v2 entfernt):
+  `tests/unit/frontend/webui-harness.ts`
 - [TASK-9](../../backlog/tasks/task-9%20-%20T9-—-WebUI-mit-Polling-Anzeige-und-History-Darstellung.md)
 - [Testkonzept](../testing.md)

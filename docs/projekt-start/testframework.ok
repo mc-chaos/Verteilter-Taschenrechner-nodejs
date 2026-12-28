@@ -1,3 +1,3 @@
 Datum: 2026-12-28
 Prüfer: governance
-Nachweis: docs/testing.md dokumentiert TypeScript/Vitest für Anwendungs- und Vertragstests, Robot Framework für die Auth-Suite sowie bats für Hook-Tests. Die Tests liegen unter tests/.
+Nachweis: Verbliebene Prozess- und Hook-Tests liegen unter tests/; die früheren App-, Vertrags-, Stack- und Robot-Tests wurden mit Restart v2 abgebaut. docs/testing.md beschreibt diese Abgrenzung und die vorgesehene Teststrategie für TASK-65.
