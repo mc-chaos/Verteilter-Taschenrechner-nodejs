@@ -32,8 +32,11 @@ export async function startFrontend(
   const mod = await futureImport<FrontendAppModule>("src/frontend/src/app.ts");
   const app: FrontendApp = mod.createFrontendApp(deps);
   const port = await app.listen(0);
+  // ADR-018: mit TLS-Material spricht das Frontend HTTPS, ohne (Testmodus)
+  // HTTP auf dem ephemeralen Port.
+  const scheme = deps.tls ? "https" : "http";
   return {
-    baseUrl: `http://localhost:${port}`,
+    baseUrl: `${scheme}://localhost:${port}`,
     close: () => app.close(),
   };
 }
@@ -58,23 +61,30 @@ export function backendFake(impl?: FrontendDeps["calculate"]): BackendFake {
 
 export interface HistoryFake {
   calls: (number | undefined)[];
+  /** TASK-65.4.1: userId je Aufruf (Session-Modus bindet die Per-User-Maske). */
+  userIds: (number | undefined)[];
   readHistory: FrontendDeps["readHistory"];
 }
 
-/** DB-Read-Fake: liefert die uebergebenen Eintraege und protokolliert beforeSeq. */
+/** DB-Read-Fake: liefert die uebergebenen Eintraege und protokolliert beforeSeq/userId. */
 export function historyFake(
   entries: ResultPayload[],
   impl?: FrontendDeps["readHistory"]
 ): HistoryFake {
   const calls: (number | undefined)[] = [];
-  const readHistory: FrontendDeps["readHistory"] = async (beforeSeq) => {
+  const userIds: (number | undefined)[] = [];
+  const readHistory: FrontendDeps["readHistory"] = async (
+    beforeSeq,
+    userId
+  ) => {
     calls.push(beforeSeq);
+    userIds.push(userId);
     if (impl) {
-      return impl(beforeSeq);
+      return impl(beforeSeq, userId);
     }
     return entries;
   };
-  return { calls, readHistory };
+  return { calls, userIds, readHistory };
 }
 
 export async function postJson(
