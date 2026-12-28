@@ -1,6 +1,6 @@
 #!/bin/bash
-# Linting: shellcheck .githooks/hooks/pre-commit/070-prevent-main-commit
-# Testing: bash -n; bats tests/hooks/070-prevent-main-commit.bats
+# Linting: shellcheck .githooks/hooks/pre-commit/090-prevent-main-commit
+# Testing: bash -n; bats tests/hooks/090-prevent-main-commit.bats
 # Frameworks: git, bash
 #
 # Setzt die "Goldene Regel" (AGENTS.md Abschnitt 1) technisch durch:

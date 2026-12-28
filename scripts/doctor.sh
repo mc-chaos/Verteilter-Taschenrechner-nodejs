@@ -28,6 +28,38 @@ fail() {
   failures=$((failures + 1))
 }
 
+# Fuehrt ein beratendes Pruefskript (relativ zu repo_root) aus und uebersetzt
+# seine Zeilen "[prefix] WARN|OK|SKIP|INFO text" in die doctor-Zaehler. Der
+# Exitcode des Skripts zaehlt nicht - diese Pruefungen sind Hinweise, keine
+# Gates.
+advisory() {
+  local label="$1" script="$2" output line kind rest
+  local script_abs="$repo_root/$script"
+  if [ ! -f "$script_abs" ]; then
+    na "$label: $script fehlt"
+    return 0
+  fi
+  output="$( (cd "$repo_root" && bash "$script") 2>&1 || true)"
+  if [ -z "$output" ]; then
+    na "$label: keine Ausgabe"
+    return 0
+  fi
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    if [[ "$line" =~ ^\[[^]]+\]\ (WARN|OK|SKIP|INFO)\ (.*)$ ]]; then
+      kind="${BASH_REMATCH[1]}"
+      rest="${BASH_REMATCH[2]}"
+      case "$kind" in
+        WARN) warn "$label: $rest" ;;
+        OK) ok "$label: $rest" ;;
+        SKIP | INFO) na "$label: $rest" ;;
+      esac
+    else
+      warn "$label: $line"
+    fi
+  done <<< "$output"
+}
+
 # Repository-Root (aktueller Checkout: Worktree oder Haupt-Checkout).
 repo_root=""
 if git -C "$SCRIPT_DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
@@ -124,6 +156,19 @@ if [ -d "$repo_root/.githooks/hooks" ]; then
         warn "Hook $hook fehlt (bash .githooks/autohook.sh install)"
       fi
     done
+    for hook in "${expected[@]}"; do
+      hook_link="$hooks_path/$hook"
+      if [ -L "$hook_link" ]; then
+        hook_target="$(readlink "$hook_link")"
+        if [ "$(basename "$hook_target")" = "autohook.sh" ]; then
+          ok "Hook $hook verweist auf autohook.sh"
+        else
+          warn "Hook $hook verweist nicht auf autohook.sh (-> $hook_target)"
+        fi
+      elif [ -e "$hook_link" ]; then
+        warn "Hook $hook ist kein Symlink auf autohook.sh"
+      fi
+    done
   fi
 else
   warn ".githooks/hooks/ fehlt"
@@ -139,6 +184,62 @@ elif [ -f "$repo_root/VERSION" ]; then
 else
   warn "keine Versionsquelle (package.json fehlt — TASK-2 ausstehend)"
 fi
+
+echo "== Branch-Muster =="
+branch_pattern="${BRANCH_PATTERN:-^(M[0-9]+(\.[0-9]+)?/task-[0-9]+(\.[0-9]+)?(-[a-z0-9-]+)?|backlog/[0-9]{4}-[0-9]{2}-[0-9]{2})$}"
+if [ ! -d "$repo_root/backlog" ]; then
+  na "Branch-Muster: backlog/ fehlt (Pre-Projekt)"
+elif [ "${BRANCH_CHECK:-}" = "off" ]; then
+  na "Branch-Muster: BRANCH_CHECK=off"
+else
+  current_branch="$(git -C "$repo_root" symbolic-ref --short HEAD 2>/dev/null || true)"
+  if [ -z "$current_branch" ]; then
+    warn "Branch-Muster: aktueller Branch nicht ermittelbar (Detached HEAD?)"
+  elif [ "$current_branch" = "main" ]; then
+    na "Branch-Muster: '$current_branch' ist geschützt und wird nicht geprüft"
+  elif [[ "$current_branch" =~ $branch_pattern ]]; then
+    ok "Branch-Muster: '$current_branch' entspricht dem Muster"
+  else
+    warn "Branch-Muster: '$current_branch' entspricht nicht '$branch_pattern' (Overrides: BRANCH_PATTERN, BRANCH_CHECK=off)"
+  fi
+fi
+
+echo "== skills-lock.json =="
+if [ ! -f "$repo_root/skills-lock.json" ]; then
+  warn "skills-lock.json fehlt"
+elif command -v jq >/dev/null 2>&1; then
+  if jq empty "$repo_root/skills-lock.json" >/dev/null 2>&1; then
+    ok "skills-lock.json gültig"
+  else
+    warn "skills-lock.json ungültig"
+  fi
+elif command -v python3 >/dev/null 2>&1; then
+  if python3 -m json.tool "$repo_root/skills-lock.json" >/dev/null 2>&1; then
+    ok "skills-lock.json gültig"
+  else
+    warn "skills-lock.json ungültig"
+  fi
+else
+  warn "skills-lock.json nicht prüfbar (jq und python3 fehlen)"
+fi
+
+echo "== opencode.jsonc =="
+if [ ! -f "$repo_root/opencode.jsonc" ]; then
+  warn "opencode.jsonc fehlt"
+elif grep -q '"orchestrator"' "$repo_root/opencode.jsonc" && grep -q '"permissions"' "$repo_root/opencode.jsonc"; then
+  ok "opencode.jsonc: Einschränkungsblock für den Orchestrator vorhanden (Textprüfung)"
+else
+  warn "opencode.jsonc: agents.orchestrator.permissions fehlt"
+fi
+
+echo "== Skill-Review =="
+advisory "Skill-Review" "scripts/skills-review-check.sh"
+
+echo "== Dokumentations-Links =="
+advisory "Dokumentation" "scripts/check-docs.sh"
+
+echo "== Backlog-Hygiene =="
+advisory "Backlog-Hygiene" "scripts/backlog-hygiene.sh"
 
 echo "== Ergebnis: $oks ok, $warnings Warnungen, $failures Fehler, $skipped nicht anwendbar =="
 [ "$failures" -eq 0 ]

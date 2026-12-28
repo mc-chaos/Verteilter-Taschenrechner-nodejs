@@ -1,0 +1,12 @@
+# yamllint-Konfiguration (Projekt).
+# Zeilen mit gepinnten Action-SHAs (uses: ...@<sha>  # vX) duerfen laenger
+# als 80 Zeichen sein.
+extends: default
+rules:
+  line-length:
+    max: 120
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  document-start: disable
+  truthy:
+    check-keys: false

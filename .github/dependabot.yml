@@ -1,0 +1,30 @@
+# Dependabot: woechentliche Updates fuer Projekt- und Actions-Abhaengigkeiten.
+version: 2
+updates:
+  # Projektabhaengigkeiten (Paketmanager: npm).
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      npm-dependencies:
+        patterns:
+          - "*"
+
+  # GitHub-Actions-Workflows unter .github/workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+# Bewusst auskommentiert: Dependabot erkennt im docker-Oekosystem nur
+# Dockerfile-artige Dateien. Das Projekt setzt auf Podman; ein Eintrag
+# waere wirkungslos.
