@@ -5,11 +5,11 @@
 ## Status nach Restart v2
 
 Die frühere Anwendungsimplementierung und ihre Laufzeitkonfigurationen und
-Betriebsskripte wurden in Epic TASK-64 entfernt. Im Neuaufbau TASK-65 ist das
-Backend wieder implementiert; Frontend/WebUI, Authentifizierung und ein
-vollständiger App-Startpfad fehlen noch. Architektur- und Betriebsangaben
-beschreiben weiterhin den bestätigten Zielstand aus Anforderungen, Verträgen
-und ADRs.
+Betriebsskripte wurden in Epic TASK-64 entfernt. Im Neuaufbau TASK-65 sind
+Backend und Frontend/WebUI wieder implementiert. Authentifizierung,
+TLS-Betriebsverdrahtung, Betriebsskripte und ein vollständiger App-Startpfad
+fehlen noch. Architektur- und Betriebsangaben beschreiben weiterhin den
+bestätigten Zielstand aus Anforderungen, Verträgen und ADRs.
 
 ## Kurzbeschreibung
 
@@ -21,7 +21,7 @@ Mosquitto.
 |---|---|
 | Projektname | `Verteilter-Taschenrechner-nodejs` |
 | Version | `0.1.0` |
-| Status | Backend in TASK-65 implementiert; Frontend und vollständiger Startpfad offen |
+| Status | Backend und Frontend/WebUI in TASK-65 implementiert; Auth und vollständiger Startpfad offen |
 | Repository | GitHub-Remote `origin`; Integration über Pull Requests nach `main` |
 | Laufzeitentscheidung | Node.js `>=22.23.1 <25` auf dem Host; Node.js `v24.23.0` getestet |
 | Startdatum / Zieltermin | Nicht festgelegt |
@@ -62,7 +62,7 @@ Ergebnis. Details stehen in [architecture.md](architecture.md).
 
 | Pfad | Inhalt |
 |---|---|
-| `src/` | npm-Workspaces `src/frontend` und `src/backend`; Backend implementiert |
+| `src/` | npm-Workspaces `src/frontend` und `src/backend`; beide implementiert |
 | `tests/` | REST-/gRPC-/MQTT-/DB-/WebUI-Vertragstests, Unit-/WebUI- sowie Prozess- und Hook-Tests |
 | `scripts/` | Verbliebene Prozesswerkzeuge |
 | `.githooks/`, `.github/` | Hooks und CI-Konfiguration |
@@ -94,10 +94,10 @@ kein reproduzierbarer aktueller Stack.
 
 ## Qualität
 
-Die Tests unter `tests/` umfassen Backend- und Frontend-Vertragstests,
-WebUI-/Unit-Tests sowie Prozess- und Hook-Tests. Frontend-abhängige Tests
-bleiben bis zur Frontend-Implementierung rot. Die Projektentscheidungen
-stehen im [ADR-Index](adr/README.md).
+Die Tests unter `tests/` umfassen Backend-, Frontend- und WebUI-Tests sowie
+Prozess- und Hook-Tests. `npm test` besteht mit 233 Tests; zehn Auth-Fälle
+bleiben bis TASK-65.4.2 `it.todo`. Die Projektentscheidungen stehen im
+[ADR-Index](adr/README.md).
 
 ## Offene Angaben
 

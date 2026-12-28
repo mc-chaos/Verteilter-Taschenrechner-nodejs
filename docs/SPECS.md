@@ -4,8 +4,9 @@
 
 > Die Anforderungen und Schnittstellenverträge bleiben gültig. Die frühere
 > Anwendungsimplementierung und Laufzeitkonfiguration wurden im Restart v2
-> (TASK-64) abgebaut. Im Neuaufbau TASK-65 ist das Backend wieder implementiert;
-> Frontend und Laufzeitkonfiguration folgen noch.
+> (TASK-64) abgebaut. Im Neuaufbau TASK-65 sind Backend und Frontend/WebUI
+> wieder implementiert; Authentifizierung und vollständige Laufzeitverdrahtung
+> folgen noch.
 
 ## Zweck und Geltungsbereich
 
@@ -13,8 +14,9 @@ Diese Spezifikation bündelt fachliches Verhalten, Schnittstellen und
 Akzeptanzkriterien für das lokale Taschenrechner-System.
 
 - **Version:** 1.1
-- **Status:** Anforderungen und Verträge bleiben gültig; Backend im Neuaufbau
-  TASK-65 implementiert, Frontend und vollständiger Startpfad offen
+- **Status:** Anforderungen und Verträge bleiben gültig; Backend und
+  Frontend/WebUI im Neuaufbau TASK-65 implementiert, Auth und vollständiger
+  Startpfad offen
 - **Geltungsbereich:** Frontend, Backend, PostgreSQL, Mosquitto und deren
   Schnittstellen
 
@@ -44,11 +46,12 @@ gRPC ist dagegen ein Vertragswechsel und in
   `v24.23.0` wurde zusätzlich getestet; siehe
   [ADR-001](adr/ADR-001-node22-host.md).
 - Projektwerkzeuge ESLint, Prettier und Vitest werden projektlokal verwendet.
-- Die App-Workspaces und Backend-Tests sind wieder vorhanden; Frontend,
-  Laufzeitkonfiguration und vollständiger Stacktest stehen noch aus.
+- Die App-Workspaces sowie Backend- und Frontend-Implementierungen und Tests
+  sind wieder vorhanden; Authentifizierung, Laufzeitverdrahtung und
+  vollständiger Stacktest stehen noch aus.
 - Projektprüfungen: `npm test`, `npm run build`, `npm run lint`,
-  `npm run typecheck` und `npm run format:check`. Frontend-abhängige Tests
-  bleiben bis TASK-65.3.2 rot.
+  `npm run typecheck` und `npm run format:check`. `npm test` besteht mit 233
+  Tests; zehn Auth-Fälle bleiben bis TASK-65.4.2 `it.todo`.
 - Zielarchitektur: Anwendungsprozesse auf dem Host; PostgreSQL und Mosquitto
   in rootless Podman-Containern.
 - PostgreSQL-Vertrag: Unix-Socket, Trust-Authentifizierung, kein Passwort.

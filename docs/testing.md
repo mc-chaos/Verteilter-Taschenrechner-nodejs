@@ -5,10 +5,10 @@
 ## Status nach Restart v2
 
 Die früheren Anwendungs-, Vertrags-, Stack- und Robot-Tests wurden zusammen
-mit der Implementierung in TASK-64 abgebaut. Im Neuaufbau TASK-65 sind
-Backend-Unit- und Vertragstests sowie Frontend-Vertrags- und WebUI-Tests
-wieder vorhanden; Prozess- und Hook-Tests bleiben ebenfalls enthalten. Die
-Frontend-abhängigen Tests bleiben bis TASK-65.3.2 rot. Zehn Auth-Fälle sind bis
+mit der Implementierung in TASK-64 abgebaut. Seit Beginn des Neuaufbaus
+TASK-65 gibt es wieder Backend-Unit- und Vertragstests sowie
+Frontend-Vertrags- und WebUI-Tests; Prozess- und Hook-Tests bleiben enthalten.
+`npm test` besteht mit 233 Tests in 20 Dateien; zehn Auth-Fälle sind bis
 TASK-65.4.2 als `it.todo` markiert. Der vollständige Stack- und Abnahmetest
 folgt in TASK-65.5.1. Frühere Testnamen und Ergebnisse sind historische
 Nachweise.
@@ -16,8 +16,9 @@ Nachweise.
 ## Testumfang
 
 Der Anwendungstestbestand prüft die fachlichen Anforderungen und Verträge in
-`docs/requirements/` und `docs/specs/`. Backend-Unit- und Vertragstests sind
-vorhanden; die vollständigen Testebenen für das verteilte System sind:
+`docs/requirements/` und `docs/specs/`. Backend-Unit-Tests, Backend- und
+Frontend-Vertragstests sowie WebUI-Tests sind vorhanden; die vollständigen
+Testebenen für das verteilte System sind:
 
 - **Unit:** Arithmetik und Eingabevalidierung.
 - **Integration:** REST-, gRPC-, Datenbank- und MQTT-Verträge.
@@ -65,8 +66,8 @@ Die verbindliche Regel zur Testablage steht in
 
 ## Vertrags- und Abnahmetests
 
-Backend- und Frontend-Vertragstests sind vorhanden; die Frontend-abhängigen
-Tests warten noch auf die Frontend-Implementierung. Abnahmetests gegen den
+Backend- und Frontend-Vertragstests sind vorhanden und bestehen. Die zehn
+offenen Auth-Fälle sind als `it.todo` markiert. Abnahmetests gegen den
 vollständigen Stack folgen im weiteren Neuaufbau. Der
 [TASK-7-Nachweis](nachweise/TASK-7.md) beschreibt einen historischen Testlauf.
 
@@ -90,8 +91,7 @@ Projektentscheidung und der Testkonfiguration eingetragen wurde.
 Die WebUI-Tests liegen unter `tests/webui/`; REST-Vertragstests für die
 WebUI-Routen liegen unter `tests/contract/rest-webui.test.ts`. Sie nutzen das
 in [ADR-010](adr/ADR-010-webui-test-environment.md) beschriebene Node-VM- und
-DOM-Double-Verfahren. Diese Tests sind vorhanden, die Frontend-Implementierung
-ist jedoch noch offen.
+DOM-Double-Verfahren.
 
 ## Test-Gate
 

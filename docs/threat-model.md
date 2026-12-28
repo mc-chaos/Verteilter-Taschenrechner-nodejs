@@ -10,9 +10,11 @@ Architektur und den Betrieb sind [PROJECT.md](PROJECT.md),
 [Sicherheitsregeln](security.md).
 
 **Restart v2:** Die frühere Anwendungsimplementierung wurde abgebaut; im
-Neuaufbau TASK-65 ist das Backend wieder implementiert. Die Komponenten und
-Datenflüsse in diesem Arbeitsgerüst beziehen sich auf die spezifizierte
-Zielarchitektur und müssen gegen den neu aufgebauten Stand geprüft werden.
+Neuaufbau TASK-65 sind Backend und Frontend/WebUI wieder implementiert.
+Authentifizierung und vollständige Laufzeitverdrahtung stehen noch aus. Die
+Komponenten und Datenflüsse in diesem Arbeitsgerüst beziehen sich auf die
+spezifizierte Zielarchitektur und müssen gegen den neu aufgebauten Stand
+geprüft werden.
 
 ## Systemgrenze und Assets
 

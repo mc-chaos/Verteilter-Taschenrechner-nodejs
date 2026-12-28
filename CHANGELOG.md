@@ -7,6 +7,16 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-65.3.2:** Frontend und WebUI nach Spezifikation implementiert:
+  REST nach `rest.yaml` mit POST `/api/calculation` (202, ohne Ergebnis),
+  `/api/result` und `/api/history`; statische Assets, Ergebnis-Polling mit
+  10-Sekunden-Frist und 500-ms-Raster, MQTT-Abonnement mit QoS 1 und
+  Sequenz-Deduplizierung sowie Verlaufszugriff. Für Tests stellt
+  `createFrontendApp` HTTP bereit. `createFrontendHttpsApp` erstellt den
+  HTTPS-Server für den vorgesehenen Port 8150.
+  Bei `AUTH_MODE=off` sind Auth-Routen nicht montiert (404). WebUI-IDs und
+  Texte entsprechen ADR-007; `app.js` erfüllt den Node-VM-Vertrag. Keine neue
+  npm-Abhängigkeit; `npm test`: 233 bestanden, 10 Auth-Fälle `todo`.
 - **TASK-65.2.2:** Backend nach Spezifikation implementiert: gRPC-Server für
   `Calculator/Calculate` nur auf `127.0.0.1`, Arithmetik und Validierung
   (FR-01..FR-05), Datenbank-Insert mit `RETURNING seq` und MQTT-Publikation

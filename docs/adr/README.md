@@ -8,10 +8,11 @@ und verworfenen Alternativen fest. Ein neuer ADR erhält die nächste freie
 fortlaufende Nummer und wird im Index ergänzt.
 
 **Restart v2:** Die frühere Implementierung wurde in TASK-64 abgebaut; im
-Neuaufbau TASK-65 ist das Backend wieder implementiert. Die Akzeptanz eines
-ADR bedeutet weiterhin, dass seine Entscheidung zum vorgesehenen Zielstand
-gehört; sie ist kein Beleg dafür, dass eine Komponente oder Laufzeitkonfiguration
-vollständig vorhanden ist. Anforderungen, Verträge und ADRs bleiben gültig.
+Neuaufbau TASK-65 sind Backend und Frontend/WebUI wieder implementiert. Die
+Akzeptanz eines ADR bedeutet weiterhin, dass seine Entscheidung zum
+vorgesehenen Zielstand gehört; sie ist kein Beleg dafür, dass eine Komponente
+oder Laufzeitkonfiguration vollständig vorhanden ist. Anforderungen, Verträge
+und ADRs bleiben gültig.
 
 ## Format
 
