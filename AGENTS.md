@@ -134,10 +134,10 @@ Datei schreibt.
 | Rolle | Schreibrecht | Agent |
 | --- | --- | --- |
 | `orchestrator` | `AGENTS.md`, `backlog/**` | `orchestrator` |
-| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `CLAUDE.md` | `chronicler`, `documenter` |
+| `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `SECURITY.md`, `.agents/`, `CLAUDE.md` | `chronicler`, `documenter` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` | `smith` |
 | `prover` | `tests/**` | `prover` |
-| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, `VERSION`, `skills-lock.json`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
+| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `.github/`, `.cursorrules`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, `VERSION`, `skills-lock.json`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
 | `backlog` | `backlog/` | `fast-generic` |
 
 Details: [docs/workflow.md](docs/workflow.md) Abschnitt 7.
@@ -241,7 +241,7 @@ Der Orchestrator liest und pflegt den Backlog und routet.
 ## 1. Goldene Regel: Änderungen nur über Feature-Branch im Worktree
 
 - **Direkte Commits auf `main` sind nicht erlaubt.** Der lokale
-  pre-commit-Hook `.githooks/hooks/pre-commit/070-prevent-main-commit` lehnt
+  pre-commit-Hook `.githooks/hooks/pre-commit/090-prevent-main-commit` lehnt
   sie ab; Merge-Commits aus `git merge` bleiben erlaubt.
 - Jede Arbeit — auch die kleinste — in einem eigenen **Feature-Branch**.
 - Entwicklung findet in einem **Git-Worktree** statt; der Haupt-Checkout bleibt
