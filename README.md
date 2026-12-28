@@ -7,13 +7,13 @@ Anforderungen und Schnittstellenverträge beschreiben das vorgesehene System.
 
 Version `0.1.0`.
 
-**Restart v2:** Das Backend des Rechners ist im Rahmen von TASK-65 wieder
-implementiert: gRPC-Endpunkt, Arithmetik, Datenbank-Schreiben und
-MQTT-Publikation. Das Ergebnis wird ausschließlich über MQTT übermittelt, nie
-in der gRPC-Antwort. Die Frontend/WebUI-Implementierung, Authentifizierung und
-Betriebsskripte folgen in TASK-65.3/65.4; ein vollständiger App-Startpfad ist
-noch nicht vorhanden. Anforderungen, Verträge und ADRs bleiben die gültige
-Grundlage.
+**Restart v2:** Backend und Frontend/WebUI sind im Rahmen von TASK-65
+implementiert. Das Frontend bietet REST, WebUI-Assets, Ergebnis-Polling,
+MQTT-Abonnement und Verlaufszugriff; das Ergebnis kommt ausschließlich über
+MQTT, nie in der REST- oder gRPC-Antwort. Authentifizierung,
+TLS-Betriebsverdrahtung für Port 8150 und Betriebsskripte folgen in
+TASK-65.4/65.5; ein vollständiger App-Startpfad ist noch nicht vorhanden.
+Anforderungen, Verträge und ADRs bleiben die gültige Grundlage.
 Anforderungen und Akzeptanzkriterien:
 [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md).
 
@@ -21,8 +21,8 @@ Anforderungen und Akzeptanzkriterien:
 
 - Node.js `>=22.23.1 <25` auf dem Host und npm; Node.js `v24.23.0` wurde
   zusätzlich getestet. Details: [ADR-001](docs/adr/ADR-001-node22-host.md).
-- Die übrigen Laufzeit- und Betriebsentscheidungen beschreiben den
-  vorgesehenen Zielstand, nicht eine derzeit vorhandene Anwendung.
+- Die noch offenen Laufzeit- und Betriebsentscheidungen beschreiben den
+  vorgesehenen Zielstand; ein vollständiger App-Startpfad fehlt noch.
 
 Die Gründe für Abweichungen zur Referenz sind in
 [docs/adr/](docs/adr/README.md) dokumentiert.
@@ -32,7 +32,7 @@ Die Gründe für Abweichungen zur Referenz sind in
 | Pfad | Inhalt |
 |---|---|
 | `docs/` | Anforderungen, Verträge und Projektdokumentation |
-| `src/` | npm-Workspaces Frontend/Backend; Backend implementiert |
+| `src/` | npm-Workspaces Frontend und Backend; beide implementiert |
 | `tests/` | REST-/gRPC-/MQTT-/DB-/WebUI-Vertragstests, Unit-/WebUI- sowie Prozess- und Hook-Tests |
 | `scripts/` | Verbliebene Prozesswerkzeuge |
 | `.githooks/`, `.github/` | Hooks und CI-Konfiguration |
@@ -50,11 +50,9 @@ npm run typecheck
 npm run format:check
 ```
 
-`npm test` führt Backend-, Prozess-, Vertrags- und WebUI-Tests aus. Der Lauf
-ist bis zur Frontend-Implementierung in TASK-65.3.2 nur wegen fehlender
-Frontend-Module rot. Die zehn Auth-Fälle sind bis TASK-65.4.2 `it.todo` und
-verursachen keinen Fehlschlag. Details stehen in
-[testing.md](docs/testing.md).
+`npm test` besteht mit 233 Tests in 20 Dateien. Zehn Auth-Fälle sind bis
+TASK-65.4.2 als `it.todo` markiert und verursachen keinen Fehlschlag. Details
+stehen in [testing.md](docs/testing.md).
 
 ## Dokumentation
 

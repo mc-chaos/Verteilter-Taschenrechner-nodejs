@@ -4,7 +4,7 @@
 
 > **Zielarchitektur, kein vollständiger Laufzeitstand:** Die frühere
 > Anwendungsimplementierung wurde mit Restart v2 (Epic TASK-64) abgebaut. Im
-> Neuaufbau TASK-65 ist das Backend implementiert; Frontend/WebUI,
+> Neuaufbau TASK-65 sind Backend und Frontend/WebUI implementiert;
 > Authentifizierung und vollständige Laufzeitverdrahtung folgen noch.
 
 ## Überblick
@@ -18,7 +18,7 @@ bereitgestellt; sie ist kein eigener Dienst.
 | Akteur/Komponente | Verantwortung | Verbindung |
 |---|---|---|
 | Browser | Eingabe, REST-Anfrage, Ergebnis-Polling und Verlauf | REST mit Frontend |
-| Frontend | Vorgesehene WebUI, REST, gRPC-Client, SQL-Lesezugriff, MQTT-Abonnement | Backend, PostgreSQL, Mosquitto |
+| Frontend | WebUI, REST, gRPC-Client, SQL-Lesezugriff, MQTT-Abonnement | Backend, PostgreSQL, Mosquitto |
 | Backend | Implementierter gRPC-Endpunkt, Arithmetik, SQL-Schreiben, MQTT-Publikation | PostgreSQL, Mosquitto |
 | PostgreSQL | Dauerhafte Berechnungshistorie | Unix-Socket |
 | Mosquitto | MQTT-Nachrichtenvermittlung | MQTT auf `127.0.0.1:1883` |
@@ -35,7 +35,7 @@ Im Zielsystem erreicht das Ergebnis den Browser nur über MQTT → Frontend →
 REST-Polling. Die gRPC-Antwort trägt nur eine Annahmebestätigung. Das Frontend
 liest den Verlauf direkt aus PostgreSQL.
 
-Die WebUI ist als Teil des Frontends vorgesehen. Der Zielvertrag legt HTTPS
+Die WebUI ist als Teil des Frontends implementiert. Der Zielvertrag legt HTTPS
 auf Port 8150 fest; die TLS-Entscheidung ist in
 [ADR-018](adr/ADR-018-https-tls-webui.md) dokumentiert. Die frühere
 Zertifikatserzeugung und Laufzeitverdrahtung wurden mit Restart v2 entfernt.
@@ -56,9 +56,9 @@ siehe [result.schema.json](specs/result.schema.json).
 ## Betrieb
 
 Die Zielarchitektur sieht Frontend und Backend als Node.js-Prozesse auf dem
-Host sowie PostgreSQL und Mosquitto als rootless Podman-Container vor. Das
-Backend ist implementiert; die Laufzeitkonfiguration und -verdrahtung wurde
-noch nicht wiederhergestellt.
+Host sowie PostgreSQL und Mosquitto als rootless Podman-Container vor. Backend
+und Frontend sind implementiert; Authentifizierung, TLS-Betriebsverdrahtung,
+Betriebsskripte und vollständiger Startpfad sind noch nicht wiederhergestellt.
 
 Die Zielentscheidungen sehen PostgreSQL über Unix-Socket/Trust, Mosquitto auf
 IPv4-Loopback, HTTPS auf Port 8150 und gRPC auf Port 8151 vor. Sie ändern die

@@ -5,8 +5,8 @@
 ## Geltungsbereich
 
 Die frühere Anwendungsimplementierung wurde mit Restart v2 abgebaut; im
-Neuaufbau ist das Backend wieder implementiert, aber es gibt noch keinen
-vollständigen laufenden Dienst. Aussagen zu Anwendungsfehlern beschreiben die
+Neuaufbau sind Backend und Frontend/WebUI wieder implementiert. Es gibt noch
+keinen vollständigen Startpfad. Aussagen zu Anwendungsfehlern beschreiben die
 gültigen Zielgrenzen.
 
 Die fachliche Spezifikation verlangt keine Telemetrie, kein APM, keine
@@ -39,8 +39,8 @@ Git-Wurzel. Bei Verzeichnissen prüft das Skript nicht einzeln, ob darin
 git-getrackte Dateien liegen.
 
 Die Anforderungen und Verträge legen erwartete Fehlerfälle fest. Backend-,
-Frontend-Vertrags- und WebUI-Tests liegen unter `tests/`; die
-Frontend-Implementierung und der vollständige Stacktest stehen noch aus.
+Frontend-Vertrags- und WebUI-Tests liegen unter `tests/`; Authentifizierung,
+vollständige Laufzeitverdrahtung und Stacktest stehen noch aus.
 OpenTelemetry, Collector, externe Telemetrie-Backends und SLOs sind nicht
 festgelegt und werden nicht als Projektvorgabe vorausgesetzt.
 

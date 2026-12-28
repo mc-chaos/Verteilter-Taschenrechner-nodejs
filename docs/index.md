@@ -6,8 +6,8 @@ Dieser Index führt in die Projektdokumentation und verlinkt alle vorhandenen
 thematischen Dokumente.
 
 **Restart v2:** Die frühere Anwendungsimplementierung wurde in Epic TASK-64
-abgebaut. Im Neuaufbau TASK-65 ist das Backend implementiert; Frontend/WebUI,
-Authentifizierung und ein vollständiger Laufzeitstart folgen noch.
+abgebaut. Im Neuaufbau TASK-65 sind Backend und Frontend/WebUI implementiert;
+Authentifizierung, vollständige Laufzeitverdrahtung und App-Start folgen noch.
 Anforderungen, Schnittstellenverträge und ADRs bleiben gültig.
 
 ## Projekt und Anforderungen
