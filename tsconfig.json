@@ -10,6 +10,6 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "src/**/dist"]
+  "include": ["tests/**/*.ts"],
+  "exclude": ["node_modules"]
 }
