@@ -7,6 +7,11 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-62:** Template-Schutzregeln (`external_directory`-Allow sowie
+  `edit`-/`write`-/`apply_patch`-Deny für
+  `~/opencode/opencode-slim-test/_tpl_Project/*`) bei den Bestandsagenten
+  `judge`, `orchestrator`, `smith`, `prover` und `warden` in `opencode.jsonc`
+  ergänzt (`documenter`/`chronicler` unverändert); wirksam nach Host-Reload.
 - **TASK-61:** Spec-vor-Code-Regeln, Fragen-Tasks mit Assignee `Mensch` und
   die Vorabfreigabe von Rollen- und Berechtigungserweiterungen dokumentiert;
   Skill-Review-Regeln, GitHub-Repoeinstellungen sowie Agent-Bus-Kommunikation
