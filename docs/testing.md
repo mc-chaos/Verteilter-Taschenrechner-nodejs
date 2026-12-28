@@ -6,7 +6,7 @@
 
 Die früheren Anwendungs-, Vertrags-, Stack- und Robot-Tests wurden zusammen
 mit der Implementierung in TASK-64 abgebaut. Im Neuaufbau TASK-65 sind
-Backend-Unit- und Vertragstests sowie Frontend-Vertrags- und WebUI-Tests sind
+Backend-Unit- und Vertragstests sowie Frontend-Vertrags- und WebUI-Tests
 wieder vorhanden; Prozess- und Hook-Tests bleiben ebenfalls enthalten. Die
 Frontend-abhängigen Tests bleiben bis TASK-65.3.2 rot. Zehn Auth-Fälle sind bis
 TASK-65.4.2 als `it.todo` markiert. Der vollständige Stack- und Abnahmetest

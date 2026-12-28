@@ -9,7 +9,7 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 - **TASK-65.2.2:** Backend nach Spezifikation implementiert: gRPC-Server für
   `Calculator/Calculate` nur auf `127.0.0.1`, Arithmetik und Validierung
-  (FR-01..FR-08), Datenbank-Insert mit `RETURNING seq` und MQTT-Publikation
+  (FR-01..FR-05), Datenbank-Insert mit `RETURNING seq` und MQTT-Publikation
   (QoS 1, `retain=false`). Die gRPC-Antwort enthält nur `status=accepted`;
   Publish-Fehler werden protokolliert und bleiben nicht fatal. Die
   Root-Dev-Dependencies `@grpc/grpc-js`, `@grpc/proto-loader` und `protobufjs`
