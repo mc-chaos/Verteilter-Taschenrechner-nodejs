@@ -28,8 +28,9 @@
     },
   },
 
-  // Per-Agent-Permissions der fünf Projekt-Rollen (judge, orchestrator,
-  // smith, prover, warden) werden hier nativ unter `agents` deklariert.
+  // Per-Agent-Permissions der sieben Projekt-Rollen (judge, orchestrator,
+  // smith, prover, warden, documenter, chronicler) werden hier nativ unter
+  // `agents` deklariert.
   // Sie sind 1:1 aus `.opencode/oh-my-opencode-slim.json` migriert; dort
   // entfällt der Schlüssel `permission` dieser Rollen, die Regeln bleiben
   // identisch. Die Schreibhoheit der Rollen setzt weiterhin der
@@ -3079,6 +3080,414 @@
         {
           "action": "skill",
           "resource": "browser",
+          "effect": "deny"
+        }
+      ]
+    },
+    "documenter": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "ast_grep_search",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "bus_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "skill",
+          "resource": "project-manager-backlog",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "ponytail",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "caveman",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "documentation-writer",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "writing-plans",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-epic-pm",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-feature-prd",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "create-architectural-decision-record",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "prd",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "architecture-blueprint-generator",
+          "effect": "allow"
+        },
+        {
+          "action": "browser",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "id_rsa",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "credentials*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": ".git/**",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env_example",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny"
+        },
+        {
+          "action": "write",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "chronicler": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "ast_grep_search",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "bus_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "skill",
+          "resource": "project-manager-backlog",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "ponytail",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "caveman",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "documentation-writer",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "writing-plans",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-epic-pm",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-feature-prd",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "create-architectural-decision-record",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "prd",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "architecture-blueprint-generator",
+          "effect": "allow"
+        },
+        {
+          "action": "browser",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "id_rsa",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "credentials*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": ".git/**",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env_example",
+          "effect": "allow"
+        },
+        {
+          "action": "context7_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "gh_grep_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "git add*",
+          "effect": "allow"
+        },
+        {
+          "action": "bash",
+          "resource": "git add*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git commit*",
+          "effect": "allow"
+        },
+        {
+          "action": "bash",
+          "resource": "git commit*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "scripts/backlog.sh*",
+          "effect": "allow"
+        },
+        {
+          "action": "bash",
+          "resource": "scripts/backlog.sh*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny"
+        },
+        {
+          "action": "write",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
           "effect": "deny"
         }
       ]
