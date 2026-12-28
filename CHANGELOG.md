@@ -7,6 +7,9 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-60:** 41 fehlende Template-Skills übernommen und das Skill-Review-
+  Register in `docs/skills-review.md` mit 77 Einträgen ergänzt; außerdem das
+  Bus-Watcher-Plugin `.opencode/plugins/bus-watcher` ergänzt.
 - **TASK-59:** Sicherheitsrichtlinie `SECURITY.md` und Projektstart-Waiver für
   die abweichenden Meilenstein-IDs gegenüber dem Namen `M1` ergänzt. Neue
   Prüfskripte:
@@ -40,6 +43,10 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-60:** `skills-lock.json` auf 73 Einträge aktualisiert,
+  `documenter` und `chronicler` in `opencode.jsonc` sowie
+  `.opencode/oh-my-opencode-slim.json` wiederhergestellt und
+  `docs/lsp.md` auf sieben Agenten aktualisiert.
 - **TASK-59:** Hook-Schreibschutz umbenannt zu
   `090-prevent-main-commit`; Schreibbereiche um `SECURITY.md` für governance
   sowie `.github/` und `.cursorrules` für warden erweitert. `.githooks/autohook.sh`

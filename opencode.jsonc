@@ -28,8 +28,9 @@
     },
   },
 
-  // Per-Agent-Permissions der fünf Projekt-Rollen (judge, orchestrator,
-  // smith, prover, warden) werden hier nativ unter `agents` deklariert.
+  // Per-Agent-Permissions der sieben Projekt-Rollen (judge, orchestrator,
+  // smith, prover, warden, documenter, chronicler) werden hier nativ unter
+  // `agents` deklariert.
   // Sie sind 1:1 aus `.opencode/oh-my-opencode-slim.json` migriert; dort
   // entfällt der Schlüssel `permission` dieser Rollen, die Regeln bleiben
   // identisch. Die Schreibhoheit der Rollen setzt weiterhin der
@@ -43,3045 +44,3813 @@
         {
           "action": "*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "external_directory",
           "resource": "*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "read",
           "resource": "*.env",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*.env.*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*.env.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "glob",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "grep",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "list",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "judge",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "project-manager-backlog",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "ponytail",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "caveman",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "review/judge/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/review/judge/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "write",
           "resource": "review/judge/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/review/judge/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "subagent",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_report",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "question",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_cancel",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_reply",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_status",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "acp_run",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "interview_submit_state",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "wait_for_user",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_inspect",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_manage",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "context7_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "gh_grep_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "otel_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "browser",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "browser",
-          "effect": "deny"
-        }
-      ]
+          "effect": "deny",
+        },
+      ],
     },
     "orchestrator": {
       "permissions": [
         {
           "action": "*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "external_directory",
           "resource": "*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "glob",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "grep",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "list",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "find-skills",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "using-superpowers",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "subagent-driven-development",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "executing-plans",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "dispatching-parallel-agents",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "using-git-worktrees",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "finishing-a-development-branch",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "diagnosing-superpowers",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "subagent",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "**/AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".bus/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "write",
           "resource": "AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "**/AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".bus/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "apply_patch",
           "resource": "AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": "worktrees/**/AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": ".bus/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "*git worktree*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git worktree*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git merge*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git merge*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git branch*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git branch*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git status*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git status*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git log*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git log*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git diff*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git diff*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git show*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git show*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git rev-parse*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git rev-parse*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git ls-files*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*git ls-files*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*backlog task list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task view*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*backlog task view*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog milestone list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*backlog milestone list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "backlog *",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "backlog *",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog.sh*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*backlog.sh*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "*git worktree*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git merge*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git branch*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git status*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git log*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git diff*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git show*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git rev-parse*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*git ls-files*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task view*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog milestone list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "backlog *",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog.sh*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "task_report",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "question",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "task_cancel",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "task_reply",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "task_status",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "interview_submit_state",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "marketplace_inspect",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "marketplace_manage",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "context7_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "gh_grep_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "otel_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "glob",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "grep",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "list",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "subagent",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "**/AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".bus/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "**/AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".bus/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "AGENTS.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".bus/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "*git *",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task view*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "backlog *",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog.sh*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "git log*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "*git *",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task list*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog task view*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "backlog *",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*backlog.sh*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "git log*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "browser",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "browser",
-          "effect": "deny"
-        }
-      ]
+          "effect": "deny",
+        },
+      ],
     },
     "smith": {
       "permissions": [
         {
           "action": "*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "external_directory",
           "resource": "*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "glob",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "grep",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "list",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "systematic-debugging",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "simplify",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "verification-planning",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "step-back",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "rust-best-practices",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "python-code-style",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "python-design-patterns",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "python-performance-optimization",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "python-configuration",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "modern-javascript-patterns",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "typescript-advanced-types",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "bash-defensive-patterns",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "shellcheck-configuration",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "frontend-craft",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "api-design-principles",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "project-manager-backlog",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "ponytail",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "caveman",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "subagent",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "src/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "crates/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "services/backend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "services/frontend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "services/webui/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "Cargo.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "Cargo.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "package.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "package-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "pyproject.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "uv.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "tsconfig.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "tsconfig.*.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "eslint.config.js",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".prettierrc.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/src/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/crates/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/services/backend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/services/frontend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/services/webui/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/Cargo.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/Cargo.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/package.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/package-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/pyproject.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/uv.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/tsconfig.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/tsconfig.*.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/eslint.config.js",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.prettierrc.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "write",
           "resource": "src/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "crates/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "services/backend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "services/frontend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "services/webui/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "Cargo.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "Cargo.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "package.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "package-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "pyproject.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "uv.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "tsconfig.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "tsconfig.*.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "eslint.config.js",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".prettierrc.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/src/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/crates/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/services/backend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/services/frontend/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/services/webui/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/Cargo.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/Cargo.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/package.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/package-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/pyproject.toml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/uv.lock",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/tsconfig.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/tsconfig.*.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/eslint.config.js",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.prettierrc.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "sed -i*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "sed -i*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "tee *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "tee *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "cp *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "cp *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "mv *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "mv *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git add*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git add*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git restore*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git restore*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git stash*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git stash*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git apply*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git apply*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_report",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "question",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_cancel",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_reply",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_status",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "acp_run",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "interview_submit_state",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "wait_for_user",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_inspect",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_manage",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "context7_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "gh_grep_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "otel_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "browser",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "browser",
-          "effect": "deny"
-        }
-      ]
+          "effect": "deny",
+        },
+      ],
     },
     "prover": {
       "permissions": [
         {
           "action": "*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "external_directory",
           "resource": "*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "glob",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "grep",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "list",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "tdd",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "verification-planning",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "deanchor",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "systematic-debugging",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "python-testing-patterns",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "javascript-testing-patterns",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "bats-testing-patterns",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "e2e-testing-patterns",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "webapp-testing",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "playwright-best-practices",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "web-design-reviewer",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "rf-language",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "rf-python-library",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "rf-browser",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "rf-requests",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "rf-setup",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "project-manager-backlog",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "ponytail",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "caveman",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "subagent",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "**/src/tests/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "**/worktrees/**/src/tests/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "**/worktrees/**/tests/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "tests/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/tests/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "write",
           "resource": "tests/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/tests/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "sed -i*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "sed -i*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "tee *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "tee *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "cp *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "cp *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "mv *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "mv *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git add*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git add*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git restore*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git restore*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git stash*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git stash*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git apply*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git apply*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_report",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "question",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_cancel",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_reply",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_status",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "acp_run",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "interview_submit_state",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "wait_for_user",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_inspect",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_manage",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "context7_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "gh_grep_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "otel_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "browser",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "browser",
-          "effect": "deny"
-        }
-      ]
+          "effect": "deny",
+        },
+      ],
     },
     "warden": {
       "permissions": [
         {
           "action": "*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "external_directory",
           "resource": "*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.*",
-          "effect": "ask"
+          "effect": "ask",
         },
         {
           "action": "read",
           "resource": "*.env.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "read",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "glob",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "grep",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "list",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "podman",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "podman-fedora-rootless",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "container-hardening",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "container-scanning",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "docker-compose",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "linux-hardening",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "linux-administration",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "bash-linux",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "secret-hygiene",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "secrets-management",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "opentelemetry",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "ai-agent-security",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "mcp-server-security",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "k8s-security-policies",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "gh-cli",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "project-manager-backlog",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "ponytail",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "skill",
           "resource": "caveman",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "subagent",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "LICENSE",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "CONTRIBUTING.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "CODE_OF_CONDUCT.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/LICENSE",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/CONTRIBUTING.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/CODE_OF_CONDUCT.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "edit",
           "resource": "podman-compose.yml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "config/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "services/db/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "services/otel/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "scripts/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".githooks/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".megalinter.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".yamllint",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".markdownlint.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".editorconfig",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".gitignore",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "Makefile",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "*.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".tools/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".opencode/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "opencode.jsonc",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "skills-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".github/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.github/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": ".cursorrules",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.cursorrules",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/podman-compose.yml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/config/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/services/db/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/services/otel/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/scripts/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.githooks/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.megalinter.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.yamllint",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.markdownlint.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.editorconfig",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.gitignore",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/Makefile",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/*.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/.tools/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/opencode.jsonc",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "edit",
           "resource": "worktrees/**/skills-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "LICENSE",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "CONTRIBUTING.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "CODE_OF_CONDUCT.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/LICENSE",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/CONTRIBUTING.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/CODE_OF_CONDUCT.md",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "write",
           "resource": "podman-compose.yml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "config/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "services/db/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "services/otel/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "scripts/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".githooks/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".megalinter.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".yamllint",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".markdownlint.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".editorconfig",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".gitignore",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "Makefile",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "*.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".tools/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".opencode/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "opencode.jsonc",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "skills-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".github/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.github/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": ".cursorrules",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.cursorrules",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/podman-compose.yml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/config/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/services/db/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/services/otel/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/scripts/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.githooks/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.megalinter.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.yamllint",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.markdownlint.yaml",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.editorconfig",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.gitignore",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/Makefile",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/*.example",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/.tools/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/opencode.jsonc",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "write",
           "resource": "worktrees/**/skills-lock.json",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "apply_patch",
           "resource": ".github/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": "worktrees/**/.github/**",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": ".cursorrules",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "apply_patch",
           "resource": "worktrees/**/.cursorrules",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "bash",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "shell",
           "resource": "sed -i*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "sed -i*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "tee *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "tee *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "cp *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "cp *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "mv *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "mv *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "rm *",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git add*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git add*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git commit*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git push*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git merge*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git rebase*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git reset*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git restore*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git restore*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git stash*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git stash*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git checkout*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git apply*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git apply*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git worktree*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "shell",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bash",
           "resource": "git branch*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_report",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "question",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_cancel",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_reply",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "task_status",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "acp_run",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "interview_submit_state",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "wait_for_user",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_inspect",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "marketplace_manage",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "context7_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "gh_grep_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "otel_*",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "bus_*",
           "resource": "*",
-          "effect": "allow"
+          "effect": "allow",
         },
         {
           "action": "browser",
           "resource": "*",
-          "effect": "deny"
+          "effect": "deny",
         },
         {
           "action": "skill",
           "resource": "browser",
-          "effect": "deny"
-        }
-      ]
-    }
-  }
+          "effect": "deny",
+        },
+      ],
+    },
+    "documenter": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "ast_grep_search",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "bus_*",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "edit",
+          "resource": "docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": ".agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "write",
+          "resource": "docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": ".agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": ".agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "skill",
+          "resource": "project-manager-backlog",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "ponytail",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "caveman",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "documentation-writer",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "writing-plans",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-epic-pm",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-feature-prd",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "create-architectural-decision-record",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "prd",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "architecture-blueprint-generator",
+          "effect": "allow",
+        },
+        {
+          "action": "browser",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "id_rsa",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "credentials*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": ".git/**",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow",
+        },
+        {
+          "action": "read",
+          "resource": "*.env_example",
+          "effect": "allow",
+        },
+        {
+          "action": "external_directory",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny",
+        },
+        {
+          "action": "write",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny",
+        },
+      ],
+    },
+    "chronicler": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "ast_grep_search",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "bus_*",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "edit",
+          "resource": "docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": ".agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "write",
+          "resource": "docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": ".agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": ".agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CLAUDE.md",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "skill",
+          "resource": "project-manager-backlog",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "ponytail",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "caveman",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "documentation-writer",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "writing-plans",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-epic-pm",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "breakdown-feature-prd",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "create-architectural-decision-record",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "prd",
+          "effect": "allow",
+        },
+        {
+          "action": "skill",
+          "resource": "architecture-blueprint-generator",
+          "effect": "allow",
+        },
+        {
+          "action": "browser",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "id_rsa",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "credentials*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": ".git/**",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny",
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow",
+        },
+        {
+          "action": "read",
+          "resource": "*.env_example",
+          "effect": "allow",
+        },
+        {
+          "action": "context7_*",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "gh_grep_*",
+          "resource": "*",
+          "effect": "allow",
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny",
+        },
+        {
+          "action": "shell",
+          "resource": "git add*",
+          "effect": "allow",
+        },
+        {
+          "action": "bash",
+          "resource": "git add*",
+          "effect": "allow",
+        },
+        {
+          "action": "shell",
+          "resource": "git commit*",
+          "effect": "allow",
+        },
+        {
+          "action": "bash",
+          "resource": "git commit*",
+          "effect": "allow",
+        },
+        {
+          "action": "shell",
+          "resource": "scripts/backlog.sh*",
+          "effect": "allow",
+        },
+        {
+          "action": "bash",
+          "resource": "scripts/backlog.sh*",
+          "effect": "allow",
+        },
+        {
+          "action": "external_directory",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "allow",
+        },
+        {
+          "action": "edit",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny",
+        },
+        {
+          "action": "write",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny",
+        },
+        {
+          "action": "apply_patch",
+          "resource": "~/opencode/opencode-slim-test/_tpl_Project/*",
+          "effect": "deny",
+        },
+      ],
+    },
+  },
 }
