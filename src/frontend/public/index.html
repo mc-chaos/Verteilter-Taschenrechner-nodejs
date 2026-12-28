@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taschenrechner</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <p id="project-name">nodejs</p>
+    </header>
+    <main>
+      <form id="calculator-form" action="#" method="get">
+        <label for="operand-a">Operand A</label>
+        <input id="operand-a" name="operand-a" type="text" />
+        <label for="operand-b">Operand B</label>
+        <input id="operand-b" name="operand-b" type="text" />
+        <label for="operator">Operator</label>
+        <select id="operator" name="operator">
+          <option value="+">+</option>
+          <option value="-">-</option>
+          <option value="*">*</option>
+          <option value="/">/</option>
+        </select>
+        <button id="submit" type="button">Berechnen</button>
+      </form>
+      <div id="result-text"></div>
+      <section>
+        <h2>Verlauf</h2>
+        <ul id="history-list"
+        ></ul>
+        <div id="history-message"
+        ></div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
