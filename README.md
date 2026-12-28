@@ -7,11 +7,13 @@ Anforderungen und Schnittstellenverträge beschreiben das vorgesehene System.
 
 Version `0.1.0`.
 
-**Restart v2:** Die Anwendungsimplementierung und die dazugehörigen
-Betriebsartefakte wurden im Rahmen von Epic TASK-64 abgebaut. Das Repository
-enthält derzeit keine laufende Rechner-Anwendung und keinen App-Startpfad.
-Anforderungen, Verträge und ADRs bleiben als gültige Grundlage erhalten; der
-Neuaufbau ist für TASK-65 vorgesehen.
+**Restart v2:** Das Backend des Rechners ist im Rahmen von TASK-65 wieder
+implementiert: gRPC-Endpunkt, Arithmetik, Datenbank-Schreiben und
+MQTT-Publikation. Das Ergebnis wird ausschließlich über MQTT übermittelt, nie
+in der gRPC-Antwort. Die Frontend/WebUI-Implementierung, Authentifizierung und
+Betriebsskripte folgen in TASK-65.3/65.4; ein vollständiger App-Startpfad ist
+noch nicht vorhanden. Anforderungen, Verträge und ADRs bleiben die gültige
+Grundlage.
 Anforderungen und Akzeptanzkriterien:
 [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md).
 
@@ -30,25 +32,29 @@ Die Gründe für Abweichungen zur Referenz sind in
 | Pfad | Inhalt |
 |---|---|
 | `docs/` | Anforderungen, Verträge und Projektdokumentation |
-| `tests/` | Verbliebene Prozess- und Hook-Tests |
+| `src/` | npm-Workspaces Frontend/Backend; Backend implementiert |
+| `tests/` | REST-/gRPC-/MQTT-/DB-/WebUI-Vertragstests, Unit-/WebUI- sowie Prozess- und Hook-Tests |
 | `scripts/` | Verbliebene Prozesswerkzeuge |
 | `.githooks/`, `.github/` | Hooks und CI-Konfiguration |
 
 ## Verbliebene Prüfungen
 
-Es gibt keinen Startbefehl für die abgebauten Anwendungsdienste. Die
-verbliebenen npm-Prüfungen sind:
+Ein vollständiger Startpfad für die Anwendungsdienste ist noch nicht vorhanden.
+Die Prüfungen umfassen:
 
 ```bash
 npm test
+npm run build
 npm run lint
 npm run typecheck
 npm run format:check
 ```
 
-Diese Prüfungen beziehen sich auf den im Repository verbliebenen Test- und
-Prozessbestand; sie führen keine App-Vertrags- oder Stacktests aus. Details
-stehen in [testing.md](docs/testing.md).
+`npm test` führt Backend-, Prozess-, Vertrags- und WebUI-Tests aus. Der Lauf
+ist bis zur Frontend-Implementierung in TASK-65.3.2 nur wegen fehlender
+Frontend-Module rot. Die zehn Auth-Fälle sind bis TASK-65.4.2 `it.todo` und
+verursachen keinen Fehlschlag. Details stehen in
+[testing.md](docs/testing.md).
 
 ## Dokumentation
 

@@ -9,10 +9,10 @@ Architektur und den Betrieb sind [PROJECT.md](PROJECT.md),
 [architecture.md](architecture.md), die Verträge unter `specs/` und die
 [Sicherheitsregeln](security.md).
 
-**Restart v2:** Die Anwendungsimplementierung wurde abgebaut. Die Komponenten
-und Datenflüsse in diesem Arbeitsgerüst beziehen sich auf die spezifizierte
-Zielarchitektur und müssen bei TASK-65 gegen den neu aufgebauten Stand geprüft
-werden.
+**Restart v2:** Die frühere Anwendungsimplementierung wurde abgebaut; im
+Neuaufbau TASK-65 ist das Backend wieder implementiert. Die Komponenten und
+Datenflüsse in diesem Arbeitsgerüst beziehen sich auf die spezifizierte
+Zielarchitektur und müssen gegen den neu aufgebauten Stand geprüft werden.
 
 ## Systemgrenze und Assets
 
