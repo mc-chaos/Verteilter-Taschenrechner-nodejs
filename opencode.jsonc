@@ -3119,16 +3119,196 @@
         {
           "action": "edit",
           "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": ".agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "CLAUDE.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CLAUDE.md",
           "effect": "allow"
         },
         {
           "action": "write",
           "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "write",
+          "resource": "docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": ".agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "CLAUDE.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CLAUDE.md",
           "effect": "allow"
         },
         {
           "action": "apply_patch",
           "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": ".agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CLAUDE.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CLAUDE.md",
           "effect": "allow"
         },
         {
@@ -3298,16 +3478,196 @@
         {
           "action": "edit",
           "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": ".agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "CLAUDE.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "worktrees/**/CLAUDE.md",
           "effect": "allow"
         },
         {
           "action": "write",
           "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "write",
+          "resource": "docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": ".agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "CLAUDE.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "write",
+          "resource": "worktrees/**/CLAUDE.md",
           "effect": "allow"
         },
         {
           "action": "apply_patch",
           "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": ".agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "CLAUDE.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/docs/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/README.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CHANGELOG.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/SECURITY.md",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/.agents/**",
+          "effect": "allow"
+        },
+        {
+          "action": "apply_patch",
+          "resource": "worktrees/**/CLAUDE.md",
           "effect": "allow"
         },
         {
