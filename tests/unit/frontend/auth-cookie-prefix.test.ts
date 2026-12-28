@@ -71,7 +71,7 @@ function createFakeSessions(): SessionStore {
 
 async function boot(secureCookies: boolean): Promise<string> {
   const app = createApp({
-    soap: { calculate: vi.fn(async () => {}) },
+    calculator: { calculate: vi.fn(async () => {}) },
     history: fakeHistory([]),
     store: createResultStore(),
     auth: {

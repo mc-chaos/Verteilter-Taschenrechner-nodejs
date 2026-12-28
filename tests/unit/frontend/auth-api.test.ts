@@ -107,7 +107,7 @@ async function boot(options: { auth?: boolean; secureCookies?: boolean } = {}) {
   const users = createFakeUsers();
   const rateLimiter = createRateLimiter({ now: () => now });
   const app = createApp({
-    soap: { calculate: vi.fn(async () => {}) },
+    calculator: { calculate: vi.fn(async () => {}) },
     history: fakeHistory([]),
     store: createResultStore(),
     ...(options.auth === false

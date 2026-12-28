@@ -22,10 +22,14 @@ Applikations-Logs gespeichert.
 Die Betriebswerkzeuge unter `scripts/` sind `doctor.sh`, `setup.sh`,
 `db-migrate.sh`, `run.sh`, `smoke-runtime.sh` und `clean-tmp.sh`. `setup.sh`
 startet PostgreSQL und Mosquitto und wendet Migrationen an; `run.sh` startet
-die Container und die Frontend- und Backend-Dienste. Das Frontend läuft auf
-Port 8080, das Backend stellt SOAP auf Port 8081 unter `/soap/calculator`
-bereit. PostgreSQL und Mosquitto werden als rootless Podman-Container
-betrieben. Details und Stack-Nachweise stehen in der
+die Container und die Frontend- und Backend-Dienste. Das Frontend stellt WebUI
+und REST über HTTPS auf Port 8150 bereit; das Backend stellt den gRPC-Dienst
+auf Port 8151 bereit. Für die Entwicklung wird ein selbstsigniertes
+Zertifikat verwendet; im Betrieb kommen Zertifikat und Schlüssel über
+`TLS_CERT_PATH` und `TLS_KEY_PATH` (siehe
+[ADR-018](adr/ADR-018-https-tls-webui.md)).
+PostgreSQL und Mosquitto werden als rootless Podman-Container betrieben.
+Details und Stack-Nachweise stehen in der
 [Projektübersicht](PROJECT.md) und im [TASK-7-Nachweis](nachweise/TASK-7.md).
 
 `clean-tmp.sh` zeigt veraltete Einträge in Scratch-Verzeichnissen an. Es

@@ -18,15 +18,15 @@ oder Betriebseinzelheit. Nicht belegte Anforderungen werden nicht ergänzt.
 Vier Deployables bilden das System:
 
 1. **Frontend**: liefert eine einfache HTML/JavaScript-Oberfläche, nimmt
-  Berechnungsanfragen über REST entgegen, ruft das Backend über SOAP auf,
+  Berechnungsanfragen über REST entgegen, ruft das Backend über gRPC auf,
   liest den Verlauf direkt aus PostgreSQL und empfängt MQTT-Ergebnisse.
 2. **Backend**: führt die Berechnung aus, schreibt den Datensatz in PostgreSQL,
-    veröffentlicht das Ergebnis über MQTT und quittiert den SOAP-Aufruf.
+    veröffentlicht das Ergebnis über MQTT und quittiert den gRPC-Aufruf.
 3. **PostgreSQL**: speichert jeden berechneten Datensatz dauerhaft.
 4. **Mosquitto**: transportiert Ergebnisse vom Backend zum Frontend.
 
 Die Weboberfläche ist kein eigener Dienst. Der Browser erhält das aktuelle
-Ergebnis ausschließlich über MQTT → Frontend → REST-Polling. Der SOAP-Aufruf
+Ergebnis ausschließlich über MQTT → Frontend → REST-Polling. Der gRPC-Aufruf
 liefert nur eine Annahmebestätigung, niemals das Ergebnis. Der Verlauf wird
 direkt aus PostgreSQL gelesen und nicht aus MQTT rekonstruiert.
 
@@ -50,7 +50,7 @@ Anwendungsworkspaces verwenden TypeScript mit `strict` gemäß Projektvorgabe.
   Berechnungen verwenden mindestens 64-Bit-Kapazität; innerhalb der Eingaben
   entsteht kein Überlauf.
 - **FR-06 — Anfrageweg:** Die Oberfläche sendet REST an das Frontend; dieses
-  leitet Operanden und Operator per SOAP an das Backend weiter. Die SOAP-Antwort
+  leitet Operanden und Operator per gRPC an das Backend weiter. Die gRPC-Antwort
   ist ausschließlich eine Bestätigung.
 - **FR-07 — Speicherung:** Das Backend speichert Operanden, Operator,
   Ergebnis und Zeitstempel in PostgreSQL.
@@ -81,17 +81,19 @@ Anwendungsworkspaces verwenden TypeScript mit `strict` gemäß Projektvorgabe.
 
 - Gespeichert werden Operand A, Operand B, Operator, Ergebnis und Zeitstempel;
   Aufbewahrung ist unbegrenzt.
-- Es gibt keine Konten, Sitzungen, Nutzerkennungen oder Speicherung von
-  IP-Adressen und keine Audit-Logs. Prozessausgaben gehen nach stdout.
-- Einzelbenutzerbetrieb; sequenzielle Verwendung und ungefähr höchstens eine
-  Berechnung pro Sekunde.
+- Authentifizierung ist verpflichtend. Nutzerkonten, Sitzungen und
+  Nutzerkennungen gehören zum Betrieb; IP-Adressen werden nicht gespeichert,
+  Audit-Logs gibt es nicht. Prozessausgaben gehen nach stdout.
+- Mehrbenutzerbetrieb mit Login; Berechnungen weiterhin sequenziell und
+  ungefähr höchstens eine pro Sekunde.
 - Das Ergebnis soll spätestens eine Sekunde nach dem Absenden sichtbar sein.
 - Lokal auf Linux, über einen Startbefehl. Im Betrieb ist kein Internetzugriff
   vorgesehen; Komponenten binden an localhost.
 - Es werden keine zusätzlichen Verfügbarkeits-, Latenz-, Redundanz- oder
   Backup-Ziele festgelegt.
-- Nicht gewünscht sind Dezimal-/Gleitkomma-Arithmetik, zusätzliche Operationen,
-  mehrere Nutzer, Konten, Suche, Filter, Export, weitere Sprachen,
+- Nicht gewünscht sind Dezimal-/Gleitkomma-Arithmetik, zusätzliche
+  Operationen,
+  Suche, Filter, Export, weitere Sprachen,
   Cloudbetrieb, Speicherung des aktuellen Ergebnisses nach Neustart,
   Auditlogging, Analytics, Telemetrie und E-Mail-Eskalation.
 - Die Oberfläche ist deutschsprachig und bietet zwei Operandenfelder, eine
@@ -106,7 +108,9 @@ Die maschinenlesbaren und detaillierten Verträge stehen in
 [`docs/specs/`](../specs/):
 
 - [REST](../specs/rest.yaml): Browser ↔ Frontend.
-- [SOAP/WSDL](../specs/calculator.wsdl): Frontend → Backend.
+- [gRPC/Proto](../specs/calculator.proto): Frontend → Backend.
+- SOAP/WSDL: abgelöst durch gRPC (ADR-015);
+  Altvertrag, wird in TASK-46 entfernt.
 - [MQTT](../specs/mqtt.md): Backend → Mosquitto → Frontend.
 - [Ergebnis-Payload](../specs/result.schema.json): gemeinsame JSON-Struktur.
 - [Datenbank](../specs/database.md): Schreiben durch Backend, Lesen durch

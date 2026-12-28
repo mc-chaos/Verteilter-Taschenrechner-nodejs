@@ -27,8 +27,12 @@ Die Reihenfolge lautet **Test → Judge → Devil → Review → Merge**:
 2. Judge prüft Abnahmekriterien und Nachweise.
 3. Devil prüft Gegenargumente und Fehlermöglichkeiten.
 4. Review prüft Änderung und Sicherheitsaspekte.
-5. Integration erfolgt lokal mit `git merge --no-ff`, wenn alle Gates grün
-    sind. Ein Pull Request ist mangels Git-Remote nicht verfügbar.
+5. Nach grünen Gates und abgeschlossenem Review wird der Task-Branch per Pull
+    Request nach `origin/main` integriert. Danach wird der lokale Haupt-Checkout
+    mit `git pull --ff-only origin main` aktualisiert. Vor dem Start eines
+    neuen Meilensteins muss der Sync-Prüfpunkt aus
+    [workflow.md](workflow.md#synchronisation-vor-einem-meilenstein) `0\t0`
+    ergeben.
 
 Der Orchestrator führt weder Prüfungen aus noch schreibt er außerhalb seiner
 festgelegten Hoheit.

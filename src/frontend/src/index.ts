@@ -1,11 +1,15 @@
 // Start-Verdrahtung des Frontends (TASK-15, AC #4). Die Fabrik
 // createFrontendService führt createApp, den MQTT-Subscriber und die
 // Datenbankverbindung zusammen und liefert ein startfertiges Handle
-// { app, listen, close }. Alle Abhängigkeiten (SOAP-Client, pg-Client,
+// { app, listen, close }. Alle Abhängigkeiten (gRPC-Rechner, pg-Client,
 // MQTT-Client, publicDir) werden injiziert, damit der Dienst ohne echten
 // Broker, ohne echte Datenbank und ohne echtes Backend prüfbar bleibt.
 
-import type { Server } from "node:http";
+import type { Server as HttpServer } from "node:http";
+import {
+  createServer as createHttpsServer,
+  type Server as HttpsServer,
+} from "node:https";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
@@ -17,32 +21,37 @@ import { startResultSubscriber } from "./mqtt-subscriber.js";
 import type { MqttClientLike } from "./mqtt-subscriber.js";
 import { createUserResultStore } from "./result-ownership.js";
 import type { UserResultStore } from "./result-ownership.js";
-import type { SoapCalculator } from "./soap-calculator.js";
+import type { Calculator } from "./grpc-calculator.js";
 
 export interface FrontendServiceDeps {
-  soap: SoapCalculator;
+  calculator: Calculator;
   pgClient: HistoryPgClient;
   mqttClient: MqttClientLike;
   publicDir?: string;
   auth?: AuthDependencies;
   userResults?: UserResultStore;
+  // TASK-52: optionales TLS-Material. Ist es gesetzt, lauscht listen() per
+  // node:https; sonst per HTTP (Unit-Tests laufen ohne tls weiter).
+  tls?: { key: string | Buffer; cert: string | Buffer };
 }
+
+export type FrontendServer = HttpServer | HttpsServer;
 
 export interface FrontendService {
   app: ReturnType<typeof createApp>;
-  listen(port: number, host: string): Promise<Server>;
+  listen(port: number, host: string): Promise<FrontendServer>;
   close(): Promise<void>;
 }
 
 export function createFrontendService(
   deps: FrontendServiceDeps
 ): FrontendService {
-  const { soap, pgClient, mqttClient, publicDir, auth } = deps;
+  const { calculator, pgClient, mqttClient, publicDir, auth, tls } = deps;
   const store = createResultStore();
   const userResults = deps.userResults ?? createUserResultStore();
   const history = createHistoryRepository(pgClient);
   const app = createApp({
-    soap,
+    calculator,
     history,
     store,
     userResults,
@@ -51,12 +60,15 @@ export function createFrontendService(
   });
   startResultSubscriber(mqttClient, store, userResults);
 
-  let server: Server | null = null;
+  let server: FrontendServer | null = null;
 
   return {
     app,
-    async listen(port: number, host: string): Promise<Server> {
-      const instance = app.listen(port, host);
+    async listen(port: number, host: string): Promise<FrontendServer> {
+      const instance =
+        tls === undefined
+          ? app.listen(port, host)
+          : createHttpsServer(tls, app).listen(port, host);
       server = instance;
       await new Promise<void>((resolve, reject) => {
         instance.once("listening", resolve);

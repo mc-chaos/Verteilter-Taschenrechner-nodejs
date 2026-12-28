@@ -11,7 +11,8 @@
 
 ## Status
 
-`accepted`
+`superseded` durch [ADR-019](ADR-019-pr-workflow-und-remote-sync.md). Der
+folgende Text bleibt als historischer Stand erhalten.
 
 ## Kontext
 

@@ -1,13 +1,13 @@
 // TASK-5 — Rote Tests für POST /api/calculation (rest.yaml, I-1).
 // Vertrag: 202 { status: "accepted", requestId, baselineSeq } ohne Ergebnis;
-// Validierung VOR dem SOAP-Kontakt (400, Fehlerformat exakt); SOAP-Fehler,
+// Validierung VOR dem gRPC-Kontakt (400, Fehlerformat exakt); gRPC-Fehler,
 // Timeout oder Transportfehler ergeben 502 { error: { code: "BACKEND_UNAVAILABLE" } }.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../src/frontend/src/app.js";
 import { createResultStore } from "../../../src/frontend/src/result-store.js";
 import type { ResultStore } from "../../../src/frontend/src/result-store.js";
-import { SOAP_TIMEOUT_MS } from "../../../src/frontend/src/soap-calculator.js";
-import type { SoapCalculator } from "../../../src/frontend/src/soap-calculator.js";
+import { GRPC_TIMEOUT_MS } from "../../../src/frontend/src/grpc-calculator.js";
+import type { Calculator } from "../../../src/frontend/src/grpc-calculator.js";
 import type { HistoryRepository } from "../../../src/frontend/src/history-repository.js";
 import {
   fakeHistory,
@@ -29,19 +29,19 @@ afterEach(async () => {
 
 async function boot(
   overrides: {
-    soap?: SoapCalculator;
+    calculator?: Calculator;
     store?: ResultStore;
     history?: HistoryRepository;
   } = {}
 ) {
   const store = overrides.store ?? createResultStore();
-  const soap: SoapCalculator = overrides.soap ?? {
+  const calculator: Calculator = overrides.calculator ?? {
     calculate: vi.fn(async () => {}),
   };
   const history = overrides.history ?? fakeHistory([]);
-  const server = await startServer(createApp({ soap, history, store }));
+  const server = await startServer(createApp({ calculator, history, store }));
   servers.push(server);
-  return { server, store, soap, history };
+  return { server, store, calculator, history };
 }
 
 function without(
@@ -55,7 +55,7 @@ function without(
 
 describe("POST /api/calculation — Annahme (202)", () => {
   it("liefert 202 mit status accepted, requestId-Echo und baselineSeq 0 bei leerem Speicher", async () => {
-    const { server, soap } = await boot();
+    const { server, calculator } = await boot();
     const res = await postJson(server.baseUrl, validRequest());
     expect(res.status).toBe(202);
     expect(res.headers.get("content-type")).toMatch(/application\/json/);
@@ -67,9 +67,9 @@ describe("POST /api/calculation — Annahme (202)", () => {
     });
     // Die Annahme trägt niemals das Ergebnis (rest.yaml, REQUIREMENTS §2.3 R3).
     expect(body).not.toHaveProperty("result");
-    // Der Request wird unverändert per SOAP weitergereicht (I-2).
-    expect(soap.calculate).toHaveBeenCalledTimes(1);
-    expect(soap.calculate).toHaveBeenCalledWith({
+    // Der Request wird unverändert per gRPC weitergereicht (I-2).
+    expect(calculator.calculate).toHaveBeenCalledTimes(1);
+    expect(calculator.calculate).toHaveBeenCalledWith({
       requestId: REQUEST_ID,
       operandA: 3,
       operandB: 4,
@@ -90,17 +90,17 @@ describe("POST /api/calculation — Annahme (202)", () => {
     });
   });
 
-  it("erfasst baselineSeq VOR dem SOAP-Aufruf (später eintreffendes MQTT-Ergebnis verändert sie nicht)", async () => {
+  it("erfasst baselineSeq VOR dem gRPC-Aufruf (später eintreffendes MQTT-Ergebnis verändert sie nicht)", async () => {
     const store = createResultStore();
     store.update(makeResult(41));
-    // Der SOAP-Double simuliert ein Ergebnis, das während des SOAP-Aufrufs
+    // Der gRPC-Double simuliert ein Ergebnis, das während des gRPC-Aufrufs
     // eintrifft: die Baseline muss trotzdem 41 bleiben (Devil D-01 Fall A).
-    const soap: SoapCalculator = {
+    const calculator: Calculator = {
       calculate: vi.fn(async () => {
         store.update(makeResult(99, { requestId: OTHER_REQUEST_ID }));
       }),
     };
-    const { server } = await boot({ store, soap });
+    const { server } = await boot({ store, calculator });
     const res = await postJson(server.baseUrl, validRequest());
     expect(res.status).toBe(202);
     expect(await res.json()).toEqual({
@@ -255,9 +255,9 @@ describe("POST /api/calculation — Validierung vor Backend-Kontakt (400)", () =
   ];
 
   it.each(cases)(
-    "$name: 400 mit exaktem Fehlerformat, kein SOAP-Kontakt",
+    "$name: 400 mit exaktem Fehlerformat, kein gRPC-Kontakt",
     async ({ body, field, reason }) => {
-      const { server, soap } = await boot();
+      const { server, calculator } = await boot();
       const res = await postJson(server.baseUrl, body);
       expect(res.status).toBe(400);
       expect(res.headers.get("content-type")).toMatch(/application\/json/);
@@ -265,12 +265,12 @@ describe("POST /api/calculation — Validierung vor Backend-Kontakt (400)", () =
         error: { code: "VALIDATION_FAILED", field, reason },
       });
       // Ein abgelehnter Request erreicht das Backend nie (FR-03).
-      expect(soap.calculate).not.toHaveBeenCalled();
+      expect(calculator.calculate).not.toHaveBeenCalled();
     }
   );
 
-  it("liefert bei unparsbarem JSON 400 mit malformed_json, ohne SOAP-Kontakt", async () => {
-    const { server, soap } = await boot();
+  it("liefert bei unparsbarem JSON 400 mit malformed_json, ohne gRPC-Kontakt", async () => {
+    const { server, calculator } = await boot();
     const res = await fetch(`${server.baseUrl}/api/calculation`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -284,16 +284,18 @@ describe("POST /api/calculation — Validierung vor Backend-Kontakt (400)", () =
         reason: "malformed_json",
       },
     });
-    expect(soap.calculate).not.toHaveBeenCalled();
+    expect(calculator.calculate).not.toHaveBeenCalled();
   });
 });
 
 describe("POST /api/calculation — Backend-Fehler (502)", () => {
-  it("bildet einen SOAP-Fault auf 502 BACKEND_UNAVAILABLE ab", async () => {
-    const soap: SoapCalculator = {
-      calculate: vi.fn().mockRejectedValue(new Error("soap:Server fault")),
+  it("bildet einen gRPC-Fault auf 502 BACKEND_UNAVAILABLE ab", async () => {
+    const calculator: Calculator = {
+      calculate: vi
+        .fn()
+        .mockRejectedValue(new Error("gRPC: Server nicht erreichbar")),
     };
-    const { server } = await boot({ soap });
+    const { server } = await boot({ calculator });
     const res = await postJson(server.baseUrl, validRequest());
     expect(res.status).toBe(502);
     expect(res.headers.get("content-type")).toMatch(/application\/json/);
@@ -303,10 +305,10 @@ describe("POST /api/calculation — Backend-Fehler (502)", () => {
   });
 
   it("bildet einen Transportfehler/Timeout auf 502 BACKEND_UNAVAILABLE ab", async () => {
-    const soap: SoapCalculator = {
+    const calculator: Calculator = {
       calculate: vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")),
     };
-    const { server } = await boot({ soap });
+    const { server } = await boot({ calculator });
     const res = await postJson(server.baseUrl, validRequest());
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({
@@ -314,15 +316,15 @@ describe("POST /api/calculation — Backend-Fehler (502)", () => {
     });
   });
 
-  it("bildet einen hängenden SOAP-Aufruf nach 5000 ms Zeitüberschreitung auf 502 BACKEND_UNAVAILABLE ab", async () => {
+  it("bildet einen hängenden gRPC-Aufruf nach 5000 ms Zeitüberschreitung auf 502 BACKEND_UNAVAILABLE ab", async () => {
     // Nur setTimeout/clearTimeout werden gefälscht: HTTP und fetch laufen
     // über echte I/O-Ereignisse, der 5000-ms-Timer wird kontrolliert gestellt.
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
-      const soap: SoapCalculator = {
+      const calculator: Calculator = {
         calculate: vi.fn(() => new Promise<void>(() => {})),
       };
-      const { server } = await boot({ soap });
+      const { server } = await boot({ calculator });
       let settled = false;
       const resPromise = postJson(server.baseUrl, validRequest()).then(
         (res) => {
@@ -331,12 +333,16 @@ describe("POST /api/calculation — Backend-Fehler (502)", () => {
         }
       );
       // Warten, bis die Anfrage die App erreicht hat (echtes setImmediate).
-      for (let i = 0; i < 1000 && soap.calculate.mock.calls.length === 0; i++) {
+      for (
+        let i = 0;
+        i < 1000 && calculator.calculate.mock.calls.length === 0;
+        i++
+      ) {
         await new Promise<void>((resolve) => setImmediate(resolve));
       }
-      expect(soap.calculate).toHaveBeenCalledTimes(1);
+      expect(calculator.calculate).toHaveBeenCalledTimes(1);
       // Vor Ablauf der 5000 ms darf keine Antwort kommen (rest.yaml I-2).
-      await vi.advanceTimersByTimeAsync(SOAP_TIMEOUT_MS - 1);
+      await vi.advanceTimersByTimeAsync(GRPC_TIMEOUT_MS - 1);
       expect(settled).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
       const res = await resPromise;

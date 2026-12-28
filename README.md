@@ -1,7 +1,7 @@
 # Verteilter-Taschenrechner-nodejs
 
 Lokale Demo-Anwendung für die vier Grundrechenarten auf ganzen Zahlen. Das
-Frontend kommuniziert per REST mit dem Browser, ruft das Backend per SOAP auf
+Frontend kommuniziert per REST mit dem Browser, ruft das Backend per gRPC auf
 und empfängt Ergebnisse asynchron über MQTT. PostgreSQL speichert den
 Berechnungsverlauf.
 
@@ -10,11 +10,12 @@ Berechnungsverlauf.
 Version `0.1.0`.
 
 `run.sh` startet PostgreSQL und Mosquitto sowie die Backend- und
-Frontend-Dienste. Das Backend stellt SOAP auf Port 8081 unter
-`/soap/calculator` bereit; das Frontend stellt auf Port 8080 die WebUI aus
-`src/frontend/public` und die REST-Schnittstelle bereit. Die Tests gegen den
-echten Stack und ihre Ergebnisse sind im
-[TASK-7-Nachweis](docs/nachweise/TASK-7.md) festgehalten.
+Frontend-Dienste. Das Backend stellt den gRPC-Dienst auf Port 8151 bereit;
+das Frontend stellt die WebUI und REST-Schnittstelle über HTTPS auf
+Port 8150 bereit. Die lokale WebUI ist unter `https://localhost:8150`
+erreichbar.
+Die Tests gegen den echten Stack und ihre
+Ergebnisse sind im [TASK-7-Nachweis](docs/nachweise/TASK-7.md) festgehalten.
 Anforderungen und Akzeptanzkriterien:
 [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md).
 
@@ -29,7 +30,7 @@ Anforderungen und Akzeptanzkriterien:
   Passwort.
 - Mosquitto wird ausschließlich an die IPv4-Loopback-Adresse und Port 1883
   gebunden.
-- SOAP-Endpoint: Port 8081, Pfad `/soap/calculator`; Frontend-HTTP-Port: 8080.
+- Backend-gRPC: Port 8151; Frontend-HTTPS-Port: 8150.
 
 Die Gründe für Abweichungen zur Referenz sind in
 [docs/adr/](docs/adr/README.md) dokumentiert.
@@ -45,7 +46,9 @@ Die Gründe für Abweichungen zur Referenz sind in
 | `scripts/` | Betrieb und Prozessstart |
 | `docs/` | Anforderungen, Verträge und Projektdokumentation |
 
-Die WebUI wird vom Frontend bereitgestellt und ist kein eigener Dienst.
+Die WebUI wird vom Frontend über HTTPS bereitgestellt und ist kein eigener
+Dienst. Details zu den Zertifikaten stehen in
+[ADR-018](docs/adr/ADR-018-https-tls-webui.md).
 
 ## Vorbereitung, Start und Prüfungen
 
@@ -80,6 +83,9 @@ Migrationsausführung steht `bash scripts/db-migrate.sh` zur Verfügung.
 Die gesamte Suite umfasst 275 Tests in 22 Dateien. Darunter sind 55
 Vertragstests und 13 Abnahmetests gegen den echten Stack; gezielte Befehle und
 Ergebnisse stehen in [testing.md](docs/testing.md).
+Die Robot-Auth-Suite gegen den echten Stack startet mit
+`scripts/run-robot.sh`; Voraussetzungen und Ausgaben stehen ebenfalls in
+[testing.md](docs/testing.md#robot-auth-suite).
 
 ## Dokumentation
 
@@ -95,5 +101,11 @@ Weitere Themen: [Architektur](docs/architecture.md) ·
 ## Mitwirken
 
 Änderungen laufen in taskbezogenen Branches und Worktrees. Dieses Repository
-hat kein Git-Remote; die Integration erfolgt nach bestandenen Gates lokal mit
-`git merge --no-ff`. Verbindliche Regeln stehen in [AGENTS.md](AGENTS.md).
+nutzt Branches und Pull Requests nach `origin/main`: Branch pushen, Pull
+Request nach bestandenen Gates mergen und danach lokal mit
+`git pull --ff-only origin main` synchronisieren. Vor dem Start eines neuen
+Meilensteins müssen `git fetch origin` und
+`git rev-list --left-right --count origin/main...main` ausgeführt werden; die
+zweite Ausgabe muss `0\t0` sein. Details stehen im
+[Workflow](docs/workflow.md). Verbindliche Regeln stehen in
+[AGENTS.md](AGENTS.md).

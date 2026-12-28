@@ -7,6 +7,10 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-57:** Lokaler pre-commit-Schutz für `main` samt bats-Test ergänzt.
+- **TASK-49:** Robot-Framework-Auth-Suite unter `tests/robot/` mit lokalem
+  Runner `scripts/run-robot.sh` ergänzt.
+- **TASK-50:** WebUI zeigt den Projektnamen `nodejs` im Kopf.
 - `scripts/clean-tmp.sh` versioniert: räumt veraltete Kratzdateien unter
   `tmp/` auf, Standardmodus ist ein Dry-Run, `--apply` löscht; symbolische
   Links und direkt git-getrackte Kandidatenpfade werden übersprungen (TASK-21).
@@ -24,6 +28,29 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-57:** Workflow-Dokumentation auf Pull Requests und regelmäßige
+  Synchronisation mit `origin/main` umgestellt. ADR-019 dokumentiert den
+  PR-Workflow und löst ADR-004 ab.
+- **TASK-56:** Agenten-Berechtigungen für `judge`, `orchestrator`, `smith`,
+  `prover` und `warden` 1:1 von `.opencode/oh-my-opencode-slim.json` nach
+  `opencode.jsonc` unter `agents.<id>.permissions` migriert; kompatibel mit
+  oh-my-opencode-slim 3.0.11.
+- **TASK-54:** Schreibhoheit des Orchestrators auf `AGENTS.md` und
+  `backlog/**` erweitert; Nutzung der backlog-CLI, `scripts/backlog.sh` und
+  `git log` freigegeben.
+- **TASK-52:** WebUI und Frontend-REST werden auf HTTPS mit Port 8150
+  festgelegt; ADR-018 dokumentiert Zertifikate für Entwicklung und Betrieb.
+- **TASK-47:** `AUTH_MODE=session` als Default und verpflichtende
+  Authentifizierung festgelegt (ADR-017); ADR-012 ist durch ADR-017
+  superseded.
+- **TASK-51:** WebUI und Frontend-HTTP auf Port 8150 im Projektblock
+  8150-8159 festgelegt (ADR-016).
+- **TASK-42:** SOAP als Vertrag zwischen Frontend und Backend durch gRPC
+  abgelöst: ADR-015 angenommen, ADR-005 auf `superseded` gesetzt und der
+  Proto-Vertrag `docs/specs/calculator.proto` ergänzt (Backend-gRPC-Port
+  8151). `docs/SPECS.md`, `docs/requirements/REQUIREMENTS.md` und die Indizes
+  sind auf gRPC nachgezogen; die WSDL bleibt als abgelöster Altvertrag bis
+  TASK-46 erwähnt.
 - **TASK-37:** Auth-ADRs aus `adr/` nach `docs/adr/` überführt: ADR-013
   (JWT-Authentication) und ADR-014 (Auth-Design); die nicht indizierte Datei
   `ADR-005-auth.md` wird ersetzt, Nummer 005 bleibt der SOAP-Library.
@@ -57,6 +84,17 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   die Anzahl, aber nicht mehr die Bytes je Eintrag unbegrenzt lässt und ein
   sehr langer Username keinen großen Eintrag erzeugt. Kollisionen sind
   praktisch ausgeschlossen (sha256). Dokumentiert in `docs/auth.md` §11.
+
+### Removed
+
+- **TASK-46:** SOAP-Verweise aus der aktiven Dokumentation entfernt: README,
+  `docs/PROJECT.md`, `docs/architecture.md`, `docs/observability.md`,
+  `docs/testing.md`, `docs/auth.md`, die Spezifikationen (`mqtt.md`,
+  `database.md`, `rest.yaml`, `result.schema.json`) und
+  `docs/requirements/REQUIREMENTS.md` beschreiben gRPC
+  (`docs/specs/calculator.proto`, ADR-015) als einzigen
+  Frontend-Backend-Vertrag. Der WSDL-Altvertrag ist in Index und
+  Spezifikationsübersicht als entfernt markiert.
 
 ## [0.1.0]
 

@@ -1,9 +1,9 @@
 // Produktiver Einstiegspunkt des Frontends (TASK-7, Schritt 1): verdrahtet die
 // Fabrik createFrontendService mit einem echten pg-Client für die History
 // (Unix-Socket, Trust-Auth, ohne Passwort), einem echten MQTT-Subscriber
-// gegen die Loopback-Adresse des Brokers, einem SOAP-Client gegen den
-// Backend-Endpoint und dem publicDir src/frontend/public. SIGINT/SIGTERM
-// schließen alle Verbindungen und beenden den Prozess.
+// gegen die Loopback-Adresse des Brokers, einem gRPC-Client gegen den
+// Backend-Endpunkt (TASK-45, ADR-015) und dem publicDir src/frontend/public.
+// SIGINT/SIGTERM schließen alle Verbindungen und beenden den Prozess.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -12,7 +12,7 @@ import pg from "pg";
 import type { Client as PgClient } from "pg";
 import mqtt from "mqtt";
 import { createFrontendService } from "./index.js";
-import { createSoapCalculator } from "./soap-calculator.js";
+import { createGrpcCalculator } from "./grpc-calculator.js";
 import type { HistoryPgClient, HistoryRow } from "./history-repository.js";
 import { createJwtSigner } from "./auth-jwt.js";
 import { createRateLimiter } from "./auth-rate-limit.js";
@@ -24,13 +24,13 @@ import type { AuthDependencies, AuthUserRepository } from "./app.js";
 const { Client } = pg;
 
 const LOOPBACK = "127.0.0.1";
-const DEFAULT_FRONTEND_PORT = 8080;
-const DEFAULT_BACKEND_PORT = 8081;
+const DEFAULT_FRONTEND_PORT = 8150;
 const DEFAULT_PGPORT = 55432;
 const DEFAULT_PGUSER = "postgres";
 const DEFAULT_PGDATABASE = "taschenrechner";
 const DEFAULT_MQTT_URL = `mqtt://${LOOPBACK}:1883`;
-const DEFAULT_BACKEND_SOAP_URL = `http://${LOOPBACK}:${DEFAULT_BACKEND_PORT}/soap/calculator`;
+// Backend-gRPC-Endpunkt (ADR-015): Port 8151 im Projektblock 8150-8159.
+const DEFAULT_BACKEND_GRPC_ADDRESS = `${LOOPBACK}:8151`;
 
 // PGHOST-Default wie scripts/lib.sh (MAIN_ROOT): <Git-Wurzel des
 // Haupt-Checkouts>/tmp/pg. Siehe backend/bootstrap.ts (ADR-002, 107-Byte-Grenze).
@@ -63,6 +63,54 @@ function defaultKeyDir(): string {
   } catch {
     return path.join(process.cwd(), "config", "jwt-keys");
   }
+}
+
+// TLS-Zertifikatsablage (gitignored): standardmäßig config/tls unter der
+// Haupt-Git-Wurzel, damit Haupt-Checkout und Worktrees dasselbe Zertifikat
+// sehen. TLS_CERT_PATH bzw. TLS_KEY_PATH überschreiben die Defaults.
+function defaultTlsDir(): string {
+  try {
+    const commonDir = execFileSync("git", ["rev-parse", "--git-common-dir"], {
+      encoding: "utf8",
+    }).trim();
+    const mainRoot = commonDir.startsWith(path.sep)
+      ? path.dirname(commonDir)
+      : path.resolve(process.cwd(), path.dirname(commonDir));
+    return path.join(mainRoot, "config", "tls");
+  } catch {
+    return path.join(process.cwd(), "config", "tls");
+  }
+}
+
+// TASK-52: Die WebUI ist ausschließlich über HTTPS erreichbar. Zertifikat und
+// Schlüssel werden aus TLS_CERT_PATH/TLS_KEY_PATH geladen (Defaults: cert-
+// bzw. key-Datei unter config/tls der Haupt-Git-Wurzel). Fehlen die Dateien,
+// bricht der Start mit einem Hinweis auf scripts/gen-tls-cert.sh ab — im Stil
+// der JWT-Schlüssel-Fehler.
+function loadTlsMaterial(): { key: Buffer; cert: Buffer } {
+  const tlsDir = defaultTlsDir();
+  const certPath =
+    process.env["TLS_CERT_PATH"] ?? path.join(tlsDir, "cert.pem");
+  const keyPath = process.env["TLS_KEY_PATH"] ?? path.join(tlsDir, "key.pem");
+  let key: Buffer;
+  try {
+    key = readFileSync(keyPath);
+  } catch {
+    throw new Error(
+      `TLS_KEY_PATH=${keyPath} fehlt oder ist nicht lesbar. ` +
+        "Zertifikat: scripts/gen-tls-cert.sh."
+    );
+  }
+  let cert: Buffer;
+  try {
+    cert = readFileSync(certPath);
+  } catch {
+    throw new Error(
+      `TLS_CERT_PATH=${certPath} fehlt oder ist nicht lesbar. ` +
+        "Zertifikat: scripts/gen-tls-cert.sh."
+    );
+  }
+  return { key, cert };
 }
 
 function envInt(name: string, fallback: number): number {
@@ -134,6 +182,19 @@ function requireLoopbackUrl(value: string): string {
   return value;
 }
 
+// gRPC-Adressen haben die Form host:port statt einer URL. Geprüft wird der
+// Host-Teil nach derselben Regel wie oben (NFR-06).
+function requireLoopbackAddress(value: string): string {
+  const hostname = value.split(":")[0];
+  if (hostname !== LOOPBACK) {
+    throw new Error(
+      `Ungültige Loopback-Adresse '${hostname}': erlaubt ist nur 127.0.0.1 ` +
+        "(IPv4-Loopback, NFR-06, lokale Bindung)."
+    );
+  }
+  return value;
+}
+
 // AUTH_MODE-Kopplung zum Backend: Ist das Backend im Session-Modus
 // (Signal: Schlüsselmaterial ist konfiguriert), das Frontend aber off, würde
 // das Frontend keine Tokens ausstellen und das Backend jede Rechnung
@@ -141,7 +202,7 @@ function requireLoopbackUrl(value: string): string {
 export function resolveFrontendAuthMode(
   env: NodeJS.ProcessEnv
 ): "session" | "off" {
-  const mode = env["AUTH_MODE"] ?? "off";
+  const mode = env["AUTH_MODE"] ?? "session";
   if (mode === "session") {
     return "session";
   }
@@ -162,18 +223,6 @@ export function resolveFrontendAuthMode(
   }
   return "off";
 }
-
-// Byte-identische Backend-Kopie der WSDL (ADR-005). Der Pfad wird relativ zum
-// Modul aufgelöst und funktioniert sowohl im Quell- als auch im dist-Layout
-// (src/backend/wsdl/calculator.wsdl).
-const WSDL_PATH = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-  "backend",
-  "wsdl",
-  "calculator.wsdl"
-);
 
 const PUBLIC_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -319,9 +368,13 @@ export async function bootstrap(): Promise<void> {
   const mqttUrl = requireLoopbackUrl(
     process.env["MQTT_URL"] ?? DEFAULT_MQTT_URL
   );
-  const soapEndpoint = requireLoopbackUrl(
-    process.env["BACKEND_SOAP_URL"] ?? DEFAULT_BACKEND_SOAP_URL
+  const grpcAddress = requireLoopbackAddress(
+    process.env["BACKEND_GRPC_ADDRESS"] ?? DEFAULT_BACKEND_GRPC_ADDRESS
   );
+
+  // TASK-52: TLS-Material wird VOR dem Erzeugen eines Clients geladen, damit
+  // ein Abbruch keinen halb gestarteten Zustand hinterlässt.
+  const tls = loadTlsMaterial();
 
   const pgClient = new Client({
     host: pgHost,
@@ -361,10 +414,9 @@ export async function bootstrap(): Promise<void> {
     },
   };
 
-  const soap = await createSoapCalculator({
-    wsdl: WSDL_PATH,
-    endpoint: soapEndpoint,
-  });
+  // Das Frontend ruft das Backend per gRPC auf (ADR-015). Der injizierte
+  // Client erfüllt die calculate-Schnittstelle aus grpc-calculator.ts.
+  const calculator = await createGrpcCalculator({ address: grpcAddress });
 
   const authWiring =
     authMode === "session"
@@ -379,10 +431,11 @@ export async function bootstrap(): Promise<void> {
       : undefined;
 
   const service = createFrontendService({
-    soap,
+    calculator,
     pgClient: historyClient,
     mqttClient,
     publicDir: PUBLIC_DIR,
+    tls,
     ...(authWiring === undefined
       ? {}
       : { auth: authWiring.auth, userResults: authWiring.userResults }),
@@ -429,5 +482,5 @@ export async function bootstrap(): Promise<void> {
   process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 
-  console.log(`Frontend lauscht auf http://${host}:${port}`);
+  console.log(`Frontend lauscht auf https://${host}:${port}`);
 }

@@ -32,7 +32,11 @@ liest den Verlauf direkt aus PostgreSQL.
 
 Die WebUI-Assets liegen unter `src/frontend/public`. Der produktive
 Frontend-Bootstrap übergibt dieses Verzeichnis als `publicDir`, sodass die
-WebUI vom Frontend-Dienst ausgeliefert wird.
+WebUI vom Frontend-Dienst über HTTPS auf Port 8150 ausgeliefert wird. Für
+die Entwicklung wird ein selbstsigniertes Zertifikat unter `config/tls/`
+verwendet; im Betrieb werden Zertifikat und Schlüssel über `TLS_CERT_PATH`
+und `TLS_KEY_PATH` angegeben (siehe
+[ADR-018](adr/ADR-018-https-tls-webui.md)).
 
 ## Datenmodell und Verträge
 
@@ -43,7 +47,7 @@ siehe [result.schema.json](specs/result.schema.json).
 | Schnittstelle | Vertrag |
 |---|---|
 | Browser ↔ Frontend | [REST](specs/rest.yaml) |
-| Frontend → Backend | [WSDL](specs/calculator.wsdl) |
+| Frontend → Backend | WSDL |
 | Backend → Mosquitto → Frontend | [MQTT](specs/mqtt.md) |
 | Backend schreibt, Frontend liest | [Datenbank](specs/database.md) |
 
@@ -56,14 +60,16 @@ liegen unter `scripts/`.
 
 PostgreSQL bleibt über Unix-Socket mit Trust-Authentifizierung ohne Passwort
 angebunden. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
-gebunden. Der Frontend-Dienst verwendet Port 8080; der SOAP-Endpoint lauscht
-auf Port 8081 unter `/soap/calculator`. Die Containerisierung der
-Infrastrukturdienste verändert keine Schnittstellenverträge.
+gebunden. Der Frontend-Dienst verwendet HTTPS auf Port 8150; der
+SOAP-Endpoint lauscht auf Port 8081 unter `/soap/calculator`. Die
+Containerisierung der Infrastrukturdienste verändert keine
+Schnittstellenverträge.
 
 Der Laufzeit-Supervisor in `scripts/run.sh` startet PostgreSQL und Mosquitto
 sowie die beiden `index.ts`-Einstiegspunkte. Bei direkter Ausführung rufen
 diese ihre Bootstrap-Module auf: Das Backend startet SOAP auf Port 8081 unter
-`/soap/calculator`; das Frontend startet REST und die WebUI auf Port 8080.
+`/soap/calculator`; das Frontend startet REST und die WebUI über HTTPS auf
+Port 8150.
 PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung angesprochen.
 Der MQTT-Broker und die ausgehende SOAP-Verbindung sind auf Loopback begrenzt.
 Die Bootstraps lesen `BACKEND_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,
@@ -92,13 +98,15 @@ Ein Broker-Ausfall darf den Start des Frontends und die Anzeige des vorhandenen
 Verlaufs nicht verhindern. Ein Datenbankausfall darf keine erfundenen
 Verlaufseinträge erzeugen.
 
-Das System ist für lokalen Einzelbenutzerbetrieb spezifiziert. Authentifizierung,
-Nutzerkonten, personenbezogene Datenspeicherung und Audit-Logs sind nicht
-vorgesehen.
+Das System ist für lokalen Mehrbenutzerbetrieb mit verpflichtender
+Authentifizierung spezifiziert. Nutzerkonten, Sitzungen und die Zuordnung
+von Berechnungen zu Nutzern sind vorgesehen. Speicherung von IP-Adressen und
+Audit-Logs sind nicht vorgesehen.
 
 ## Architekturentscheidungen
 
 - [ADR-001 — Node.js-Version auf dem Host](adr/ADR-001-node22-host.md)
 - [ADR-002 — Rootless Podman für PostgreSQL und Mosquitto](adr/ADR-002-rootless-infrastructure.md)
 - [ADR-003 — Tests unter `tests/`](adr/ADR-003-centralized-tests.md)
-- [ADR-004 — lokale Merge-Integration ohne Remote](adr/ADR-004-local-merge.md)
+- [ADR-004 — lokale Merge-Integration ohne Remote (abgelöst durch ADR-019)](adr/ADR-004-local-merge.md)
+- [ADR-019 — PR-Workflow, Remote-Synchronisation und lokaler main-Schutz](adr/ADR-019-pr-workflow-und-remote-sync.md)

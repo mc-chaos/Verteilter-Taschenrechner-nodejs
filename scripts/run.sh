@@ -24,7 +24,7 @@ port_in_use() {
   (echo >/dev/tcp/"$1"/"$2") >/dev/null 2>&1
 }
 
-# Ein belegter Port 8080 ist startfatal.
+# Ein belegter Frontend-Port ($FRONTEND_PORT) ist startfatal.
 if port_in_use "$LOOPBACK" "$FRONTEND_PORT"; then
   die "Port $FRONTEND_PORT (FRONTEND_PORT) ist bereits belegt — Start abgebrochen."
 fi
@@ -95,10 +95,11 @@ else
 fi
 
 # Node-Prozesse über npx tsx. Die Einstiegsdateien starten die echten Dienste:
-# src/backend/src/index.ts den SOAP-Endpoint, src/frontend/src/index.ts die
-# WebUI (HTTP, MQTT-Subscriber). Ihr Modul-Guard ruft beim direkten Start den
-# jeweiligen Bootstrap auf — die Dienste laufen also wirklich. Nur wenn npx
-# fehlt, werden sie nicht gestartet (Warnung unten, degradierter Betrieb).
+# src/backend/src/index.ts den gRPC-Endpoint (Port 8151),
+# src/frontend/src/index.ts die WebUI (HTTP, MQTT-Subscriber). Ihr Modul-Guard
+# ruft beim direkten Start den jeweiligen Bootstrap auf — die Dienste laufen
+# also wirklich. Nur wenn npx fehlt, werden sie nicht gestartet (Warnung unten,
+# degradierter Betrieb).
 backend_pid=""
 frontend_pid=""
 if command -v npx >/dev/null 2>&1; then
@@ -113,7 +114,7 @@ else
   log "WARN: npx fehlt — Backend/Frontend werden nicht gestartet (degradiert)."
 fi
 
-log "Supervisor läuft (Backend:$BACKEND_PORT, Frontend:$FRONTEND_PORT, MQTT:${LOOPBACK}:1883)."
+log "Supervisor läuft (Backend:$BACKEND_GRPC_ADDRESS, Frontend:$FRONTEND_PORT, MQTT:${LOOPBACK}:1883)."
 log "Beenden mit SIGINT/SIGTERM (Grace 5 s, danach KILL)."
 
 # Vordergrund: auf Signal warten und Degradationen melden.

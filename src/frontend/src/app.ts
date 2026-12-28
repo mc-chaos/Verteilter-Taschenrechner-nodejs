@@ -16,8 +16,8 @@ import type { KeyObject } from "node:crypto";
 import type { ResultStore } from "./result-store.js";
 import type { CalculationResult } from "./result-store.js";
 import type { HistoryQuery, HistoryRepository } from "./history-repository.js";
-import { SOAP_TIMEOUT_MS, withTimeout } from "./soap-calculator.js";
-import type { CalculationRequest, SoapCalculator } from "./soap-calculator.js";
+import { GRPC_TIMEOUT_MS, withTimeout } from "./grpc-calculator.js";
+import type { CalculationRequest, Calculator } from "./grpc-calculator.js";
 import type { RateLimiter } from "./auth-rate-limit.js";
 import type { SessionStore } from "./auth-session-store.js";
 import { verifyPassword } from "./auth-password.js";
@@ -103,7 +103,7 @@ export interface AuthDependencies {
 }
 
 interface AppDependencies {
-  soap: SoapCalculator;
+  calculator: Calculator;
   history: HistoryRepository;
   store: ResultStore;
   publicDir?: string;
@@ -179,7 +179,7 @@ function isSameOrigin(req: Request): boolean {
 }
 
 export function createApp({
-  soap,
+  calculator,
   history,
   store,
   publicDir,
@@ -413,9 +413,9 @@ export function createApp({
     try {
       await withTimeout(
         accessToken === undefined
-          ? soap.calculate(validation.request)
-          : soap.calculate(validation.request, accessToken),
-        SOAP_TIMEOUT_MS
+          ? calculator.calculate(validation.request)
+          : calculator.calculate(validation.request, accessToken),
+        GRPC_TIMEOUT_MS
       );
     } catch {
       res.status(502).json({ error: { code: "BACKEND_UNAVAILABLE" } });

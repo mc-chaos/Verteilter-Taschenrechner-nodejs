@@ -12,14 +12,14 @@ Zahlen. Sie besteht aus Frontend, Backend, PostgreSQL und Mosquitto.
 | Projektname | `Verteilter-Taschenrechner-nodejs` |
 | Version | `0.1.0` |
 | Status | Der Startpfad startet PostgreSQL, Mosquitto sowie die Frontend- und Backend-Dienste |
-| Repository | Lokales Repository ohne Git-Remote |
+| Repository | GitHub-Remote `origin`; Integration über Pull Requests nach `main` |
 | Laufzeitentscheidung | Node.js `>=22.23.1 <25` auf dem Host; Node.js `v24.23.0` getestet |
 | Startdatum / Zieltermin | Nicht festgelegt |
 
 ## Zweck, Ziele und Abgrenzung
 
 Das Projekt demonstriert verteilte Verarbeitung und asynchrone Ergebniszustellung
-über REST, SOAP, PostgreSQL und MQTT.
+über REST, gRPC, PostgreSQL und MQTT.
 
 Ziele:
 
@@ -37,7 +37,7 @@ Cloudbetrieb, zusätzliche UI-Sprachen, Nutzerkonten oder Auditlogging.
 ## Komponenten und Datenfluss
 
 ```text
-Browser ──REST──> Frontend ──SOAP──> Backend
+Browser ──REST──> Frontend ──gRPC──> Backend
                      │                 ├──SQL──> PostgreSQL
                      │                 └──MQTT─> Mosquitto
                      ├──── SQL ────────────────> PostgreSQL
@@ -45,7 +45,7 @@ Browser ──REST──> Frontend ──SOAP──> Backend
 ```
 
 Die Oberfläche wird durch das Frontend ausgeliefert. Das Frontend liest den
-Verlauf direkt aus PostgreSQL. Die SOAP-Antwort ist eine Bestätigung und enthält
+Verlauf direkt aus PostgreSQL. Die gRPC-Antwort ist eine Bestätigung und enthält
 kein Ergebnis. Details stehen in [architecture.md](architecture.md).
 
 ## Struktur
@@ -77,26 +77,30 @@ festgelegt.
 
 PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung ohne Passwort
 erreicht. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
-gebunden. Die Anwendungen laufen als Host-Prozesse. Frontend-HTTP verwendet
-Port 8080; der SOAP-Endpoint verwendet Port 8081 und den Pfad
-`/soap/calculator`. Begründungen siehe [ADRs](adr/README.md).
+gebunden. Die Anwendungen laufen als Host-Prozesse. Das Frontend verwendet
+HTTPS auf Port 8150; der gRPC-Dienst des Backends verwendet Port 8151.
+Für die Entwicklung erzeugt das Setup ein selbstsigniertes Zertifikat unter
+`config/tls/`; im Betrieb werden Zertifikat und Schlüssel über
+`TLS_CERT_PATH` und `TLS_KEY_PATH` angegeben
+([ADR-018](adr/ADR-018-https-tls-webui.md)).
+Begründungen siehe [ADRs](adr/README.md).
 
 Die Betriebswerkzeuge sind `scripts/doctor.sh`, `scripts/setup.sh`,
 `scripts/db-migrate.sh`, `scripts/run.sh`, `scripts/smoke-runtime.sh` und
 `scripts/clean-tmp.sh`. `setup.sh` richtet die Container ein und wendet
 Migrationen an. `run.sh` startet PostgreSQL über den Unix-Socket mit
 Trust-Authentifizierung und Mosquitto auf Loopback. Anschließend startet es
-die beiden Node.js-Dienste: Das Backend stellt den SOAP-Endpoint auf Port 8081
-unter `/soap/calculator` bereit; das Frontend stellt auf Port 8080 REST und die
-WebUI aus `src/frontend/public` bereit. `clean-tmp.sh` zeigt Scratch-Einträge
+die beiden Node.js-Dienste: Das Backend stellt den gRPC-Dienst auf Port 8151
+bereit; das Frontend stellt REST und die WebUI über HTTPS auf Port 8150 bereit.
+`clean-tmp.sh` zeigt Scratch-Einträge
 älter als 60 Minuten an und löscht sie nur mit `--apply`; Einzelheiten und
 Sicherheitsgrenzen stehen unter [Observability](observability.md).
 
-Die Bootstraps lesen `BACKEND_PORT` beziehungsweise `FRONTEND_PORT`,
+Die Bootstraps lesen `BACKEND_GRPC_PORT` beziehungsweise `FRONTEND_PORT`,
 `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` und `MQTT_URL`. Das Frontend liest
-zusätzlich `BACKEND_SOAP_URL`. PostgreSQL-Verbindungen erfordern einen
+zusätzlich `BACKEND_GRPC_ADDRESS`. PostgreSQL-Verbindungen erfordern einen
 absoluten Socket-Pfad; gesetzte `PGPASSWORD`- oder `PGPASSFILE`-Variablen
-führen zum Abbruch. `MQTT_URL` und `BACKEND_SOAP_URL` müssen auf Loopback
+führen zum Abbruch. `MQTT_URL` und `BACKEND_GRPC_ADDRESS` müssen auf Loopback
 zeigen. Details und Stack-Nachweise stehen in
 [TASK-7-Nachweis](nachweise/TASK-7.md).
 

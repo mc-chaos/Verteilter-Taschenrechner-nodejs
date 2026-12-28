@@ -17,24 +17,30 @@ thematischen Dokumente.
 | [ADR-001](adr/ADR-001-node22-host.md) | Node.js auf dem Host: unterstützter Bereich und Node-24-Nachweis |
 | [ADR-002](adr/ADR-002-rootless-infrastructure.md) | Rootless Podman für PostgreSQL und Mosquitto |
 | [ADR-003](adr/ADR-003-centralized-tests.md) | Tests ausschließlich unter `tests/` |
-| [ADR-004](adr/ADR-004-local-merge.md) | Lokale Merge-Integration ohne Remote |
-| [ADR-005](adr/ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form |
+| [ADR-004](adr/ADR-004-local-merge.md) | Lokale Merge-Integration ohne Remote (abgelöst durch ADR-019) |
+| [ADR-005](adr/ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form (abgelöst durch ADR-015) |
 | [ADR-006](adr/ADR-006-frontend-runtime-decisions.md) | Datenbankschema und Frontend-Laufzeitentscheidungen |
 | [ADR-007](adr/ADR-007-webui-doma-ids-und-texte.md) | WebUI-DOM-IDs und Texte |
 | [ADR-008](adr/ADR-008-hook-role-source.md) | Rollenquelle des Schreibbereich-Hooks |
 | [ADR-009](adr/ADR-009-merge-hook-boundary.md) | Grenze der Merge-Plausibilisierung |
 | [ADR-010](adr/ADR-010-webui-test-environment.md) | WebUI-Tests ohne DOM-Testumgebung |
 | [ADR-011](adr/ADR-011-foreign-spec-references.md) | Umgang mit verbliebenen Fremdplan-Verweisen |
-| [ADR-012](adr/ADR-012-auth-deviation.md) | Optionale Authentifizierung als bewusste Abweichung |
+| [ADR-012](adr/ADR-012-auth-deviation.md) | Superseded durch ADR-017 |
 | [ADR-013](adr/ADR-013-jwt-authentication.md) | JWT Authentication (Milestone M02) |
 | [ADR-014](adr/ADR-014-auth-design.md) | Authentifizierungs-Design (Milestone M02) |
+| [ADR-015](adr/ADR-015-grpc-statt-soap.md) | gRPC ersetzt SOAP als Frontend-Backend-Vertrag |
+| [ADR-016](adr/ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock |
+| [ADR-017](adr/ADR-017-auth-verpflichtend.md) | Verpflichtende Auth |
+| [ADR-018](adr/ADR-018-https-tls-webui.md) | HTTPS/TLS für die WebUI |
+| [ADR-019](adr/ADR-019-pr-workflow-und-remote-sync.md) | PR-Workflow, Remote-Synchronisation und lokaler main-Schutz |
 
 ## Schnittstellenverträge
 
 | Dokument | Beschreibung |
 |---|---|
 | [REST](specs/rest.yaml) | REST-Vertrag zwischen Browser und Frontend |
-| [WSDL](specs/calculator.wsdl) | SOAP-Vertrag zwischen Frontend und Backend |
+| [gRPC](specs/calculator.proto) | gRPC-Vertrag zwischen Frontend und Backend (ADR-015) |
+| WSDL | SOAP-Altvertrag zwischen Frontend und Backend (abgelöst, bis TASK-46) |
 | [MQTT](specs/mqtt.md) | Topic, Lieferung und Nachrichtenfluss |
 | [Ergebnis-Payload](specs/result.schema.json) | Gemeinsames JSON-Schema für Ergebnisse |
 | [Datenbank](specs/database.md) | Lesen und Schreiben der Berechnungshistorie |
@@ -51,7 +57,7 @@ thematischen Dokumente.
 | [testing.md](testing.md) | Teststrategie und Ablage |
 | [quality.md](quality.md) | Qualitätswerkzeuge und Prüfungen |
 | [security.md](security.md) | Sicherheitsgrundsätze |
-| [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb (optional) |
+| [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb |
 | [observability.md](observability.md) | Protokollierung und Fehlerdiagnose |
 | [tools.md](tools.md) | Werkzeugquellen und lokale Installation |
 | [lsp.md](lsp.md) | Language-Server-Konfiguration |

@@ -2,14 +2,26 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **auth.md**
 
-Die Authentifizierung ist optional. Sie ist im Default aus und wird nur
-über `AUTH_MODE=session` aktiviert. Die Abweichung von der Spezifikation
-ist in [ADR-012](adr/ADR-012-auth-deviation.md) begründet.
+Die Authentifizierung ist verpflichtend; `AUTH_MODE=session` ist der
+vorgesehene Default. Ohne Anmeldung ist kein Rechnerzugriff möglich.
+`AUTH_MODE=off` bleibt ein ausdrücklich zu setzender Ausnahmemodus für
+Entwicklung und Tests. Die Entscheidung steht in
+[ADR-017](adr/ADR-017-auth-verpflichtend.md).
+Die WebUI und ihre REST-Schnittstelle verwenden HTTPS auf Port 8150. Das
+Entwicklungszertifikat ist selbstsigniert; für den Betrieb werden Zertifikat
+und Schlüssel über `TLS_CERT_PATH` und `TLS_KEY_PATH` angegeben
+([ADR-018](adr/ADR-018-https-tls-webui.md)).
+
+Die Robot-Auth-Suite prüft Login, Zugriffssperre ohne Anmeldung, Logout,
+Userwechsel und getrennte Historien gegen den echten Stack. Details und
+Ausführung mit `scripts/run-robot.sh` stehen in
+[docs/testing.md](testing.md#robot-auth-suite).
 
 ## 1. Zweck und Modi
 
-- `AUTH_MODE=off` (Default): bisheriges Verhalten im Einzelbenutzerbetrieb.
-- `AUTH_MODE=session`: aktiviert alles Weitere in diesem Dokument.
+- `AUTH_MODE=session` (Default): Authentifizierung und Mehrbenutzerbetrieb.
+- `AUTH_MODE=off`: ausdrücklich gewählter Ausnahmemodus ohne
+  Authentifizierung.
 
 ## 2. Endpunkte
 
@@ -41,7 +53,7 @@ Im Off-Modus liefern die `/api`-Auth-Routen 404.
 - RS256-JWT mit Header `typ` `at+jwt` und `kid`.
 - Claims: `iss`, `sub`, `aud=backend`, `iat`, `exp` (Default 60 s),
   `jti=requestId`.
-- Pro SOAP-Aufruf neu erzeugt.
+- Pro gRPC-Aufruf neu erzeugt.
 - Das Backend prüft Signatur, `alg` RS256, `kid`, `typ`, `aud`, `iss`,
   `iat`/`nbf` mit Toleranz, `exp` und eine Lebensdauer-Obergrenze.
 
@@ -106,11 +118,12 @@ klaren Abbruch.
 
 Frontend und Backend müssen denselben `AUTH_MODE` sehen; üblicherweise
 starten beide aus derselben Umgebung. Nur nicht-leere Umgebungsvariablen
-zählen: Vorhandene Schlüsseldateien auf der Platte allein sind unkritisch,
-der Default-Start (`AUTH_MODE=off` ohne Schlüsselvariablen) bleibt grün.
+zählen: Vorhandene Schlüsseldateien auf der Platte allein sind unkritisch.
+Der vorgesehene Default-Start ist `AUTH_MODE=session` mit Schlüsselmaterial.
 
-- `AUTH_MODE=off`: Das Frontend bricht ab, wenn `JWT_KEY_DIR`,
-  `JWT_SIGNING_KEY_PATH` oder `JWT_PUBLIC_KEY_PATH` nicht-leer gesetzt ist
+- Bei `AUTH_MODE=off` (nur explizit gewählt) bricht das Frontend ab, wenn
+  `JWT_KEY_DIR`, `JWT_SIGNING_KEY_PATH` oder `JWT_PUBLIC_KEY_PATH`
+  nicht-leer gesetzt ist
   (`src/frontend/src/bootstrap.ts:141-164`), das Backend, wenn
   `JWT_PUBLIC_KEY_PATH` nicht-leer gesetzt ist
   (`src/backend/src/bootstrap.ts:136-163`). Die Frontend-Meldung nennt dabei
@@ -144,16 +157,19 @@ Keine echten Werte; die folgende Tabelle nennt nur Variablen und Defaults.
 
 | Variable | Default |
 |---|---|
-| `AUTH_MODE` | `off` |
+| `AUTH_MODE` | `session` |
 | `SESSION_TTL_MINUTES` | `480` |
 | `SESSION_COOKIE_SECURE` | `false` |
-| `JWT_ISSUER` | `http://localhost:8080` |
+| `JWT_ISSUER` | `http://localhost:8150` |
 | `JWT_TTL_SECONDS` | `60` |
 | `JWT_SIGNING_KEY_PATH` | — |
 | `JWT_PUBLIC_KEY_PATH` | — |
 | `JWT_KEY_DIR` | — |
 | `SEED_ADMIN_USERNAME` | — |
 | `SEED_ADMIN_PASSWORD` | — |
+
+`JWT_ISSUER` bleibt trotz HTTPS unverändert: Der Wert ist ein Token-Identifier
+und legt nicht das Transportprotokoll der WebUI fest.
 
 ## 10. Sicherheitsgrenzen
 

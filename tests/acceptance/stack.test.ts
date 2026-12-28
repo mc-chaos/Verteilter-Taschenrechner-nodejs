@@ -3,9 +3,10 @@
 // Stack (PostgreSQL, Mosquitto, Backend, Frontend), gesteuert über die
 // Projekt-Skripte (scripts/run.sh, scripts/db-migrate.sh, scripts/lib.sh).
 //
-// Öffentliche Schnittstellen only: HTTP gegen den Frontend-Dienst, die
-// echte WebUI (public/app.js) mit echtem fetch und echten Timern, MQTT
-// gegen den Broker, SOAP gegen den Backend-Endpoint. SQL gegen die
+// Öffentliche Schnittstellen only: HTTPS gegen den Frontend-Dienst
+// (TASK-52, ADR-018 — die WebUI ist nur über HTTPS erreichbar), die echte
+// WebUI (public/app.js) mit echtem fetch und echten Timern, MQTT gegen den
+// Broker, gRPC gegen den Backend-Port 8151 (ADR-015). SQL gegen die
 // Datenbank nur, wo ein AC es verlangt (AC-3: kein Eintrag, AC-8: Eintrag
 // trotz Broker-Ausfall) und für das Cleanup der eigenen Testdaten.
 //
@@ -14,20 +15,27 @@
 // Container und Prozesse ab. Zwei Läufe hintereinander liefern dasselbe
 // Ergebnis. Alle Adressen sind Loopback, alle Images lokal gepinnt —
 // kein Internetzugriff.
+//
+// TASK-47: Der Produktions-Default ist AUTH_MODE=session. AC-1 bis AC-8
+// bleiben anonym prüfbar: stack-control.ts startet Supervisor und Dienste
+// explizit mit AUTH_MODE=off (siehe stackEnv dort). Die Auth-Flüsse prüfen
+// TASK-49 (Robot) und die Auth-Unit-Tests.
 import { randomUUID } from "node:crypto";
-import http from "node:http";
-import path from "node:path";
+import net from "node:net";
 import type { AddressInfo } from "node:net";
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import mqtt from "mqtt";
-import { createSoapCalculator } from "../../src/frontend/src/soap-calculator.js";
+import * as grpc from "@grpc/grpc-js";
+import * as protoLoader from "@grpc/proto-loader";
+import { createGrpcCalculator } from "../../src/frontend/src/grpc-calculator.js";
 import type { CalculationResult } from "../../src/frontend/src/result-store.js";
-import { repoRoot } from "../unit/backend/spec-source.js";
+import { GRPC_PROTO_PATH } from "../unit/backend/grpc-config.js";
 import { expectSchemaValid, loadResultSchema } from "./result-schema.js";
 import {
   BACKEND_ENTRY,
-  BACKEND_PORT,
+  BACKEND_GRPC_ADDRESS,
+  BACKEND_GRPC_PORT,
   FRONTEND_ENTRY,
   FRONTEND_PORT,
   FRONTEND_URL,
@@ -37,7 +45,6 @@ import {
   MQTT_URL,
   PG_CONTAINER,
   RESULT_TOPIC,
-  SOAP_ENDPOINT,
   containerExists,
   killOwned,
   killService,
@@ -56,14 +63,6 @@ import {
 } from "./stack-control.js";
 import { loadLiveWebUi } from "./live-webui.js";
 
-const WSDL_COPY = path.join(
-  repoRoot,
-  "src",
-  "backend",
-  "wsdl",
-  "calculator.wsdl"
-);
-
 // Byte-genauer Timeout-Text aus FR-10 (REQUIREMENTS, Akzeptanzkriterien).
 const TEXT_TIMEOUT = "Keine Antwort vom Backend \u2014 bitte erneut versuchen.";
 const TEXT_WAITING = "Rechnet \u2026";
@@ -79,7 +78,7 @@ beforeAll(async function () {
   await requireImages();
   // Fremden Zustand weder ersetzen noch entfernen: ist schon etwas
   // unterwegs, bricht der Lauf kontrolliert ab, statt zu zerstören.
-  for (const port of [FRONTEND_PORT, BACKEND_PORT, MQTT_PORT]) {
+  for (const port of [FRONTEND_PORT, BACKEND_GRPC_PORT, MQTT_PORT]) {
     if (await tcpUp(port)) {
       throw new Error(`Port ${port} ist belegt — fremder Stack? Abbruch.`);
     }
@@ -133,7 +132,7 @@ afterAll(async function () {
       }
     }
   }
-  for (const port of [FRONTEND_PORT, BACKEND_PORT, MQTT_PORT]) {
+  for (const port of [FRONTEND_PORT, BACKEND_GRPC_PORT, MQTT_PORT]) {
     if (await tcpUp(port)) {
       problems.push(`Port ${port} ist nach dem Lauf noch belegt`);
     }
@@ -230,30 +229,57 @@ async function dbRowJson(
   return out === "" ? null : (JSON.parse(out) as Record<string, unknown>);
 }
 
-async function rawSoapPost(
-  requestId: string,
-  a: string,
-  b: string,
-  op: string
-): Promise<{ status: number; text: string }> {
-  const envelope =
-    '<?xml version="1.0" encoding="utf-8"?>' +
-    '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="urn:taschenrechner:calculator:v1">' +
-    "<soap:Body><tns:CalculateRequest>" +
-    `<tns:requestId>${requestId}</tns:requestId>` +
-    `<tns:operandA>${a}</tns:operandA>` +
-    `<tns:operandB>${b}</tns:operandB>` +
-    `<tns:operator>${op}</tns:operator>` +
-    "</tns:CalculateRequest></soap:Body></soap:Envelope>";
-  const res = await fetch(SOAP_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "text/xml; charset=utf-8",
-      SOAPAction: '"urn:taschenrechner:calculator:v1#Calculate"',
-    },
-    body: envelope,
+// Roher gRPC-Aufruf mit dem Proto-Client gegen die echten Stack-Adresse:
+// beobachtet die Antwort auf dem Draht, ohne den Frontend-Client.
+interface CalculatorClient extends grpc.Client {
+  Calculate(
+    request: Record<string, unknown>,
+    options: grpc.CallOptions,
+    callback: (
+      error: grpc.ServiceError | null,
+      response: Record<string, unknown>
+    ) => void
+  ): void;
+}
+
+type CalculatorClientCtor = new (
+  address: string,
+  credentials: grpc.ChannelCredentials
+) => CalculatorClient;
+
+function rawGrpcCall(
+  request: Record<string, unknown>,
+  address = BACKEND_GRPC_ADDRESS
+): Promise<{
+  error: grpc.ServiceError | null;
+  response: Record<string, unknown> | undefined;
+}> {
+  const definition = protoLoader.loadSync(GRPC_PROTO_PATH, {
+    keepCase: false,
+    longs: String,
+    enums: String,
+    defaults: true,
+    oneofs: true,
   });
-  return { status: res.status, text: await res.text() };
+  const loaded = grpc.loadPackageDefinition(definition) as unknown as {
+    taschenrechner: {
+      calculator: { v1: { Calculator: CalculatorClientCtor } };
+    };
+  };
+  const client = new loaded.taschenrechner.calculator.v1.Calculator(
+    address,
+    grpc.credentials.createInsecure()
+  );
+  return new Promise((resolve) => {
+    client.Calculate(
+      request,
+      { deadline: Date.now() + 5000 },
+      (error, response) => {
+        client.close();
+        resolve({ error, response });
+      }
+    );
+  });
 }
 
 interface ObservedMessage {
@@ -332,10 +358,12 @@ function observeMqtt(): MqttObserver {
   };
 }
 
-// --- Phase 2: Cross-Test gegen den echten Backend-Endpoint -----------------
-describe("Cross-Test: Frontend-SOAP-Client gegen das echte Backend (TASK-13 AC #4)", function () {
-  it("createSoapCalculator erreicht den echten Endpoint: Ack-only, DB-Record und MQTT-Payload stimmen überein", async function () {
+// --- Phase 2: Cross-Test gegen das echte Backend (gRPC) --------------------
+describe("Cross-Test: Frontend-gRPC-Client gegen das echte Backend (TASK-13 AC #4, ADR-015)", function () {
+  it("createGrpcCalculator erreicht den echten Endpoint: Ack-only, DB-Record und MQTT-Payload stimmen überein", async function () {
     const observer = observeMqtt();
+    let calculator:
+      Awaited<ReturnType<typeof createGrpcCalculator>> | undefined;
     try {
       await waitFor(
         function () {
@@ -344,9 +372,9 @@ describe("Cross-Test: Frontend-SOAP-Client gegen das echte Backend (TASK-13 AC #
         10000,
         "MQTT-Beobachter verbindet sich nicht"
       );
-      const calculator = await createSoapCalculator({
-        wsdl: WSDL_COPY,
-        endpoint: SOAP_ENDPOINT,
+      calculator = await createGrpcCalculator({
+        protoPath: GRPC_PROTO_PATH,
+        address: BACKEND_GRPC_ADDRESS,
       });
       const requestId = randomUUID();
       await expect(
@@ -383,72 +411,88 @@ describe("Cross-Test: Frontend-SOAP-Client gegen das echte Backend (TASK-13 AC #
         Date.parse(String(row?.created_at))
       );
 
-      // Ack-only auf dem Draht: roher SOAP-POST, zweiter Request. Die
-      // Antwort trägt genau status=accepted — kein Ergebnis, keine seq,
-      // keinen Zeitstempel, keine requestId (R3).
-      const raw = await rawSoapPost(randomUUID(), "3", "4", "+");
-      expect(raw.status).toBe(200);
-      expect(raw.text).toMatch(/<(?:[\w.-]+:)?status\b[^>]*>accepted</);
-      expect(raw.text).not.toMatch(
-        /<(?:[\w.-]+:)?(?:result|seq|timestamp|requestId)\b/i
-      );
-
-      // Der Endpoint serviert die Vertrags-WSDL (Namespace, Operation).
-      const wsdlRes = await fetch(`${SOAP_ENDPOINT}?wsdl`);
-      expect(wsdlRes.status).toBe(200);
-      const served = await wsdlRes.text();
-      expect(served).toContain(
-        'targetNamespace="urn:taschenrechner:calculator:v1"'
-      );
-      expect(served).toContain('<operation name="Calculate">');
+      // Ack-only auf dem Draht: roher gRPC-Aufruf mit dem Proto-Client,
+      // zweiter Request. Die Antwort trägt genau status=accepted — kein
+      // Ergebnis, keine seq, keinen Zeitstempel, keine requestId (R3).
+      const raw = await rawGrpcCall({
+        requestId: randomUUID(),
+        operandA: 3,
+        operandB: 4,
+        operator: "+",
+      });
+      expect(raw.error).toBeNull();
+      expect(raw.response).toEqual({ status: "accepted" });
+      expect(Object.keys(raw.response ?? {})).toEqual(["status"]);
     } finally {
+      calculator?.close();
       await observer.close();
     }
   }, 30000);
 
   it.each([
-    ["operandA = 0", "0", "4", "+"],
-    ["operandB = 10000", "3", "10000", "+"],
-    ["operator unbekannt", "3", "4", "%"],
+    ["operandA = 0", 0, 4, "+"],
+    ["operandB = 10000", 3, 10000, "+"],
+    ["operator unbekannt", 3, 4, "%"],
   ])(
-    "ungültige Eingabe (%s) → soap:Client-Fault, kein DB-Record",
+    "ungültige Eingabe (%s) → gRPC INVALID_ARGUMENT, kein DB-Record",
     async function (_name, a, b, op) {
-      const calculator = await createSoapCalculator({
-        wsdl: WSDL_COPY,
-        endpoint: SOAP_ENDPOINT,
+      const calculator = await createGrpcCalculator({
+        protoPath: GRPC_PROTO_PATH,
+        address: BACKEND_GRPC_ADDRESS,
       });
-      const requestId = randomUUID();
-      await expect(
-        calculator.calculate({
-          requestId,
-          operandA: Number(a),
-          operandB: Number(b),
+      try {
+        const requestId = randomUUID();
+        await expect(
+          calculator.calculate({
+            requestId,
+            operandA: a,
+            operandB: b,
+            operator: op,
+          })
+        ).rejects.toThrow();
+        // Auf dem Draht: gRPC INVALID_ARGUMENT (ADR-015).
+        const raw = await rawGrpcCall({
+          requestId: randomUUID(),
+          operandA: a,
+          operandB: b,
           operator: op,
-        })
-      ).rejects.toThrow();
-      // Auf dem Draht: Fault mit faultcode soap:Client (Vertrag I-2).
-      const raw = await rawSoapPost(randomUUID(), a, b, op);
-      expect(raw.text).toMatch(/<(?:[\w.-]+:)?faultcode[^>]*>soap:Client</);
-      expect(await dbRowJson(requestId)).toBeNull();
+        });
+        expect(raw.response).toBeUndefined();
+        expect((raw.error as grpc.ServiceError).code).toBe(
+          grpc.status.INVALID_ARGUMENT
+        );
+        expect(await dbRowJson(requestId)).toBeNull();
+      } finally {
+        calculator.close();
+      }
     },
     30000
   );
 
   it("die 5000-ms-Zeitüberschreitung greift auf echtem Transport (Endpoint antwortet nicht)", async function () {
-    // Ein echter HTTP-Server, der die Antwort ausbleiben lässt: der
-    // Frontend-Client muss nach 5000 ms ablehnen (echte Timer, echte I/O).
-    const hang = http.createServer(function () {
-      // Antwort bleibt absichtlich aus.
+    // Ein TCP-Peer, der die Verbindung annimmt und dann schweigt: gRPC kann
+    // den HTTP/2-Handshake nicht abschließen, der Aufruf läuft in seine
+    // Deadline (echte Timer, echte I/O). Ein HTTP/1-Server würde die
+    // Präambel sofort mit 400 beantworten und wäre kein Hänger.
+    const sockets = new Set<net.Socket>();
+    const hang = net.createServer(function (socket) {
+      sockets.add(socket);
+      socket.on("close", function () {
+        sockets.delete(socket);
+      });
+      socket.on("error", function () {
+        sockets.delete(socket);
+      });
     });
     await new Promise<void>(function (resolve) {
       hang.listen(0, LOOPBACK, resolve);
     });
     const port = (hang.address() as AddressInfo).port;
+    const calculator = await createGrpcCalculator({
+      protoPath: GRPC_PROTO_PATH,
+      address: `${LOOPBACK}:${port}`,
+    });
     try {
-      const calculator = await createSoapCalculator({
-        wsdl: WSDL_COPY,
-        endpoint: `http://${LOOPBACK}:${port}/soap/calculator`,
-      });
       const started = Date.now();
       await expect(
         calculator.calculate({
@@ -457,12 +501,13 @@ describe("Cross-Test: Frontend-SOAP-Client gegen das echte Backend (TASK-13 AC #
           operandB: 4,
           operator: "+",
         })
-      ).rejects.toThrow("SOAP-Zeitüberschreitung nach 5000 ms");
+      ).rejects.toThrow();
       const elapsed = Date.now() - started;
       expect(elapsed).toBeGreaterThanOrEqual(4900);
       expect(elapsed).toBeLessThan(9000);
     } finally {
-      hang.closeAllConnections();
+      calculator.close();
+      for (const socket of sockets) socket.destroy();
       await new Promise<void>(function (resolve, reject) {
         hang.close(function (err) {
           if (err) reject(err);
@@ -645,7 +690,7 @@ describe("Abnahmetests AC-1 bis AC-8 gegen den echten Stack", function () {
   it("AC-6 + FR-16: gestopptes Backend → Timeout-Meldung nach 10 s, Verlauf unverändert; Frontend startet und liefert den Verlauf trotzdem", async function () {
     const before = await getHistory();
     const countBefore = await psql("SELECT COUNT(*) FROM calculation");
-    await killService(BACKEND_ENTRY, BACKEND_PORT);
+    await killService(BACKEND_ENTRY, BACKEND_GRPC_PORT);
 
     // FR-16: Der Frontend-Start darf nicht am fehlenden Backend scheitern.
     await killService(FRONTEND_ENTRY, FRONTEND_PORT);
@@ -691,9 +736,32 @@ describe("Abnahmetests AC-1 bis AC-8 gegen den echten Stack", function () {
     // Wiederanlauf: danach funktioniert der Request-Weg wieder.
     const backend = startService(BACKEND_ENTRY, "backend-restart");
     owned.push(backend);
-    await waitHttpStatus(`${SOAP_ENDPOINT}?wsdl`, 200, 30000);
-    const { payload } = await submitViaRest(2, 2, "+");
-    expect(payload.result).toBe(4);
+    await waitFor(
+      function () {
+        return tcpUp(BACKEND_GRPC_PORT);
+      },
+      30000,
+      "Backend-gRPC nach dem Neustart nicht bereit"
+    );
+    // Der gRPC-Kanal des (ebenfalls neu gestarteten) Frontends baut die
+    // Verbindung nach dem Backend-Neustart selbst wieder auf; ein sofortiger
+    // Aufruf kann noch im Backoff des Kanals landen. Deshalb bis zum
+    // Deadline-Erfolg wiederholen statt sofort zu scheitern.
+    const deadline = Date.now() + 30000;
+    let recovered: CalculationResult | null = null;
+    let lastError: unknown = null;
+    while (Date.now() < deadline && recovered === null) {
+      try {
+        recovered = (await submitViaRest(2, 2, "+")).payload;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    expect(
+      recovered,
+      `Request-Weg kehrt nach dem Backend-Neustart nicht zurück: ${String(lastError)}`
+    ).not.toBeNull();
+    expect(recovered?.result).toBe(4);
     for (const entry of before.entries) {
       expect(await dbRowJson(entry.requestId)).not.toBeNull();
     }
@@ -836,4 +904,38 @@ describe("Abnahmetests AC-1 bis AC-8 gegen den echten Stack", function () {
       ui.dispose();
     }
   }, 180000);
+});
+
+// --- TASK-52: WebUI ausschließlich über HTTPS erreichbar (ADR-018) ---------
+describe("TASK-52: WebUI nur über HTTPS erreichbar", function () {
+  it("GET /api/history liefert über HTTPS 200; derselbe Aufruf über HTTP scheitert", async function () {
+    // Ein Klartext-HTTP-Dienst könnte den TLS-Handshake nicht beantworten:
+    // Dieser Aufruf kann nur gegen einen echten HTTPS-Dienst erfolgreich
+    // sein (selbstsigniertes Zertifikat; die Prüfung ist nur im Testprozess
+    // deaktiviert, siehe stack-control.ts).
+    const res = await fetch(`${FRONTEND_URL}/api/history`, {
+      signal: AbortSignal.timeout(5000),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as HistoryPage;
+    expect(Array.isArray(body.entries)).toBe(true);
+
+    // Gegenprobe: derselbe Pfad über Klartext-HTTP darf keinen Erfolg
+    // liefern — Verbindungsfehler oder kein HTTP-200.
+    let plainStatus: number | null = null;
+    let plainError: unknown = null;
+    try {
+      const plain = await fetch(
+        `http://${LOOPBACK}:${FRONTEND_PORT}/api/history`,
+        { signal: AbortSignal.timeout(5000) }
+      );
+      plainStatus = plain.status;
+    } catch (err) {
+      plainError = err;
+    }
+    expect(
+      plainError !== null || plainStatus !== 200,
+      `HTTP-Aufruf hätte scheitern müssen (Status: ${String(plainStatus)}, Fehler: ${String(plainError)})`
+    ).toBe(true);
+  }, 15000);
 });

@@ -1,6 +1,6 @@
 // Ausstellen der Access-Tokens (TASK-26): RS256-signierte JWTs mit dem
 // Header {alg, typ: "at+jwt", kid} und den Claims iss, sub, aud, iat, exp
-// und jti. Pro SOAP-Aufruf wird ein frisches Token erzeugt.
+// und jti. Pro Backend-Aufruf wird ein frisches Token erzeugt.
 import { sign, type KeyObject } from "node:crypto";
 
 export interface JwtSignerOptions {

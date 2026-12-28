@@ -1,0 +1,63 @@
+#!/bin/bash
+# Linting: shellcheck .githooks/hooks/pre-commit/070-prevent-main-commit
+# Testing: bash -n; bats tests/hooks/070-prevent-main-commit.bats
+# Frameworks: git, bash
+#
+# Setzt die "Goldene Regel" (AGENTS.md Abschnitt 1) technisch durch:
+# Direkte Commits auf `main` sind nicht erlaubt. Commits auf einem
+# Feature-Branch sind erlaubt; Merge-Commits aus `git merge` bleiben erlaubt.
+#
+# Zwei Aufrufpfade (Git ruft je nach Vorgang einen anderen Hook auf):
+#   - pre-commit: normaler Commit oder manueller Abschluss eines Merges.
+#   - pre-merge-commit: nur von `git merge` selbst, nachdem Git den Merge
+#     bereits berechnet hat. In diesem Moment ist MERGE_HEAD bei cleanen
+#     Merges nicht (mehr) gesetzt; Git garantiert hier einen echten Merge.
+#     Der Hook erkennt diesen Pfad am eigenen Aufrufnamen (`$0`).
+#
+# Manueller Merge-Abschluss (pre-commit mit MERGE_HEAD): Plausibilisierung
+# analog 060-role-write-scope. Nur wenn MERGE_HEAD und HEAD existieren,
+# unterschiedliche Commits sind und eine gemeinsame Merge-Basis
+# (`git merge-base`) haben, gilt der Commit als echter Merge. Eine
+# vorgetaeuschte .git/MERGE_HEAD (= HEAD) wird nicht als Merge gewertet.
+
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+current_branch="$(git symbolic-ref --short HEAD 2>/dev/null || true)"
+if [ "$current_branch" != "main" ]; then
+  exit 0
+fi
+
+# `git merge` ruft ausschliesslich pre-merge-commit auf und garantiert dort
+# einen echten Merge. In diesem Pfad ist MERGE_HEAD bei cleanen Merges nicht
+# gesetzt; die Ablehnung direkter Commits darf deshalb nicht greifen.
+if [ "$(basename "$0")" = "pre-merge-commit" ]; then
+  exit 0
+fi
+
+# Manueller Merge-Abschluss (pre-commit): echten Merge plausibilisieren.
+# Eine bloesse .git/MERGE_HEAD reicht nicht; HEAD und MERGE_HEAD muessen
+# unterschiedliche Commits mit gemeinsamer Merge-Basis sein.
+merge_commit=0
+if git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
+  merge_head="$(git rev-parse -q --verify MERGE_HEAD)"
+  head_commit="$(git rev-parse -q --verify HEAD)"
+  if [ -n "$merge_head" ] && [ -n "$head_commit" ] && [ "$merge_head" != "$head_commit" ] \
+    && git merge-base "$head_commit" "$merge_head" >/dev/null 2>&1; then
+    merge_commit=1
+  fi
+fi
+
+if [ "$merge_commit" -eq 1 ]; then
+  echo "[pre-commit] Merge-Commit auf 'main' (echte MERGE_HEAD) erkannt und erlaubt."
+  exit 0
+fi
+
+echo "[pre-commit] FEHLER: Direkter Commit auf 'main' ist nicht erlaubt." >&2
+echo "[pre-commit]   Arbeite auf einem Feature-Branch und integriere die Aenderung" >&2
+echo "[pre-commit]   ueber einen Pull Request (bzw. einen Merge-Commit aus 'git merge')." >&2
+echo "[pre-commit]   Merge-Commits mit echter Merge-Basis bleiben erlaubt; direkte" >&2
+echo "[pre-commit]   Commits auf 'main' werden abgelehnt." >&2
+exit 1

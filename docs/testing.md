@@ -9,7 +9,7 @@ Tests prüfen die fachlichen Anforderungen und die Verträge in
 verteilte System sind:
 
 - **Unit:** Arithmetik und Eingabevalidierung.
-- **Integration:** REST-, SOAP-, Datenbank- und MQTT-Verträge.
+- **Integration:** REST-, gRPC-, Datenbank- und MQTT-Verträge.
 - **End-to-End:** Berechnung vom Browserweg bis zum asynchron empfangenen
   Ergebnis und zum Datenbankverlauf.
 
@@ -36,23 +36,30 @@ npm run format:check
 ## Ablage und Stack
 
 - **Ablage:** alle Tests ausschließlich unter `tests/`.
-- **Sprache:** TypeScript.
-- **Runner:** Vitest.
-- **Assertions:** Vitest-Assertions.
-- **Ausführung:** `npm test` startet `vitest run`; die übrigen
+- **Anwendungs- und Vertragstests:** TypeScript mit Vitest und
+  Vitest-Assertions. `npm test` startet `vitest run`; die übrigen
   projektweiten Befehle stehen im Wurzelmanifest.
-- **Globale Installation:** nicht zulässig.
+- **Hook-Tests:** Shell-Tests unter `tests/hooks/*.bats`, ausgeführt mit bats
+  1.14.0. Alle Hook-Tests lassen sich mit folgendem Befehl starten:
+
+  ```bash
+  TMPDIR="$PWD/tmp" bats tests/hooks/
+  ```
+
+- **Installation:** Systemweite Installationen sind nicht erforderlich.
 
 Co-located Tests in `src/frontend` oder `src/backend` sind ausgeschlossen;
 Begründung siehe [ADR-003](adr/ADR-003-centralized-tests.md).
 
 ## Vertrags- und Abnahmetests
 
-`tests/acceptance/contract.test.ts` prüft das REST-Schema, die
-Ergebnis-Payload und die WSDL-Form. `tests/acceptance/stack.test.ts` prüft
-den Cross-Test zwischen SOAP-Client und echtem Backend sowie die Abnahmekriterien
-AC-1 bis AC-8 und die Ausfallisolierung nach FR-16 gegen den echten
-Vier-Prozess-Stack.
+`tests/acceptance/contract.test.ts` prüft das REST-Schema und die
+Ergebnis-Payload. `tests/acceptance/grpc-integration.test.ts` prüft den
+gRPC-Vertrag. `tests/acceptance/stack.test.ts` prüft den Cross-Test zwischen
+gRPC-Client und echtem Backend sowie die Abnahmekriterien AC-1 bis AC-8 und
+die Ausfallisolierung nach FR-16 gegen den echten Vier-Prozess-Stack.
+Stack- und Robot-Tests müssen die WebUI über HTTPS mit dem selbstsignierten
+Entwicklungszertifikat prüfen. Das Setup stellt es unter `config/tls/` bereit.
 
 ```bash
 npm test -- tests/acceptance/contract.test.ts
@@ -62,6 +69,35 @@ npm test -- tests/acceptance/stack.test.ts
 Die Gesamt-Suite umfasst 275 Tests in 22 Dateien. Die Vertragstests umfassen
 55 Tests; die Abnahmetests gegen den Stack umfassen 13 Tests. Der
 [TASK-7-Nachweis](nachweise/TASK-7.md) hält Läufe und Prüfinhalte fest.
+
+## Robot-Auth-Suite
+
+Die Robot-Framework-Suite unter `tests/robot/` prüft fünf Auth-Flüsse gegen
+den echten Stack: Login, Zugriffssperre ohne Anmeldung, Logout, Userwechsel
+nach Logout und getrennte Historien pro Nutzer. Der Runner startet den Stack
+mit `AUTH_MODE=session` und führt die Suite über HTTPS mit dem
+selbstsignierten Entwicklungszertifikat aus. Das Test-Setup prüft dieses
+Zertifikat nicht.
+
+Voraussetzungen sind Node.js, Podman, OpenSSL sowie `uv` oder `python3` zum
+Anlegen der projektlokalen `.venv`. Der Runner installiert darin
+Robot Framework 7.5.1 und `robotframework-requests` 0.9.7; globale
+Installationen sind nicht erforderlich.
+
+```bash
+scripts/run-robot.sh
+```
+
+Der Runner setzt das Ausführungs-Gate `CALC_RUN_ROBOT=1`. Ohne dieses Gate
+überspringt die Suite ihre Tests. Er legt die Testnutzer `robot_a` und
+`robot_b` an und erzeugt ihre Passwörter bei jedem Lauf neu. Die Suite und
+das Seed-Skript beziehen die Zugangsdaten über
+`SEED_USER1_USERNAME`, `SEED_USER1_PASSWORD`, `SEED_USER2_USERNAME` und
+`SEED_USER2_PASSWORD`; Passwörter werden nicht in der Dokumentation oder im
+Repository hinterlegt.
+
+Robot-Berichte und Laufprotokoll liegen unter `tmp/robot/`: `log.html`,
+`report.html`, `output.xml` und `run.log`.
 
 ## Testdaten und Coverage
 

@@ -30,6 +30,9 @@ CLAUDE.local.md
 # JWT-Schlüsselpaar (erzeugt von scripts/gen-jwt-keys.sh)
 config/jwt-keys/
 
+# TLS-Dev-Zertifikat (erzeugt von scripts/gen-tls-cert.sh)
+config/tls/
+
 # MegaLinter
 megalinter-reports/
 

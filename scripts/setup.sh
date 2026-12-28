@@ -50,10 +50,17 @@ else
   log "WARN: openssl fehlt — JWT-Schlüsselpaar wird nicht erzeugt."
 fi
 
-# 8) Migrationen ausführen.
+# 8) TLS-Dev-Zertifikat sicherstellen (nur erzeugen, wenn es fehlt).
+if command -v openssl >/dev/null 2>&1; then
+  "$SCRIPT_DIR/gen-tls-cert.sh"
+else
+  log "WARN: openssl fehlt — TLS-Dev-Zertifikat wird nicht erzeugt."
+fi
+
+# 9) Migrationen ausführen.
 "$SCRIPT_DIR/db-migrate.sh"
 
-# 9) Admin-Seed: idempotent, legt nur an, wenn SEED_ADMIN_* gesetzt ist.
+# 10) Admin-Seed: idempotent, legt nur an, wenn SEED_ADMIN_* gesetzt ist.
 "$SCRIPT_DIR/seed-users.sh"
 
 log "Setup abgeschlossen."

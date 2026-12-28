@@ -1,11 +1,11 @@
 // Gemeinsame Hilfen und Testdoubles für die Unit-Tests des Frontend-Kerns
-// (TASK-5). Die Tests laufen ohne Backend, Broker und Datenbank: SOAP, DB und
+// (TASK-5). Die Tests laufen ohne Backend, Broker und Datenbank: gRPC, DB und
 // MQTT werden über die unten typisierten Schnittstellen ersetzt.
 //
 // Die importierten Module sind der Vertrag, den der Smith implementiert:
 //   src/frontend/src/result-store.ts
 //   src/frontend/src/history-repository.ts
-//   src/frontend/src/soap-calculator.ts
+//   src/frontend/src/grpc-calculator.ts
 //   src/frontend/src/mqtt-subscriber.ts
 //   src/frontend/src/app.ts
 import type { Server } from "node:http";

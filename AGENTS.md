@@ -13,18 +13,21 @@ Regeln nicht.
 **Diese Regel steht vor allen anderen. Sie hat Vorrang.**
 
 Der Orchestrator — auch Projekt-Leiter genannt — schreibt **ausschließlich
-`AGENTS.md`**. Keine Quelldatei, keinen Test, kein Dokument, keine
-Konfiguration, keinen Hook, keinen Task-Inhalt, kein Votum.
+`AGENTS.md` und pflegt das Backlog (`backlog/**`)**. Keine Quelldatei, keinen
+Test, kein Dokument, keine Konfiguration, keinen Hook, kein Votum.
 
 Für jede andere Änderung gibt es einen Subagenten. Der Orchestrator
-verteilt, routet, prüft den Status und integriert. Er implementiert nicht,
-er korrigiert nicht, er formuliert nicht aus.
+verteilt, routet, prüft den Status, pflegt das Backlog und integriert. Er
+implementiert nicht, er korrigiert nicht, er formuliert Dokumentation nicht
+aus.
 
-Warum `AGENTS.md`: Die Regeldatei muss beim Projekt-Leiter liegen, sonst
-kann eine fehlerhafte Regel nie korrigiert werden. Der Preis ist bewusst —
-wer `AGENTS.md` schreiben darf, kann die Regeln ändern. Alle anderen Pfade
-bleiben gesperrt, und der Hook prüft zusätzlich die Rolle aus der
-Umgebungsvariable `ROLE`.
+Warum `AGENTS.md` und das Backlog: Die Regeldatei muss beim Projekt-Leiter
+liegen, sonst kann eine fehlerhafte Regel nie korrigiert werden. Das Backlog
+liegt beim Projekt-Leiter, weil er Aufgaben anlegt, Status und Nachweise
+pflegt und den Überblick führt (Direktive des Menschen 2026-12-26). Der Preis
+ist bewusst — wer `AGENTS.md` und `backlog/**` schreiben darf, kann Regeln
+und Aufgaben ändern. Alle anderen Pfade bleiben gesperrt, und der Hook prüft
+zusätzlich die Rolle aus der Umgebungsvariable `ROLE`.
 
 ### Was der Orchestrator darf
 
@@ -34,7 +37,8 @@ Umgebungsvariable `ROLE`.
 | Aufgaben verteilen | `subagent` mit frischem Agenten je Task |
 | Befunde zurückgeben | `subagent` mit `sessionID` an **dieselbe** Rolle |
 | `AGENTS.md` pflegen | `edit`, `write` |
-| Status lesen | `git status`, `git log`, `git diff`, `backlog task list`, `backlog task view` — nur lesend, nur wenn der Host sie freigibt |
+| Backlog pflegen | `backlog`-CLI, `scripts/backlog.sh` (lesen, anlegen, bearbeiten, Status setzen) |
+| Status lesen | `git log`, `git status`, `git diff`, `backlog task list`, `backlog task view` — nur lesend, nur wenn der Host sie freigibt |
 | Den Menschen fragen | — |
 
 Das ist die vollständige Liste.
@@ -78,34 +82,40 @@ und jede Einzelabfrage kostet eine eigene Subagenten-Runde.
 
 ### Der Orchestrator führt keine Befehle aus, die Zustand ändern
 
-Der Orchestrator hat **keine Shell für schreibende Befehle**. Er führt weder
-`git commit` noch `git merge` noch `backlog task create` noch ein Prüfwerkzeug
-selbst aus. Jede zustandsändernde Befehlsausführung geht an `fast-generic`,
-der `bash` hat, aber kein `edit` und kein `write` — er kann also Befehle
-ausführen, aber keine Datei schreiben.
+Der Orchestrator hat **keine Shell für schreibende Befehle** — mit einer
+Ausnahme: Er darf die `backlog`-CLI und den Wrapper `scripts/backlog.sh`
+nutzen, um das Backlog zu lesen und zu pflegen (Tasks anlegen, bearbeiten,
+Status setzen; Direktive des Menschen 2026-12-26). Er führt weder
+`git commit` noch `git merge` noch ein Prüfwerkzeug selbst aus. Jede andere
+zustandsändernde Befehlsausführung geht an `fast-generic`, der `bash` hat, aber
+kein `edit` und kein `write` — er kann also Befehle ausführen, aber keine Datei
+schreiben.
 
 | Tätigkeit | Wer |
 | --- | --- |
-| Status abfragen (`backlog task list --plain`) | `fast-generic` |
+| Backlog lesen und pflegen (`backlog`, `scripts/backlog.sh`) | `orchestrator` |
 | Branches und Worktrees anlegen und abräumen | `fast-generic` |
 | Mergen nach grünen Gates | `fast-generic` |
 | Prüfläufe (`npm test`, `tsc`, Linter, Hooks) | `fast-generic`, `validator` |
-| Datei schreiben | die zuständige Rolle, nie der Orchestrator |
+| Datei schreiben | die zuständige Rolle, nie der Orchestrator (außer `AGENTS.md` und `backlog/**`) |
 
-Der Orchestrator ist auf die Rückmeldung angewiesen. Er fragt nicht selbst
-nach, sondern beauftragt `fast-generic` mit einer Statusabfrage und liest
-deren Antwort. Das ist kein Mangel, sondern die Rolle: Der Orchestrator
-verteilt und routet, die Ausführung ist eine eigene Rolle.
+Für alles außerhalb des Backlogs ist der Orchestrator auf die Rückmeldung
+angewiesen. Er fragt nicht selbst nach, sondern beauftragt `fast-generic`
+mit einer Status- oder Prüfabfrage und liest deren Antwort. Das ist kein
+Mangel, sondern die Rolle: Der Orchestrator verteilt und routet, die
+Ausführung ist eine eigene Rolle.
 
-**Warum nicht die Shell freigeben:** Eine pauschale Freigabe würde dem
-Orchestrator erlauben, mit `echo > datei` oder `sed -i` Dateien zu
-schreiben und die `edit`/`write`-Schranke zu umgehen. Die Schranke ist nur
-dicht, wenn der Orchestrator keine schreibende Shell hat.
+**Warum die Shell nicht pauschal freigegeben wird:** Eine pauschale Freigabe
+würde dem Orchestrator erlauben, mit `echo > datei` oder `sed -i` Dateien zu
+schreiben und die `edit`/`write`-Schranke zu umgehen. Der Orchestrator bekommt
+deshalb nur die eng umgrenzten Muster für `git log`, `backlog` und
+`scripts/backlog.sh`; die Schranke bleibt dicht.
 
 ### Der Orchestrator verwaltet keine Worktrees
 
-Der Orchestrator darf genau eine Datei ändern: `AGENTS.md`. Dafür braucht er
-keinen eigenen Worktree, und er legt auch keinen an — er kann es nicht.
+Der Orchestrator darf `AGENTS.md` und `backlog/**` ändern. Für `AGENTS.md`
+braucht er keinen eigenen Worktree, und er legt auch keinen an — er kann es
+nicht.
 
 Die Reihenfolge für eine Änderung an `AGENTS.md` ist:
 
@@ -113,14 +123,17 @@ Die Reihenfolge für eine Änderung an `AGENTS.md` ist:
 2. Der Orchestrator schreibt `AGENTS.md` **in diesem Worktree**.
 3. `fast-generic` prüft den Diff, committet und mergt mit `--no-ff`.
 
-Der Orchestrator fasst dabei kein Git an. Für jede andere Datei gilt
-unverändert: Worktree und Branch gehören zur Rolle, die die Datei schreibt.
+Backlog-Änderungen laufen über `backlog` bzw. `scripts/backlog.sh`, die immer
+im Haupt-Checkout arbeiten; das Committen übernimmt `fast-generic` wie bei
+jeder anderen Änderung. Der Orchestrator fasst dabei kein Git an. Für jede
+andere Datei gilt unverändert: Worktree und Branch gehören zur Rolle, die die
+Datei schreibt.
 
 ### Die Rollen
 
 | Rolle | Schreibrecht | Agent |
 | --- | --- | --- |
-| `orchestrator` | `AGENTS.md` | `orchestrator` |
+| `orchestrator` | `AGENTS.md`, `backlog/**` | `orchestrator` |
 | `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `.agents/`, `CLAUDE.md` | `chronicler`, `documenter` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` | `smith` |
 | `prover` | `tests/**` | `prover` |
@@ -131,16 +144,17 @@ Details: [docs/workflow.md](docs/workflow.md) Abschnitt 7.
 
 ### Was der Orchestrator nicht darf
 
-- Eine Datei schreiben, ändern oder löschen — ausgenommen `AGENTS.md`. Für
-  jede andere Datei gilt: auch nicht „nur eine Zeile", „nur zur Korrektur"
-  oder „nur damit der Gate grün wird".
+- Eine Datei schreiben, ändern oder löschen — ausgenommen `AGENTS.md` und
+  `backlog/**`. Für jede andere Datei gilt: auch nicht „nur eine Zeile",
+  „nur zur Korrektur" oder „nur damit der Gate grün wird".
 - Einen Befund selbst beheben. Ein Befund geht als Nachricht an die Lane
   zurück, die die Datei geschrieben hat. Diese Lane hat den Kontext und
   behebt ihn selbst.
 - Eine Einrückung, eine Formatierung oder einen Kommentar selbst korrigieren.
 - Ein Votum, einen Nachweis oder eine Übergabe schreiben oder transkribieren.
-- Den Status eines Tasks setzen. Das tut die Lane, die die Arbeit beendet
-  hat.
+- Einen Backlog-Task so pflegen, dass fachliche Nachweise, Voten oder
+  Abnahmekriterien erfunden werden; belegt werden nur tatsächlich erbrachte
+  Ergebnisse.
 
 ### Warum das keine Empfehlung ist
 
@@ -152,14 +166,16 @@ Deshalb wird sie an drei Stellen erzwungen:
     Commit ab, dessen Pfade außerhalb der Schreibhoheit dieser Rolle liegen.
     Ein Commit ohne gesetzte Rolle wird abgelehnt; der `Role:`-Trailer in der
     Commit-Nachricht dokumentiert die Rolle, ist aber nicht mehr ihre Quelle.
-    Für `ROLE=orchestrator` ist genau eine Datei erlaubt: `AGENTS.md`. Bei
+    Für `ROLE=orchestrator` sind `AGENTS.md` und `backlog/**` erlaubt. Bei
     einem Merge-Commit prüft der Hook stattdessen, dass jeder gestagte Pfad in
     der Schreibhoheit mindestens einer Rolle liegt.
 2. **Test-Gate:** Der Validator prüft, dass kein Commit eine Datei ändert,
     deren Rolle nicht die des Committers ist.
 3. **Host-Berechtigungen:** Der Orchestrator bekommt im Host `deny` auf
-    alle Schreibwerkzeuge außer `edit` und `write` auf `AGENTS.md`, und
-    `deny` auf jede schreibende Shell. Das ist die einzige nicht umgehbare
+    alle Schreibwerkzeuge außer `edit` und `write` auf `AGENTS.md` und dem
+    Schreiben über `backlog` bzw. `scripts/backlog.sh`, und `deny` auf jede
+    schreibende Shell außer den engen Mustern für `backlog *`,
+    `*backlog.sh*` und `git log*`. Das ist die einzige nicht umgehbare
     Schranke und muss in der Umgebung eingerichtet werden, nicht im Projekt.
 
 ### Projekt-Übergabe bei Kontextverlust
@@ -175,10 +191,9 @@ Verbindlich:
 - Die Uebergabe ist eine Datei `backlog/docs/uebergabe.md` im Projekt, kein
   Chat-Text. Sie liegt im Schreibbereich der Rolle `backlog`, weil die
   Dokumentationsrollen keine Sitzungsuebergaben schreiben duerfen.
-- Der Orchestrator schreibt die Uebergabe **nicht selbst** — er darf
-  ausschliesslich `AGENTS.md` schreiben. Er bestimmt den Inhalt und beauftragt
-  die Rolle `backlog` (`fast-generic`) damit, ihn zu schreiben und zu
-  committen.
+- Der Orchestrator schreibt die Uebergabe **nicht selbst**. Er bestimmt den
+  Inhalt und beauftragt die Rolle `backlog` (`fast-generic`) damit, ihn zu
+  schreiben und zu committen.
 - Sie nennt: den Stand je Task, die naechsten Schritte, die offenen
   Entscheidungen, die bekannten Fallen und die Befehle, mit denen der
   Zustand pruefbar ist.
@@ -204,7 +219,7 @@ Lange Nachweise, die nicht in einen Kommentar passen, liegen als Datei unter
 `docs/nachweise/<task-id>.md` und werden aus dem Task verlinkt. Der Verdikt
 selbst steht immer im Task.
 
-Der Orchestrator liest davon nichts. Er fragt den Status ab und routet.
+Der Orchestrator liest und pflegt den Backlog und routet.
 
 ## Rules for This Agent
 
@@ -214,7 +229,7 @@ Der Orchestrator liest davon nichts. Er fragt den Status ab und routet.
   und vor dem Merge** melden — nie erst danach.
 - **Die Spezifikation ist verbindlich.** Fachliche Anforderungen stehen in
   `docs/requirements/`, die Schnittstellenverträge in `docs/specs/`
-  (REST, SOAP/WSDL, MQTT, Datenbank, Ergebnis-Payload). Eine Abweichung von
+  (REST, gRPC/Proto, MQTT, Datenbank, Ergebnis-Payload). Eine Abweichung von
   einem Vertrag braucht einen ADR unter `docs/adr/` und eine Meldung an den
   Menschen — keine stillschweigende Anpassung.
 - **TDD:** Erst ein fehlschlagender Test (RED), dann die minimale
@@ -225,14 +240,25 @@ Der Orchestrator liest davon nichts. Er fragt den Status ab und routet.
 
 ## 1. Goldene Regel: Änderungen nur über Feature-Branch im Worktree
 
-- **Direkte Commits auf `main` sind nicht erlaubt.**
+- **Direkte Commits auf `main` sind nicht erlaubt.** Der lokale
+  pre-commit-Hook `.githooks/hooks/pre-commit/070-prevent-main-commit` lehnt
+  sie ab; Merge-Commits aus `git merge` bleiben erlaubt.
 - Jede Arbeit — auch die kleinste — in einem eigenen **Feature-Branch**.
 - Entwicklung findet in einem **Git-Worktree** statt; der Haupt-Checkout bleibt
   auf `main`. Worktrees liegen unter `worktrees/` (gitignored).
-- **Dieses Repository hat kein Remote.** Ein Pull Request ist damit nicht
-  möglich. Der Weg nach `main` führt ausschließlich über einen lokalen Merge
-  mit `git merge --no-ff` nach grünen Gates. Diese Abweichung von der
-  üblichen PR-Pflicht ist bewusst und wird in jedem Task benannt.
+- **Remote und Pull Request:** Das Repository hat das Remote `origin`
+  (GitHub). Änderungen werden nach grünen Gates über einen Feature-Branch
+  gepusht und per Pull Request nach `main` integriert; der Merge erfolgt auf
+  GitHub. Direkte Pushes auf `main` sind verboten und werden durch die
+  GitHub-Branch-Protection sowie den pre-push-Hook
+  `.githooks/hooks/pre-push/010-prevent-main-push` blockiert.
+- **Sync-Regel:** Der lokale `main` wird regelmäßig mit `origin/main`
+  synchronisiert — spätestens zum Abschluss eines Epics/Meilensteins. Vor dem
+  Start eines neuen Meilensteins sind `git fetch origin` und
+  `git rev-list --left-right --count origin/main...main` Pflicht; die Ausgabe
+  muss `0\t0` liefern. Sonst zuerst synchronisieren: ausstehende Commits über
+  einen Branch und PR nach `origin/main` bringen, PR mergen, danach lokal
+  `git pull --ff-only origin main`. Push ist Teil des normalen Workflows.
 
 ```bash
 git worktree add worktrees/<branch-name> -b <branch-name>
@@ -244,7 +270,8 @@ Branch-Muster ab Projektstart:
 - **Merge-Trailer:** Merge-Commits werden immer mit
   `-m "Role: <rolle>" -m "Task: <id>"` abgeschlossen. Bricht der Hook den
   Merge-Commit ab, wird der Merge mit `git commit` samt Trailern nachgezogen
-  statt erneut zu mergen.
+  statt erneut zu mergen. Bei einem PR-Merge werden Rolle und Task-ID in der
+  Merge-Commit-Nachricht genannt.
 
 Details: [docs/workflow.md](docs/workflow.md).
 
@@ -306,8 +333,7 @@ Details: [docs/security.md](docs/security.md).
 - Qualität und Werkzeuge: [docs/quality.md](docs/quality.md).
 - Aufgabenverwaltung: [docs/task-management.md](docs/task-management.md).
 - Schreibhoheit der Rollen: [docs/workflow.md](docs/workflow.md)
-  Abschnitt 7. Der Orchestrator steht dort mit genau einem Pfad:
-  `AGENTS.md`.
+  Abschnitt 7. Der Orchestrator steht dort mit `AGENTS.md` und `backlog/**`.
 - Ab Projektstart hat jede Änderung einen Task; jeder Branch und Worktree
   gehört genau zu einem Task.
 - Einen Task zuerst anlegen und die vergebene ID ablesen, dann Branch und
@@ -345,7 +371,10 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 - [ ] die Dokumentation (README/AGENTS.md) bei Bedarf aktualisiert ist,
 - [ ] die Gate-Kette Test → Judge → Devil → Review durchlaufen und im Task
       dokumentiert ist,
-- [ ] der Branch lokal mit `git merge --no-ff` in `main` gemerged ist,
+- [ ] der Branch über einen Pull Request nach `main` integriert und der PR
+      gemergt ist,
+- [ ] der lokale `main` mit `origin/main` synchronisiert ist
+      (`git pull --ff-only origin main`, Prüfstand `0\t0`),
 - [ ] der Feature-Branch und der Worktree aufgeräumt sind.
 
 ## 7. Technische Leitplanken
@@ -353,11 +382,11 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 - **Laufzeit:** Node.js auf dem Host, TypeScript mit `strict`. Die
   Versionsannahme steht in `package.json` (`engines`) und wird in
   `docs/adr/` begründet.
-- **Vier Deployables:** Frontend (HTTP, statische WebUI, REST, SOAP-Client,
-  MQTT-Subscriber), Backend (SOAP-Endpoint, Arithmetik, DB-Write,
+- **Vier Deployables:** Frontend (HTTP, statische WebUI, REST, gRPC-Client,
+  MQTT-Subscriber), Backend (gRPC-Endpoint, Arithmetik, DB-Write,
   MQTT-Publish), PostgreSQL, Mosquitto. Die WebUI ist kein eigener Dienst.
 - **Kein synchroner Ergebnisweg:** Das Ergebnis erreicht den Browser
-  ausschließlich über MQTT → Frontend → Polling. Der SOAP-Response trägt nie
+  ausschließlich über MQTT → Frontend → Polling. Die gRPC-Antwort trägt nie
   das Ergebnis.
 - **Betrieb:** Die Applikationsprozesse laufen als Host-Prozesse. PostgreSQL
   und Mosquitto werden über rootless Podman bereitgestellt; die Begründung
