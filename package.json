@@ -17,7 +17,7 @@
     "lint": "eslint src tests --no-error-on-unmatched-pattern",
     "format": "prettier --write \"src\" \"eslint.config.js\" \".prettierrc.json\" \"tsconfig.json\"",
     "format:check": "prettier --check \"src\" \"eslint.config.js\" \".prettierrc.json\" \"tsconfig.json\"",
-    "test": "vitest run --exclude \"worktrees/**\""
+    "test": "vitest run --exclude \"worktrees/**\" --exclude \".opencode/**\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
