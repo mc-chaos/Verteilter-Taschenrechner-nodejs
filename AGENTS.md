@@ -240,14 +240,25 @@ Der Orchestrator liest und pflegt den Backlog und routet.
 
 ## 1. Goldene Regel: Änderungen nur über Feature-Branch im Worktree
 
-- **Direkte Commits auf `main` sind nicht erlaubt.**
+- **Direkte Commits auf `main` sind nicht erlaubt.** Der lokale
+  pre-commit-Hook `.githooks/hooks/pre-commit/070-prevent-main-commit` lehnt
+  sie ab; Merge-Commits aus `git merge` bleiben erlaubt.
 - Jede Arbeit — auch die kleinste — in einem eigenen **Feature-Branch**.
 - Entwicklung findet in einem **Git-Worktree** statt; der Haupt-Checkout bleibt
   auf `main`. Worktrees liegen unter `worktrees/` (gitignored).
-- **Dieses Repository hat kein Remote.** Ein Pull Request ist damit nicht
-  möglich. Der Weg nach `main` führt ausschließlich über einen lokalen Merge
-  mit `git merge --no-ff` nach grünen Gates. Diese Abweichung von der
-  üblichen PR-Pflicht ist bewusst und wird in jedem Task benannt.
+- **Remote und Pull Request:** Das Repository hat das Remote `origin`
+  (GitHub). Änderungen werden nach grünen Gates über einen Feature-Branch
+  gepusht und per Pull Request nach `main` integriert; der Merge erfolgt auf
+  GitHub. Direkte Pushes auf `main` sind verboten und werden durch die
+  GitHub-Branch-Protection sowie den pre-push-Hook
+  `.githooks/hooks/pre-push/010-prevent-main-push` blockiert.
+- **Sync-Regel:** Der lokale `main` wird regelmäßig mit `origin/main`
+  synchronisiert — spätestens zum Abschluss eines Epics/Meilensteins. Vor dem
+  Start eines neuen Meilensteins sind `git fetch origin` und
+  `git rev-list --left-right --count origin/main...main` Pflicht; die Ausgabe
+  muss `0\t0` liefern. Sonst zuerst synchronisieren: ausstehende Commits über
+  einen Branch und PR nach `origin/main` bringen, PR mergen, danach lokal
+  `git pull --ff-only origin main`. Push ist Teil des normalen Workflows.
 
 ```bash
 git worktree add worktrees/<branch-name> -b <branch-name>
@@ -259,7 +270,8 @@ Branch-Muster ab Projektstart:
 - **Merge-Trailer:** Merge-Commits werden immer mit
   `-m "Role: <rolle>" -m "Task: <id>"` abgeschlossen. Bricht der Hook den
   Merge-Commit ab, wird der Merge mit `git commit` samt Trailern nachgezogen
-  statt erneut zu mergen.
+  statt erneut zu mergen. Bei einem PR-Merge werden Rolle und Task-ID in der
+  Merge-Commit-Nachricht genannt.
 
 Details: [docs/workflow.md](docs/workflow.md).
 
@@ -359,7 +371,10 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 - [ ] die Dokumentation (README/AGENTS.md) bei Bedarf aktualisiert ist,
 - [ ] die Gate-Kette Test → Judge → Devil → Review durchlaufen und im Task
       dokumentiert ist,
-- [ ] der Branch lokal mit `git merge --no-ff` in `main` gemerged ist,
+- [ ] der Branch über einen Pull Request nach `main` integriert und der PR
+      gemergt ist,
+- [ ] der lokale `main` mit `origin/main` synchronisiert ist
+      (`git pull --ff-only origin main`, Prüfstand `0\t0`),
 - [ ] der Feature-Branch und der Worktree aufgeräumt sind.
 
 ## 7. Technische Leitplanken
