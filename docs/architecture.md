@@ -13,13 +13,13 @@ bereitgestellt; sie ist kein eigener Dienst.
 | Akteur/Komponente | Verantwortung | Verbindung |
 |---|---|---|
 | Browser | Eingabe, REST-Anfrage, Ergebnis-Polling und Verlauf | REST mit Frontend |
-| Frontend (`src/frontend`) | WebUI, REST, SOAP-Client, SQL-Lesezugriff, MQTT-Abonnement | Backend, PostgreSQL, Mosquitto |
-| Backend (`src/backend`) | SOAP-Endpunkt, Arithmetik, SQL-Schreiben, MQTT-Publikation | PostgreSQL, Mosquitto |
+| Frontend (`src/frontend`) | WebUI, REST, gRPC-Client, SQL-Lesezugriff, MQTT-Abonnement | Backend, PostgreSQL, Mosquitto |
+| Backend (`src/backend`) | gRPC-Endpunkt, Arithmetik, SQL-Schreiben, MQTT-Publikation | PostgreSQL, Mosquitto |
 | PostgreSQL | Dauerhafte Berechnungshistorie | Unix-Socket |
 | Mosquitto | MQTT-Nachrichtenvermittlung | MQTT auf `127.0.0.1:1883` |
 
 ```text
-Browser ──REST──> Frontend ──SOAP──> Backend
+Browser ──REST──> Frontend ──gRPC──> Backend
                      │                 ├──SQL──> PostgreSQL
                      │                 └──MQTT─> Mosquitto
                      ├──── SQL ────────────────> PostgreSQL
@@ -27,7 +27,7 @@ Browser ──REST──> Frontend ──SOAP──> Backend
 ```
 
 Das aktuelle Ergebnis erreicht den Browser nur über MQTT → Frontend →
-REST-Polling. Der SOAP-Response trägt nur eine Annahmebestätigung. Das Frontend
+REST-Polling. Die gRPC-Antwort trägt nur eine Annahmebestätigung. Das Frontend
 liest den Verlauf direkt aus PostgreSQL.
 
 Die WebUI-Assets liegen unter `src/frontend/public`. Der produktive
@@ -47,7 +47,7 @@ siehe [result.schema.json](specs/result.schema.json).
 | Schnittstelle | Vertrag |
 |---|---|
 | Browser ↔ Frontend | [REST](specs/rest.yaml) |
-| Frontend → Backend | WSDL |
+| Frontend → Backend | [gRPC/Protocol Buffers](specs/calculator.proto) |
 | Backend → Mosquitto → Frontend | [MQTT](specs/mqtt.md) |
 | Backend schreibt, Frontend liest | [Datenbank](specs/database.md) |
 
@@ -61,19 +61,19 @@ liegen unter `scripts/`.
 PostgreSQL bleibt über Unix-Socket mit Trust-Authentifizierung ohne Passwort
 angebunden. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
 gebunden. Der Frontend-Dienst verwendet HTTPS auf Port 8150; der
-SOAP-Endpoint lauscht auf Port 8081 unter `/soap/calculator`. Die
+gRPC-Dienst lauscht auf Port 8151. Die
 Containerisierung der Infrastrukturdienste verändert keine
 Schnittstellenverträge.
 
 Der Laufzeit-Supervisor in `scripts/run.sh` startet PostgreSQL und Mosquitto
 sowie die beiden `index.ts`-Einstiegspunkte. Bei direkter Ausführung rufen
-diese ihre Bootstrap-Module auf: Das Backend startet SOAP auf Port 8081 unter
-`/soap/calculator`; das Frontend startet REST und die WebUI über HTTPS auf
-Port 8150.
+diese ihre Bootstrap-Module auf: Das Backend startet gRPC auf Port 8151;
+das Frontend startet REST und die WebUI über HTTPS auf Port 8150.
 PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung angesprochen.
-Der MQTT-Broker und die ausgehende SOAP-Verbindung sind auf Loopback begrenzt.
-Die Bootstraps lesen `BACKEND_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,
-`PGUSER`, `PGDATABASE`, `MQTT_URL` und frontendseitig `BACKEND_SOAP_URL`.
+Der MQTT-Broker und die ausgehende gRPC-Verbindung sind auf Loopback begrenzt.
+Die Bootstraps lesen `BACKEND_GRPC_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,
+`PGUSER`, `PGDATABASE`, `MQTT_URL` und frontendseitig
+`BACKEND_GRPC_ADDRESS`.
 Die Konfigurationsprüfungen und Tests gegen den echten Stack sind im
 [TASK-7-Nachweis](nachweise/TASK-7.md) dokumentiert.
 

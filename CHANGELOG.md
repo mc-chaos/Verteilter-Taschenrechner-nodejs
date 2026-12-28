@@ -7,6 +7,11 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-58:** Fehlende Dokumentationsseiten und Backlog-Vorlagen aus
+  `_tpl_Project` übernommen und an den bestätigten Node.js-/TypeScript-Stack,
+  die Projektverträge und den vorhandenen Workflow angepasst; Architektur- und
+  Sicherheitsübersicht auf die bestätigten gRPC- und Auth-Entscheidungen
+  abgeglichen.
 - **TASK-57:** Lokaler pre-commit-Schutz für `main` samt bats-Test ergänzt.
 - **TASK-49:** Robot-Framework-Auth-Suite unter `tests/robot/` mit lokalem
   Runner `scripts/run-robot.sh` ergänzt.

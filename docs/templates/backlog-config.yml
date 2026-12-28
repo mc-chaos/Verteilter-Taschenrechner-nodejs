@@ -1,0 +1,6 @@
+# Beispiel für Statuswerte eines Backlogs.
+# Nicht ungeprüft übernehmen: Die tatsächlich unterstützten Statuswerte
+# richten sich nach der installierten backlog.md-Version und der
+# Projektkonfiguration.
+default_status: "To Do"
+statuses: ["To Do", "In Progress", "Blocked", "In Review", "Done", "Cancelled"]

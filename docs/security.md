@@ -15,7 +15,7 @@
 
 ## Netzwerk und Betrieb
 
-- Mosquitto stellt MQTT unter `127.0.0.1:1883` bereit.
+- Mosquitto stellt MQTT auf dem IPv4-Loopback an Port 1883 bereit.
 - PostgreSQL und Mosquitto laufen rootless in Podman; die Anwendungen sind
   Host-Prozesse.
 - Zugangsdaten dürfen nicht als Kommandozeilenargumente übergeben werden.
@@ -24,10 +24,14 @@
 
 ## Daten und Protokollierung
 
-Die Anwendung ist für eine einzelne anonyme Person spezifiziert. Sie speichert
-keine Nutzerkonten, Sitzungen oder IP-Adressen. Prozessausgaben gehen nach
-stdout; persistente Audit-Logs sind nicht vorgesehen. Keine vertraulichen
-Werte in Logs oder Testausgaben aufnehmen.
+Die Authentifizierung ist verpflichtend; `AUTH_MODE=session` ist der
+vorgesehene Default. Ein ausdrücklich gesetzter Off-Modus bleibt für
+Entwicklung und Tests verfügbar. Nutzerkonten und Sitzungen werden gespeichert;
+Berechnungen sind im Session-Modus einem Nutzer zugeordnet. IP-Adressen werden
+nicht gespeichert, und persistente Audit-Logs sind nicht vorgesehen.
+Prozessausgaben gehen nach stdout. Keine vertraulichen Werte in Logs oder
+Testausgaben aufnehmen. Details stehen in [auth.md](auth.md) und den
+zugehörigen ADRs.
 
 ## Skills und lokale Agentenkonfiguration
 
