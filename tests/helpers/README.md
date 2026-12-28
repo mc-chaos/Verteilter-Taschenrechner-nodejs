@@ -12,9 +12,12 @@ waehrend die Tests zur Laufzeit rot sind (RED), solange die Module fehlen.
 - `tests/contract/` — Vertragstests gegen `docs/specs/` (REST, gRPC, MQTT,
   result.schema.json, DB). Infrastruktur wird kontrolliert ersetzt
   (docs/testing.md); der echte Stack folgt in TASK-65.5.1.
-- `tests/helpers/` — Typen, Fixtures, Harness, schema-getriebener Validierer.
-- `tests/unit/`, `tests/hooks/`, `tests/scripts/` — bestehende Prozess- und
-  Hook-Tests; Unit-Tests der Arithmetik folgen in TASK-65.2.1.
+- `tests/unit/` — Unit-Tests der Arithmetik (FR-01..FR-05) und der
+  Eingabevalidierung (FR-02/FR-03, requestId), getrieben ueber die
+  Dienstschnittstelle `calculate` (TASK-65.2.1).
+- `tests/helpers/` — Typen, Fixtures, Harness, schema-getriebener Validierer;
+  `backend.ts` (Dienst-Harness/Request-Builder) und `grpc.ts` (gRPC-Client).
+- `tests/hooks/`, `tests/scripts/` — bestehende Prozess- und Hook-Tests.
 
 Ausfuehrung: `npm test` (Vitest, entdeckt `tests/**/*.test.ts` automatisch).
 Keine Vitest-Globals: jede Testdatei importiert `describe/it/expect` explizit
@@ -36,7 +39,28 @@ zur Projektwurzel:
 
 `BackendDeps` injiziert `insertCalculation`, `publishResult` und `now()`
 (Zeitquelle, deterministisch). Der Dienst berechnet das Ergebnis selbst
-(FR-01..FR-05) und baut Datensatz und Payload mit identischem Zeitstempel.
+(FR-01..FR-05) und baut Datensatz und Payload mit identischem Zeitstempel
+(`now()` wird genau einmal je Berechnung aufgerufen).
+
+Festlegungen aus TASK-65.2.1 (bindend fuer smith):
+
+- **Validierung im Dienst:** Ungueltige Operanden (0, negativ, >9999,
+  nicht-ganzzahlig/nichtnumerisch, fehlend), unbekannte/fehlende Operatoren und
+  `request_id`, die keine UUID v4 in Kleinbuchstaben ist, werden abgelehnt,
+  bevor ein Insert oder Publish geschieht (FR-02/FR-03, AC-3, NFR-07).
+  Arithmetik und Validierung werden ueber `calculate` geprueft
+  (`tests/unit/arithmetic.test.ts`, `tests/unit/validation.test.ts`); separate
+  Module `arithmetic.ts`/`validation.ts` sind nicht verlangt.
+- **Division durch 0** ist ungueltige Eingabe (0 ist kein Operand, FR-02),
+  kein Sonderfall der Arithmetik: Reject ohne Insert/Publish.
+- **gRPC-Bind (NFR-06):** `startGrpcServer` bindet ausschliesslich an
+  `127.0.0.1` (`tests/contract/grpc-backend.test.ts` prueft Loopback-Erreich-
+  barkeit und dass `127.0.0.2` abgewiesen wird). Dienstfehler werden als
+  gRPC-Status != OK gemeldet; die konkrete Code-Abbildung ist an den Council
+  delegiert (ADR-015), gepinnt ist nur "nicht OK".
+- **Tabellenname PROVISIONAL (Paladin D2):** `database-write.test.ts` pinnt die
+  FIXED-Form `INSERT INTO <tabelle> ... RETURNING seq`, nicht den konkreten
+  Namen `calculation` (database.md §2, ADR-Entscheidung).
 
 ### Frontend (TASK-65.3.2)
 

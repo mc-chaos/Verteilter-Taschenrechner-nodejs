@@ -53,7 +53,10 @@ describe("DB-Write I-3 (database.md, RED)", function () {
       seq: 42,
     });
     expect(queries).toHaveLength(1);
-    expect(queries[0].text).toMatch(/insert\s+into\s+calculation/i);
+    // Tabellenname ist PROVISIONAL (database.md §2, ADR-Entscheidung; Paladin
+    // D2). Gepinnt wird die FIXED-Form "INSERT INTO <tabelle> ... RETURNING
+    // seq", nicht der konkrete Name — ein ADR darf ihn ersetzen.
+    expect(queries[0].text).toMatch(/insert\s+into\s+[a-z_][a-z0-9_.]*/i);
     expect(queries[0].text).toMatch(/returning\s+seq/i);
   });
 

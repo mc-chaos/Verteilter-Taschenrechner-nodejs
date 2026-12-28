@@ -109,6 +109,12 @@ export interface GrpcServerHandle {
 }
 
 export interface GrpcServerModule {
+  /**
+   * Bindet ausschliesslich an 127.0.0.1 (NFR-06, localhost-only); Port 0 =
+   * ephemeral. Ein Dienstfehler (Validierung, Insert-Fehler inkl. 23505)
+   * wird als gRPC-Status != OK gemeldet; die konkrete Code-Abbildung ist an
+   * den Council delegiert (ADR-015). Publish-Fehler bleiben nicht fatal (AC-8).
+   */
   startGrpcServer(
     service: CalculatorService,
     port: number
