@@ -5,18 +5,18 @@ status: Done
 assignee:
   - smith
 created_date: '2026-12-28T19:59:36Z'
-updated_date: '2026-12-28T22:13:24Z'
+updated_date: '2026-12-28T22:15:55Z'
 field_updated_at:
   status: '2026-12-28T22:13:24.468Z'
-  content: '2026-12-28T22:13:24.468Z'
+  content: '2026-12-28T22:15:55.538Z'
 labels: []
 milestone: m-3
 dependencies: []
 references:
   - docs/architecture.md
   - docs/specs/tools.md
-  - docs/adr/ADR-003-zentrale-tests.md
   - docs/testing.md
+  - docs/adr/ADR-003-centralized-tests.md
 parent_task_id: TASK-65
 type: task
 ordinal: 76000

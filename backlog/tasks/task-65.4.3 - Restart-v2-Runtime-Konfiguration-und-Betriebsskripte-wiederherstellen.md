@@ -5,6 +5,9 @@ status: To Do
 assignee:
   - warden
 created_date: '2026-12-28T20:00:33Z'
+updated_date: '2026-12-28T22:15:32Z'
+field_updated_at:
+  content: '2026-12-28T22:15:32.609Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -15,8 +18,8 @@ references:
   - docs/specs/database.md
   - docs/specs/mqtt.md
   - docs/security.md
-  - docs/adr/ADR-002-podman-rootless.md
   - docs/auth.md
+  - docs/adr/ADR-002-rootless-infrastructure.md
 parent_task_id: TASK-65.4
 type: task
 ordinal: 88000

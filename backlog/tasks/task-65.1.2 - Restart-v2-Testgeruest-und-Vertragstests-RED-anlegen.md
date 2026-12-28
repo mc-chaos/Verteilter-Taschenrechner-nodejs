@@ -5,10 +5,10 @@ status: Done
 assignee:
   - prover
 created_date: '2026-12-28T19:59:44Z'
-updated_date: '2026-12-28T22:13:24Z'
+updated_date: '2026-12-28T22:15:58Z'
 field_updated_at:
   status: '2026-12-28T22:13:24.355Z'
-  content: '2026-12-28T22:13:24.355Z'
+  content: '2026-12-28T22:15:58.034Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -19,8 +19,8 @@ references:
   - docs/specs/mqtt.md
   - docs/specs/result.schema.json
   - docs/specs/database.md
-  - docs/adr/ADR-003-zentrale-tests.md
   - docs/testing.md
+  - docs/adr/ADR-003-centralized-tests.md
 parent_task_id: TASK-65.1
 type: task
 ordinal: 78000
