@@ -7,6 +7,13 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-65.2.2:** Backend nach Spezifikation implementiert: gRPC-Server für
+  `Calculator/Calculate` nur auf `127.0.0.1`, Arithmetik und Validierung
+  (FR-01..FR-08), Datenbank-Insert mit `RETURNING seq` und MQTT-Publikation
+  (QoS 1, `retain=false`). Die gRPC-Antwort enthält nur `status=accepted`;
+  Publish-Fehler werden protokolliert und bleiben nicht fatal. Die
+  Root-Dev-Dependencies `@grpc/grpc-js`, `@grpc/proto-loader` und `protobufjs`
+  ergänzt; 75/75 Backend-Tests in sieben Dateien grün.
 - **TASK-62:** Template-Schutzregeln (`external_directory`-Allow sowie
   `edit`-/`write`-/`apply_patch`-Deny für
   `~/opencode/opencode-slim-test/_tpl_Project/*`) bei den Bestandsagenten

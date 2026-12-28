@@ -2,10 +2,10 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **architecture.md**
 
-> **Zielarchitektur, kein aktueller Laufzeitstand:** Die Anwendungsimplementierung
-> wurde mit Restart v2 (Epic TASK-64) abgebaut. Die folgende Architektur bleibt
-> durch Anforderungen, Verträge und ADRs als Ziel gültig. Der Neuaufbau folgt
-> in TASK-65.
+> **Zielarchitektur, kein vollständiger Laufzeitstand:** Die frühere
+> Anwendungsimplementierung wurde mit Restart v2 (Epic TASK-64) abgebaut. Im
+> Neuaufbau TASK-65 ist das Backend implementiert; Frontend/WebUI,
+> Authentifizierung und vollständige Laufzeitverdrahtung folgen noch.
 
 ## Überblick
 
@@ -19,7 +19,7 @@ bereitgestellt; sie ist kein eigener Dienst.
 |---|---|---|
 | Browser | Eingabe, REST-Anfrage, Ergebnis-Polling und Verlauf | REST mit Frontend |
 | Frontend | Vorgesehene WebUI, REST, gRPC-Client, SQL-Lesezugriff, MQTT-Abonnement | Backend, PostgreSQL, Mosquitto |
-| Backend | Vorgesehener gRPC-Endpunkt, Arithmetik, SQL-Schreiben, MQTT-Publikation | PostgreSQL, Mosquitto |
+| Backend | Implementierter gRPC-Endpunkt, Arithmetik, SQL-Schreiben, MQTT-Publikation | PostgreSQL, Mosquitto |
 | PostgreSQL | Dauerhafte Berechnungshistorie | Unix-Socket |
 | Mosquitto | MQTT-Nachrichtenvermittlung | MQTT auf `127.0.0.1:1883` |
 
@@ -31,7 +31,7 @@ Browser ──REST──> Frontend ──gRPC──> Backend
                      └<── MQTT-Ergebnis ────────┘
 ```
 
-Das aktuelle Ergebnis erreicht den Browser nur über MQTT → Frontend →
+Im Zielsystem erreicht das Ergebnis den Browser nur über MQTT → Frontend →
 REST-Polling. Die gRPC-Antwort trägt nur eine Annahmebestätigung. Das Frontend
 liest den Verlauf direkt aus PostgreSQL.
 
@@ -56,13 +56,14 @@ siehe [result.schema.json](specs/result.schema.json).
 ## Betrieb
 
 Die Zielarchitektur sieht Frontend und Backend als Node.js-Prozesse auf dem
-Host sowie PostgreSQL und Mosquitto als rootless Podman-Container vor. Die
-zugehörige bisherige Laufzeitkonfiguration und -verdrahtung wurde entfernt.
+Host sowie PostgreSQL und Mosquitto als rootless Podman-Container vor. Das
+Backend ist implementiert; die Laufzeitkonfiguration und -verdrahtung wurde
+noch nicht wiederhergestellt.
 
 Die Zielentscheidungen sehen PostgreSQL über Unix-Socket/Trust, Mosquitto auf
 IPv4-Loopback, HTTPS auf Port 8150 und gRPC auf Port 8151 vor. Sie ändern die
 Schnittstellenverträge nicht. Es gibt im Restart-v2-Stand keinen Supervisor,
-keine Anwendungs-Bootstraps und keinen echten App-Stack. Der
+keine Anwendungs-Bootstraps und keinen vollständigen App-Stack. Der
 [TASK-7-Nachweis](nachweise/TASK-7.md) dokumentiert ausschließlich einen
 früheren Implementierungsstand.
 

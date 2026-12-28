@@ -7,11 +7,11 @@ ADRs halten Architekturentscheidungen mit Kontext, Begründung, Konsequenzen
 und verworfenen Alternativen fest. Ein neuer ADR erhält die nächste freie
 fortlaufende Nummer und wird im Index ergänzt.
 
-**Restart v2:** Die Implementierung wurde in TASK-64 abgebaut. Die
-Akzeptanz eines ADR bedeutet weiterhin, dass seine Entscheidung zum
-vorgesehenen Zielstand gehört; sie ist kein Beleg dafür, dass die beschriebene
-Komponente oder Laufzeitkonfiguration aktuell vorhanden ist. Anforderungen,
-Verträge und ADRs bleiben die Grundlage für TASK-65.
+**Restart v2:** Die frühere Implementierung wurde in TASK-64 abgebaut; im
+Neuaufbau TASK-65 ist das Backend wieder implementiert. Die Akzeptanz eines
+ADR bedeutet weiterhin, dass seine Entscheidung zum vorgesehenen Zielstand
+gehört; sie ist kein Beleg dafür, dass eine Komponente oder Laufzeitkonfiguration
+vollständig vorhanden ist. Anforderungen, Verträge und ADRs bleiben gültig.
 
 ## Format
 

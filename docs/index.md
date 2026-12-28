@@ -5,11 +5,10 @@
 Dieser Index führt in die Projektdokumentation und verlinkt alle vorhandenen
 thematischen Dokumente.
 
-**Restart v2:** Die Anwendungsimplementierung wurde in Epic TASK-64 abgebaut.
-Anforderungen, Schnittstellenverträge und ADRs bleiben gültig; den
-Implementierungsneuaufbau beschreibt TASK-65. Architekturdokumente und
-frühere Nachweise sind, sofern nicht anders angegeben, Ziel- oder
-Vor-Restart-Stände und kein Beleg für eine aktuelle Laufzeitanwendung.
+**Restart v2:** Die frühere Anwendungsimplementierung wurde in Epic TASK-64
+abgebaut. Im Neuaufbau TASK-65 ist das Backend implementiert; Frontend/WebUI,
+Authentifizierung und ein vollständiger Laufzeitstart folgen noch.
+Anforderungen, Schnittstellenverträge und ADRs bleiben gültig.
 
 ## Projekt und Anforderungen
 

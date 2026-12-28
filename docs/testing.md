@@ -5,17 +5,19 @@
 ## Status nach Restart v2
 
 Die früheren Anwendungs-, Vertrags-, Stack- und Robot-Tests wurden zusammen
-mit der Implementierung in TASK-64 abgebaut. Die derzeit vorhandenen Tests
-prüfen Projektprozesse und Hooks. Die beschriebenen fachlichen Testebenen
-bleiben die vorgesehene Strategie für den Neuaufbau in TASK-65; frühere
-Testnamen und Ergebnisse sind historische Nachweise und keine ausführbaren
-aktuellen Tests.
+mit der Implementierung in TASK-64 abgebaut. Im Neuaufbau TASK-65 sind
+Backend-Unit- und Vertragstests sowie Frontend-Vertrags- und WebUI-Tests sind
+wieder vorhanden; Prozess- und Hook-Tests bleiben ebenfalls enthalten. Die
+Frontend-abhängigen Tests bleiben bis TASK-65.3.2 rot. Zehn Auth-Fälle sind bis
+TASK-65.4.2 als `it.todo` markiert. Der vollständige Stack- und Abnahmetest
+folgt in TASK-65.5.1. Frühere Testnamen und Ergebnisse sind historische
+Nachweise.
 
 ## Testumfang
 
-Der künftige Anwendungstestbestand soll die fachlichen Anforderungen und die
-Verträge in `docs/requirements/` und `docs/specs/` prüfen. Die vorgesehenen
-Ebenen für das verteilte System sind:
+Der Anwendungstestbestand prüft die fachlichen Anforderungen und Verträge in
+`docs/requirements/` und `docs/specs/`. Backend-Unit- und Vertragstests sind
+vorhanden; die vollständigen Testebenen für das verteilte System sind:
 
 - **Unit:** Arithmetik und Eingabevalidierung.
 - **Integration:** REST-, gRPC-, Datenbank- und MQTT-Verträge.
@@ -36,6 +38,7 @@ projektweiten Qualitätsbefehle sind:
 
 ```bash
 npm test
+npm run build
 npm run lint
 npm run typecheck
 npm run format:check
@@ -57,15 +60,15 @@ npm run format:check
 - **Installation:** Systemweite Installationen sind nicht erforderlich.
 
 Die verbindliche Regel zur Testablage steht in
-[ADR-003](adr/ADR-003-centralized-tests.md). Im aktuellen Stand gibt es keine
-Anwendungsquellverzeichnisse oder co-located App-Tests.
+[ADR-003](adr/ADR-003-centralized-tests.md). Anwendungstests liegen unter
+`tests/`; die Workspaces liegen unter `src/frontend` und `src/backend`.
 
 ## Vertrags- und Abnahmetests
 
-Vertragstests und Abnahmetests gegen eine wiederhergestellte Anwendung sind
-für den Neuaufbau erforderlich. Die früheren Ausführungsbefehle und
-Testdateien wurden entfernt. Der [TASK-7-Nachweis](nachweise/TASK-7.md)
-beschreibt einen historischen Testlauf.
+Backend- und Frontend-Vertragstests sind vorhanden; die Frontend-abhängigen
+Tests warten noch auf die Frontend-Implementierung. Abnahmetests gegen den
+vollständigen Stack folgen im weiteren Neuaufbau. Der
+[TASK-7-Nachweis](nachweise/TASK-7.md) beschreibt einen historischen Testlauf.
 
 ## Robot Framework
 
@@ -84,10 +87,11 @@ Es ist keine Coverage-Mindestschwelle durch die fachliche Quelle festgelegt.
 Eine Schwelle wird erst verbindlich, wenn sie in einer bestätigten
 Projektentscheidung und der Testkonfiguration eingetragen wurde.
 
-Die frühere WebUI-Testentscheidung ist in
-[ADR-010](adr/ADR-010-webui-test-environment.md) dokumentiert. Das dort
-beschriebene Test-Harness ist entfernt; ADR-010 ist kein Nachweis eines
-aktuellen WebUI-Tests.
+Die WebUI-Tests liegen unter `tests/webui/`; REST-Vertragstests für die
+WebUI-Routen liegen unter `tests/contract/rest-webui.test.ts`. Sie nutzen das
+in [ADR-010](adr/ADR-010-webui-test-environment.md) beschriebene Node-VM- und
+DOM-Double-Verfahren. Diese Tests sind vorhanden, die Frontend-Implementierung
+ist jedoch noch offen.
 
 ## Test-Gate
 

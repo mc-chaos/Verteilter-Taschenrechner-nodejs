@@ -2,11 +2,10 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **SPECS.md**
 
-> Die Anforderungen und Schnittstellenverträge bleiben gültig. Die zugehörige
-> Anwendungsimplementierung und deren Laufzeitkonfiguration wurden im
-> Restart v2 (TASK-64) abgebaut; ein Neuaufbau folgt in TASK-65. Angaben in
-> diesem Dokument zu Workspaces, Migrationen und Betrieb sind Zielentscheidungen,
-> keine Beschreibung vorhandener App-Artefakte.
+> Die Anforderungen und Schnittstellenverträge bleiben gültig. Die frühere
+> Anwendungsimplementierung und Laufzeitkonfiguration wurden im Restart v2
+> (TASK-64) abgebaut. Im Neuaufbau TASK-65 ist das Backend wieder implementiert;
+> Frontend und Laufzeitkonfiguration folgen noch.
 
 ## Zweck und Geltungsbereich
 
@@ -14,8 +13,8 @@ Diese Spezifikation bündelt fachliches Verhalten, Schnittstellen und
 Akzeptanzkriterien für das lokale Taschenrechner-System.
 
 - **Version:** 1.1
-- **Status:** Anforderungen und Verträge bleiben gültig; App-Implementierung
-  abgebaut, Neuaufbau in TASK-65 vorgesehen
+- **Status:** Anforderungen und Verträge bleiben gültig; Backend im Neuaufbau
+  TASK-65 implementiert, Frontend und vollständiger Startpfad offen
 - **Geltungsbereich:** Frontend, Backend, PostgreSQL, Mosquitto und deren
   Schnittstellen
 
@@ -45,10 +44,11 @@ gRPC ist dagegen ein Vertragswechsel und in
   `v24.23.0` wurde zusätzlich getestet; siehe
   [ADR-001](adr/ADR-001-node22-host.md).
 - Projektwerkzeuge ESLint, Prettier und Vitest werden projektlokal verwendet.
-- Früher vorgesehene App-Workspaces, Laufzeitkonfiguration und App-Tests sind
-  im Restart-v2-Stand entfernt.
-- Verbliebene npm-Prüfungen: `npm test`, `npm run lint`, `npm run typecheck`
-  und `npm run format:check`.
+- Die App-Workspaces und Backend-Tests sind wieder vorhanden; Frontend,
+  Laufzeitkonfiguration und vollständiger Stacktest stehen noch aus.
+- Projektprüfungen: `npm test`, `npm run build`, `npm run lint`,
+  `npm run typecheck` und `npm run format:check`. Frontend-abhängige Tests
+  bleiben bis TASK-65.3.2 rot.
 - Zielarchitektur: Anwendungsprozesse auf dem Host; PostgreSQL und Mosquitto
   in rootless Podman-Containern.
 - PostgreSQL-Vertrag: Unix-Socket, Trust-Authentifizierung, kein Passwort.
