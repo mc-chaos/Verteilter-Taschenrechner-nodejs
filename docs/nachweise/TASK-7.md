@@ -1,5 +1,10 @@
 # TASK-7 — Vertrags- und Abnahmetests (AC-1 bis AC-8)
 
+> Historischer Laufnachweis aus dem früheren Implementierungsstand. Die
+> referenzierten App-Tests, Startskripte und Anwendungsdateien wurden mit
+> Restart v2 abgebaut. Befehle und Ergebnisse unten sind nicht als aktueller
+> reproduzierbarer Testlauf zu verstehen.
+
 Branch `M1/task-7-vertrags-und-abnahmetests`, HEAD `452f83e`. Drei Commits
 gegenüber `8bd0044`:
 

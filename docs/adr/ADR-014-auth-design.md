@@ -1,5 +1,11 @@
 # ADR-014 - Authentifizierungs-Design (Milestone M02)
 
+> **Historischer Design- und Implementierungsstand.** Die nachfolgende
+> Komponenten-/Dateiliste und die offenen Umsetzungsfragen beziehen sich auf
+> den Stand vor Restart v2. Die dort aufgeführten App-Dateien wurden entfernt;
+> diese ADR belegt weder ihre Existenz noch aktuell laufendes Verhalten. Die
+> Auth-Anforderungen und Verträge bleiben für TASK-65 gültig.
+
 ## Task-ID
 
 `TASK-37`

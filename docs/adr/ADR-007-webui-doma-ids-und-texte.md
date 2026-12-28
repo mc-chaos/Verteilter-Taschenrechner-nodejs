@@ -1,5 +1,9 @@
 # ADR-007: WebUI-DOM-IDs und Texte
 
+> Diese ADR dokumentiert weiterhin die vereinbarten UI-Details. Die damalige
+> WebUI-Implementierung wurde mit Restart v2 entfernt; die Details sind
+> Zielvorgaben für den Neuaufbau in TASK-65 und kein Nachweis einer aktuellen UI.
+
 ## Datum und Autor
 
 - **Datum:** 2026-12-10

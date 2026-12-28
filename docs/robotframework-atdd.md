@@ -3,24 +3,23 @@
 [README](../README.md) → [docs/index.md](index.md) →
 **robotframework-atdd.md**
 
-Das Projekt verwendet Robot Framework für eine Authentifizierungs-Suite gegen
-den echten Stack. Die Suite liegt unter `tests/robot/`; Details zu
-Voraussetzungen, Zugangsdaten und Ausführung stehen in
-[testing.md](testing.md#robot-auth-suite). Diese Datei beschreibt das
-ATDD-Vorgehen, nicht einen zusätzlichen Demo-Stack.
+> **Historisch:** Die frühere Robot-Framework-Suite und ihr Runner wurden mit
+> Restart v2 abgebaut. Diese Seite beschreibt den damaligen ATDD-Ansatz, keine
+> aktuell ausführbare Suite. Eine künftige Testsuite wird im Rahmen von
+> TASK-65 anhand der gültigen Anforderungen festgelegt.
 
 ## Vorgehen
 
 1. Akzeptanzkriterium aus den Anforderungen oder dem Task bestimmen.
-2. Ein lesbares Akzeptanzszenario unter `tests/robot/` formulieren.
+2. Ein lesbares Akzeptanzszenario in der künftigen Teststruktur formulieren.
 3. Das Szenario vor der Umsetzung ausführen und den tatsächlichen Befund dokumentieren.
 4. Die kleinstmögliche Änderung vornehmen, bis das Szenario das erwartete Verhalten prüft.
 5. Relevante Tests und Projekt-Gates erneut ausführen.
 
-Bestehende Tests prüfen Auth-Flüsse gegen den lokalen Stack. Neue Szenarien
-müssen sich an bestätigte Anforderungen und vorhandene Suite-Struktur halten;
-zusätzliche Bibliotheken oder Laufzeitabhängigkeiten werden nicht durch diese
-Anleitung vorausgesetzt.
+Frühere Szenarien prüften Auth-Flüsse gegen den lokalen Stack. Neue Szenarien
+müssen sich an bestätigte Anforderungen halten; zusätzliche Bibliotheken oder
+Laufzeitabhängigkeiten werden durch diese historische Anleitung nicht
+vorausgesetzt.
 
 ## Nachweis
 

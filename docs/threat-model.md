@@ -9,13 +9,18 @@ Architektur und den Betrieb sind [PROJECT.md](PROJECT.md),
 [architecture.md](architecture.md), die Verträge unter `specs/` und die
 [Sicherheitsregeln](security.md).
 
+**Restart v2:** Die Anwendungsimplementierung wurde abgebaut. Die Komponenten
+und Datenflüsse in diesem Arbeitsgerüst beziehen sich auf die spezifizierte
+Zielarchitektur und müssen bei TASK-65 gegen den neu aufgebauten Stand geprüft
+werden.
+
 ## Systemgrenze und Assets
 
-Zu analysierende Komponenten und Datenflüsse werden aus der aktuellen
-Projektübersicht übernommen. Zu den belegten Komponenten gehören Browser,
-Frontend, Backend, PostgreSQL und Mosquitto. Die Anwendungen laufen als
+Zu analysierende Komponenten und Datenflüsse werden aus der Zielarchitektur in
+der Projektübersicht übernommen. Die Zielkomponenten sind Browser, Frontend,
+Backend, PostgreSQL und Mosquitto. Die vorgesehenen Anwendungen laufen als
 Host-Prozesse; PostgreSQL und Mosquitto werden rootless mit Podman betrieben.
-Das Frontend stellt die WebUI über HTTPS auf Port 8150 bereit.
+Das Frontend soll die WebUI über HTTPS auf Port 8150 bereitstellen.
 
 | Asset                             | Verarbeitung/Ort                 | Schutzbedarf und Begründung        |
 | --------------------------------- | -------------------------------- | ---------------------------------- |

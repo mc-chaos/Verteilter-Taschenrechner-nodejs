@@ -13,6 +13,11 @@ Everything marked **PROVISIONAL** below is a proposal a project ADR may change;
 everything marked **FIXED** is prescribed or derived from prescriptions and
 must not change without a documented contract decision.
 
+**Restart v2 status:** The database and application implementation artifacts
+were removed in TASK-64. This contract remains valid as a target; paths and
+implementation references below do not assert that a migration or running
+database is currently present.
+
 ## 1. Logical record — one row per computed calculation (FIXED)
 
 Per FR-07, every accepted calculation persists exactly these data:
@@ -67,9 +72,10 @@ This document deliberately contains no migration.
 ### 2.1 Auth extension (TASK-26, ADR-012)
 
 Multi-user authentication is required by
-[ADR-017](../adr/ADR-017-auth-verpflichtend.md). It is applied by
-`config/migrations/V002__auth.sql` when `AUTH_MODE=session`; with explicitly
-selected `AUTH_MODE=off`, tables and behaviour are unchanged.
+[ADR-017](../adr/ADR-017-auth-verpflichtend.md). In the pre-Restart
+implementation it was applied by `config/migrations/V002__auth.sql` when
+`AUTH_MODE=session`; that migration file was removed. With explicitly selected
+`AUTH_MODE=off`, the target contract's tables and behaviour are unchanged.
 
 | Table / column | Type | Constraints |
 |---|---|---|
@@ -203,8 +209,9 @@ and ignores `requestId` for display.
 - Both services connect over a **Unix socket inside the project directory**
   with `peer`/`trust` authentication. **No passwords** — none in `argv`, in
   `/proc/<pid>/environ`, or in any file (REQUIREMENTS chapter "Schnittstellenvertraege").
-- Migrations are maintained under `config/` and applied by project
-  operations. The exact migration command is not part of this contract.
+- The target system uses migrations applied by project operations. Their
+  location and exact command are not part of this contract; no migration
+  artifact currently exists in the repository.
 - TCP port proposal `55432` (§8.2) is provisional and reserved for the ADR;
   the contract path is the Unix socket. Any TCP listener binds 127.0.0.1 only
   (NFR-06).

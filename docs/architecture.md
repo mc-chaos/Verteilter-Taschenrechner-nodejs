@@ -2,6 +2,11 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **architecture.md**
 
+> **Zielarchitektur, kein aktueller Laufzeitstand:** Die Anwendungsimplementierung
+> wurde mit Restart v2 (Epic TASK-64) abgebaut. Die folgende Architektur bleibt
+> durch Anforderungen, Verträge und ADRs als Ziel gültig. Der Neuaufbau folgt
+> in TASK-65.
+
 ## Überblick
 
 Das System trennt Browserzugriff, Berechnung, dauerhafte Speicherung und
@@ -13,8 +18,8 @@ bereitgestellt; sie ist kein eigener Dienst.
 | Akteur/Komponente | Verantwortung | Verbindung |
 |---|---|---|
 | Browser | Eingabe, REST-Anfrage, Ergebnis-Polling und Verlauf | REST mit Frontend |
-| Frontend (`src/frontend`) | WebUI, REST, gRPC-Client, SQL-Lesezugriff, MQTT-Abonnement | Backend, PostgreSQL, Mosquitto |
-| Backend (`src/backend`) | gRPC-Endpunkt, Arithmetik, SQL-Schreiben, MQTT-Publikation | PostgreSQL, Mosquitto |
+| Frontend | Vorgesehene WebUI, REST, gRPC-Client, SQL-Lesezugriff, MQTT-Abonnement | Backend, PostgreSQL, Mosquitto |
+| Backend | Vorgesehener gRPC-Endpunkt, Arithmetik, SQL-Schreiben, MQTT-Publikation | PostgreSQL, Mosquitto |
 | PostgreSQL | Dauerhafte Berechnungshistorie | Unix-Socket |
 | Mosquitto | MQTT-Nachrichtenvermittlung | MQTT auf `127.0.0.1:1883` |
 
@@ -30,13 +35,10 @@ Das aktuelle Ergebnis erreicht den Browser nur über MQTT → Frontend →
 REST-Polling. Die gRPC-Antwort trägt nur eine Annahmebestätigung. Das Frontend
 liest den Verlauf direkt aus PostgreSQL.
 
-Die WebUI-Assets liegen unter `src/frontend/public`. Der produktive
-Frontend-Bootstrap übergibt dieses Verzeichnis als `publicDir`, sodass die
-WebUI vom Frontend-Dienst über HTTPS auf Port 8150 ausgeliefert wird. Für
-die Entwicklung wird ein selbstsigniertes Zertifikat unter `config/tls/`
-verwendet; im Betrieb werden Zertifikat und Schlüssel über `TLS_CERT_PATH`
-und `TLS_KEY_PATH` angegeben (siehe
-[ADR-018](adr/ADR-018-https-tls-webui.md)).
+Die WebUI ist als Teil des Frontends vorgesehen. Der Zielvertrag legt HTTPS
+auf Port 8150 fest; die TLS-Entscheidung ist in
+[ADR-018](adr/ADR-018-https-tls-webui.md) dokumentiert. Die frühere
+Zertifikatserzeugung und Laufzeitverdrahtung wurden mit Restart v2 entfernt.
 
 ## Datenmodell und Verträge
 
@@ -53,29 +55,16 @@ siehe [result.schema.json](specs/result.schema.json).
 
 ## Betrieb
 
-Frontend und Backend sind für Node.js-Prozesse auf dem Host vorgesehen.
-PostgreSQL und Mosquitto laufen als rootless Podman-Container. Migrationen und
-die Broker-Konfiguration befinden sich unter `config/`; die Betriebsabläufe
-liegen unter `scripts/`.
+Die Zielarchitektur sieht Frontend und Backend als Node.js-Prozesse auf dem
+Host sowie PostgreSQL und Mosquitto als rootless Podman-Container vor. Die
+zugehörige bisherige Laufzeitkonfiguration und -verdrahtung wurde entfernt.
 
-PostgreSQL bleibt über Unix-Socket mit Trust-Authentifizierung ohne Passwort
-angebunden. Mosquitto wird ausschließlich an IPv4-Loopback auf Port 1883
-gebunden. Der Frontend-Dienst verwendet HTTPS auf Port 8150; der
-gRPC-Dienst lauscht auf Port 8151. Die
-Containerisierung der Infrastrukturdienste verändert keine
-Schnittstellenverträge.
-
-Der Laufzeit-Supervisor in `scripts/run.sh` startet PostgreSQL und Mosquitto
-sowie die beiden `index.ts`-Einstiegspunkte. Bei direkter Ausführung rufen
-diese ihre Bootstrap-Module auf: Das Backend startet gRPC auf Port 8151;
-das Frontend startet REST und die WebUI über HTTPS auf Port 8150.
-PostgreSQL wird über den Unix-Socket mit Trust-Authentifizierung angesprochen.
-Der MQTT-Broker und die ausgehende gRPC-Verbindung sind auf Loopback begrenzt.
-Die Bootstraps lesen `BACKEND_GRPC_PORT`, `FRONTEND_PORT`, `PGHOST`, `PGPORT`,
-`PGUSER`, `PGDATABASE`, `MQTT_URL` und frontendseitig
-`BACKEND_GRPC_ADDRESS`.
-Die Konfigurationsprüfungen und Tests gegen den echten Stack sind im
-[TASK-7-Nachweis](nachweise/TASK-7.md) dokumentiert.
+Die Zielentscheidungen sehen PostgreSQL über Unix-Socket/Trust, Mosquitto auf
+IPv4-Loopback, HTTPS auf Port 8150 und gRPC auf Port 8151 vor. Sie ändern die
+Schnittstellenverträge nicht. Es gibt im Restart-v2-Stand keinen Supervisor,
+keine Anwendungs-Bootstraps und keinen echten App-Stack. Der
+[TASK-7-Nachweis](nachweise/TASK-7.md) dokumentiert ausschließlich einen
+früheren Implementierungsstand.
 
 ## Laufzeitverzeichnisse
 

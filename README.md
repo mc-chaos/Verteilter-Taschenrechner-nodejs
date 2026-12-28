@@ -1,21 +1,17 @@
 # Verteilter-Taschenrechner-nodejs
 
-Lokale Demo-Anwendung für die vier Grundrechenarten auf ganzen Zahlen. Das
-Frontend kommuniziert per REST mit dem Browser, ruft das Backend per gRPC auf
-und empfängt Ergebnisse asynchron über MQTT. PostgreSQL speichert den
-Berechnungsverlauf.
+Dokumentation und Prozesswerkzeuge für den verteilten Taschenrechner.
+Anforderungen und Schnittstellenverträge beschreiben das vorgesehene System.
 
 ## Status
 
 Version `0.1.0`.
 
-`run.sh` startet PostgreSQL und Mosquitto sowie die Backend- und
-Frontend-Dienste. Das Backend stellt den gRPC-Dienst auf Port 8151 bereit;
-das Frontend stellt die WebUI und REST-Schnittstelle über HTTPS auf
-Port 8150 bereit. Die lokale WebUI ist unter `https://localhost:8150`
-erreichbar.
-Die Tests gegen den echten Stack und ihre
-Ergebnisse sind im [TASK-7-Nachweis](docs/nachweise/TASK-7.md) festgehalten.
+**Restart v2:** Die Anwendungsimplementierung und die dazugehörigen
+Betriebsartefakte wurden im Rahmen von Epic TASK-64 abgebaut. Das Repository
+enthält derzeit keine laufende Rechner-Anwendung und keinen App-Startpfad.
+Anforderungen, Verträge und ADRs bleiben als gültige Grundlage erhalten; der
+Neuaufbau ist für TASK-65 vorgesehen.
 Anforderungen und Akzeptanzkriterien:
 [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md).
 
@@ -23,69 +19,36 @@ Anforderungen und Akzeptanzkriterien:
 
 - Node.js `>=22.23.1 <25` auf dem Host und npm; Node.js `v24.23.0` wurde
   zusätzlich getestet. Details: [ADR-001](docs/adr/ADR-001-node22-host.md).
-- TypeScript mit `strict`; Projektwerkzeuge werden lokal installiert, nicht
-  global.
-- Rootless Podman für PostgreSQL und Mosquitto.
-- PostgreSQL-Verbindung über Unix-Socket mit Trust-Authentifizierung und ohne
-  Passwort.
-- Mosquitto wird ausschließlich an die IPv4-Loopback-Adresse und Port 1883
-  gebunden.
-- Backend-gRPC: Port 8151; Frontend-HTTPS-Port: 8150.
+- Die übrigen Laufzeit- und Betriebsentscheidungen beschreiben den
+  vorgesehenen Zielstand, nicht eine derzeit vorhandene Anwendung.
 
 Die Gründe für Abweichungen zur Referenz sind in
 [docs/adr/](docs/adr/README.md) dokumentiert.
 
-## Projektstruktur
+## Repository-Inhalt
 
 | Pfad | Inhalt |
 |---|---|
-| `src/frontend/` | Frontend-Workspace |
-| `src/backend/` | Backend-Workspace |
-| `config/` | Migrationen und Mosquitto-Konfiguration |
-| `tests/` | Sämtliche Tests |
-| `scripts/` | Betrieb und Prozessstart |
 | `docs/` | Anforderungen, Verträge und Projektdokumentation |
+| `tests/` | Verbliebene Prozess- und Hook-Tests |
+| `scripts/` | Verbliebene Prozesswerkzeuge |
+| `.githooks/`, `.github/` | Hooks und CI-Konfiguration |
 
-Die WebUI wird vom Frontend über HTTPS bereitgestellt und ist kein eigener
-Dienst. Details zu den Zertifikaten stehen in
-[ADR-018](docs/adr/ADR-018-https-tls-webui.md).
+## Verbliebene Prüfungen
 
-## Vorbereitung, Start und Prüfungen
-
-Die Skripte prüfen und bereiten die Laufzeitumgebung vor. `setup.sh` startet
-PostgreSQL und Mosquitto und wendet die Migrationen an; `db-migrate.sh` kann
-Migrationen separat anwenden. `doctor.sh` prüft Voraussetzungen und
-Konfiguration, `smoke-runtime.sh` prüft PostgreSQL über den Unix-Socket sowie
-einen MQTT-Roundtrip.
-
-```bash
-bash scripts/doctor.sh
-bash scripts/setup.sh
-bash scripts/run.sh
-```
-
-`run.sh` startet die Anwendungsdienste über die `index.ts`-Einstiegspunkte,
-die ihre Bootstrap-Verdrahtung bei direkter Ausführung aufrufen.
-
-Die verfügbaren Projektprüfungen sind:
+Es gibt keinen Startbefehl für die abgebauten Anwendungsdienste. Die
+verbliebenen npm-Prüfungen sind:
 
 ```bash
 npm test
 npm run lint
 npm run typecheck
-npm run build
 npm run format:check
 ```
 
-Die Node-24-Prüfung mit `npm test` ist in
-[ADR-001](docs/adr/ADR-001-node22-host.md) festgehalten. Für eine separate
-Migrationsausführung steht `bash scripts/db-migrate.sh` zur Verfügung.
-Die gesamte Suite umfasst 275 Tests in 22 Dateien. Darunter sind 55
-Vertragstests und 13 Abnahmetests gegen den echten Stack; gezielte Befehle und
-Ergebnisse stehen in [testing.md](docs/testing.md).
-Die Robot-Auth-Suite gegen den echten Stack startet mit
-`scripts/run-robot.sh`; Voraussetzungen und Ausgaben stehen ebenfalls in
-[testing.md](docs/testing.md#robot-auth-suite).
+Diese Prüfungen beziehen sich auf den im Repository verbliebenen Test- und
+Prozessbestand; sie führen keine App-Vertrags- oder Stacktests aus. Details
+stehen in [testing.md](docs/testing.md).
 
 ## Dokumentation
 

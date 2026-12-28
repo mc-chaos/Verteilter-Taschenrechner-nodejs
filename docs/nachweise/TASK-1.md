@@ -1,5 +1,9 @@
 # TASK-1 — Spezifikationsübernahme
 
+> Historischer Nachweis aus der Zeit vor Restart v2. Die hier beschriebenen
+> Workspaces, Konfigurationen und Betriebsannahmen wurden später abgebaut;
+> Anforderungen und Verträge bleiben davon unberührt.
+
 ## Übernommen und angepasst
 
 Die fachlichen Anforderungen einschließlich AC-1 bis AC-8 sowie REST, WSDL,

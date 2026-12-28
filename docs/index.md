@@ -5,15 +5,21 @@
 Dieser Index führt in die Projektdokumentation und verlinkt alle vorhandenen
 thematischen Dokumente.
 
+**Restart v2:** Die Anwendungsimplementierung wurde in Epic TASK-64 abgebaut.
+Anforderungen, Schnittstellenverträge und ADRs bleiben gültig; den
+Implementierungsneuaufbau beschreibt TASK-65. Architekturdokumente und
+frühere Nachweise sind, sofern nicht anders angegeben, Ziel- oder
+Vor-Restart-Stände und kein Beleg für eine aktuelle Laufzeitanwendung.
+
 ## Projekt und Anforderungen
 
 | Dokument | Beschreibung |
 |---|---|
 | [README](../README.md) | Einstieg und aktueller Projektstatus |
-| [PROJECT.md](PROJECT.md) | Projektübersicht und Struktur |
+| [PROJECT.md](PROJECT.md) | Projektübersicht, Restart-Status und Struktur |
 | [SPECS.md](SPECS.md) | Spezifikationsübersicht |
 | [REQUIREMENTS.md](requirements/REQUIREMENTS.md) | Fachliche Anforderungen und AC-1 bis AC-8 |
-| [architecture.md](architecture.md) | Komponenten und Datenfluss |
+| [architecture.md](architecture.md) | Vorgesehene Komponenten und Datenfluss |
 | [ADR-001](adr/ADR-001-node22-host.md) | Node.js auf dem Host: unterstützter Bereich und Node-24-Nachweis |
 | [ADR-002](adr/ADR-002-rootless-infrastructure.md) | Rootless Podman für PostgreSQL und Mosquitto |
 | [ADR-003](adr/ADR-003-centralized-tests.md) | Tests ausschließlich unter `tests/` |
@@ -54,14 +60,14 @@ thematischen Dokumente.
 | [workflow.md](workflow.md) | Branches, Commits, Worktrees und Integration |
 | [task-management.md](task-management.md) | Backlog und Task-Hierarchie |
 | [project-start.md](project-start.md) | Gates und Nachweise |
-| [testing.md](testing.md) | Teststrategie und Ablage |
+| [testing.md](testing.md) | Verbliebene Prüfungen und vorgesehene Teststrategie |
 | [abnahme.md](abnahme.md) | Abnahmekriterien und Nachweisführung |
-| [robotframework-atdd.md](robotframework-atdd.md) | ATDD-Vorgehen mit der vorhandenen Robot-Framework-Suite |
+| [robotframework-atdd.md](robotframework-atdd.md) | Historischer ATDD-Ansatz und künftige Einordnung |
 | [quality.md](quality.md) | Qualitätswerkzeuge und Prüfungen |
 | [security.md](security.md) | Sicherheitsgrundsätze |
 | [SECURITY.md](../SECURITY.md) | Unterstützte Versionen und vertrauliche Schwachstellenmeldung |
 | [threat-model.md](threat-model.md) | Arbeitsgerüst für die Sicherheitsanalyse |
-| [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb |
+| [auth.md](auth.md) | Authentifizierungsentscheidung und historischer Implementierungsstand |
 | [observability.md](observability.md) | Protokollierung und Fehlerdiagnose |
 | [tools.md](tools.md) | Werkzeugquellen und lokale Installation |
 | [lsp.md](lsp.md) | Language-Server-Konfiguration |
@@ -99,8 +105,8 @@ thematischen Dokumente.
 | [Vorlage: Spike](templates/spike.md) | Zeitbegrenzte Erkundung |
 | [Vorlage: Story](templates/story.md) | Fachliches Ergebnis innerhalb eines Epics |
 | [Vorlage: Task](templates/task.md) | Eigenständig prüfbare Arbeit |
-| [TASK-1-Nachweis](nachweise/TASK-1.md) | Nachweis der Spezifikationsübernahme |
-| [TASK-7-Nachweis](nachweise/TASK-7.md) | Bootstrap-, Vertrags- und Abnahmetests gegen den echten Stack |
+| [TASK-1-Nachweis](nachweise/TASK-1.md) | Historischer Nachweis der Spezifikationsübernahme |
+| [TASK-7-Nachweis](nachweise/TASK-7.md) | Historischer Nachweis früherer Vertrags- und Stacktests |
 | [Projektrichtlinien](../AGENTS.md) | Rollen und verbindliche Regeln |
 | [Judge-Skill](../.agents/skills/judge/SKILL.md) | Abnahmekriterien und Nachweise |
 

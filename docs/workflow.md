@@ -143,7 +143,7 @@ Pflegereihenfolge Tabelle → Hook → Host-Berechtigungen (siehe
 
 ## Temporäre und persistente Dateien
 
-Laufzeitdaten, Caches und temporäre Daten verbleiben im Projektbaum. Datenbank-
-und Broker-Konfigurationen liegen unter `config/`; Betriebsaktionen erfolgen
-über `scripts/`. Persistente Daten dürfen nicht in vergänglichen Task-Temp-
-Verzeichnissen abgelegt werden.
+Laufzeitdaten, Caches und temporäre Daten verbleiben im Projektbaum. Die
+früheren Datenbank- und Broker-Konfigurationen sowie die zugehörigen
+Betriebsskripte wurden mit Restart v2 abgebaut. Bei einem Wiederaufbau bleiben
+persistente Daten außerhalb vergänglicher Task-Temp-Verzeichnisse.

@@ -1,5 +1,9 @@
 # ADR-013 - JWT Authentication (Milestone M02)
 
+> Die Auth-Entscheidung bleibt Teil des Zielstands. Die in diesem Record
+> beschriebenen App-Pfade und ihre Laufzeitimplementierung wurden mit
+> Restart v2 abgebaut; der Record ist kein Nachweis eines laufenden Auth-Flows.
+
 ## Task-ID
 
 `TASK-37`

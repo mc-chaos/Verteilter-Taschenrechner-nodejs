@@ -1,5 +1,9 @@
 # ADR-003: Tests ausschließlich unter `tests/`
 
+> Die Regel zur Testablage bleibt gültig. Der frühere App-Testbestand wurde
+> mit Restart v2 abgebaut; aktuell vorhandene Tests betreffen Prozesswerkzeuge
+> und Hooks. Die App-Teststruktur ist für den Neuaufbau in TASK-65 festzulegen.
+
 ## Datum und Autor
 
 - **Datum:** 2026-12-09

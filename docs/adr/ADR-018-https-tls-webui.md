@@ -1,5 +1,9 @@
 # ADR-018: HTTPS/TLS für die WebUI
 
+> Die HTTPS/TLS-Entscheidung bleibt Teil des Zielstands. Zertifikatsgenerator,
+> Laufzeitkonfiguration und WebUI-Implementierung wurden mit Restart v2
+> abgebaut; dieser ADR beschreibt keine derzeit verfügbare HTTPS-WebUI.
+
 ## Datum und Autor
 
 - **Datum:** 2026-12-21

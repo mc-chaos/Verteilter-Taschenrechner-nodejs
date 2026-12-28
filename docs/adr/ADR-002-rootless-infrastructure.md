@@ -1,5 +1,9 @@
 # ADR-002: PostgreSQL und Mosquitto in rootless Podman
 
+> Die Infrastrukturentscheidung bleibt Teil des Zielstands. PostgreSQL-,
+> Mosquitto- und Betriebsartefakte wurden mit Restart v2 abgebaut; dieser
+> akzeptierte ADR belegt keine aktuell laufenden Container oder Konfigurationen.
+
 ## Datum und Autor
 
 - **Datum:** 2026-12-09

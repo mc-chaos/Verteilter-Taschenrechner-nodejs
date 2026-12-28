@@ -1,4 +1,4 @@
 Datum: 2026-12-28
 Prüfer: governance
 Status: teilweise belegt
-Nachweis: Die bestätigten Projektentscheidungen zu Runtime, Stack, Schnittstellen und Betrieb stehen in docs/PROJECT.md, docs/requirements/REQUIREMENTS.md und docs/adr/. docs/PROJECT.md führt Startdatum und Zieltermin weiterhin als nicht festgelegt; daher belegt dieser Marker nicht, dass jede organisatorische Frage abschließend geklärt ist.
+Nachweis: Die bestätigten Zielentscheidungen zu Runtime, Stack, Schnittstellen und Betrieb stehen in docs/PROJECT.md, docs/requirements/REQUIREMENTS.md und docs/adr/. Die App-Implementierung ist mit Restart v2 abgebaut; docs/PROJECT.md führt Startdatum und Zieltermin weiterhin als nicht festgelegt. Daher belegt dieser Marker nicht, dass jede organisatorische Frage abschließend geklärt ist.
