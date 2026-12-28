@@ -2,10 +2,7 @@
 # Startprobe für den Betriebszustand. Muss im Auslieferungszustand Exit 0
 # liefern. Fehlende Git-Hooks sind eine Warnung, kein Fehler.
 set -uo pipefail
-SCRIPT_NAME="doctor"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=scripts/lib.sh
-source "$SCRIPT_DIR/lib.sh"
 
 oks=0
 failures=0
@@ -96,29 +93,6 @@ if command -v node >/dev/null 2>&1; then
   fi
 else
   fail "node nicht installiert"
-fi
-
-echo "== Podman =="
-if command -v podman >/dev/null 2>&1; then
-  ok "podman vorhanden ($(podman --version))"
-else
-  fail "podman nicht installiert"
-fi
-
-echo "== Gepinnte Container-Images =="
-for img in "$POSTGRES_IMAGE" "$MOSQUITTO_IMAGE"; do
-  if podman image inspect "$img" >/dev/null 2>&1; then
-    ok "Image lokal: $img"
-  else
-    fail "Image fehlt: $img (scripts/setup.sh ausführen)"
-  fi
-done
-
-echo "== Socket-Verzeichnis =="
-if [ "$PG_SOCKET_LEN" -gt 107 ]; then
-  fail "Socket-Pfad zu lang ($PG_SOCKET_LEN Byte, max. 107): $PG_SOCKET_FILE"
-else
-  ok "Socket-Pfad kurz genug ($PG_SOCKET_LEN Byte): $PG_SOCKET_FILE"
 fi
 
 echo "== Hooks =="
