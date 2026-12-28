@@ -5,6 +5,9 @@ status: To Do
 assignee:
   - prover
 created_date: '2026-12-28T20:00:43Z'
+updated_date: '2026-12-28T22:13:10Z'
+field_updated_at:
+  content: '2026-12-28T22:13:10.312Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -35,3 +38,16 @@ Fuehrt die Abnahmetests AC-1..AC-8 aus docs/requirements/REQUIREMENTS.md gegen d
 - [ ] #3 Nachweis liegt unter docs/nachweise/<task-id>.md und ist im Task verlinkt
 - [ ] #4 Testbefehle und Reproduktion sind in docs/testing.md beschrieben
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: orchestrator
+created: 2026-12-28T22:13:10Z
+
+---
+
+Hinweis aus TASK-65.1.2: Vertragstests nutzen Fake-Infrastruktur; echte Stack-Tests muessen retain=false, QoS1-Dedup ueber echten Broker, DB-Persistenz ueber Neustart, Socket-Trust ohne Passwort und Per-User-Maske gegen echtes PostgreSQL pruefen. Zusaetzlich NFR-06 localhost-only pruefen; stale src/**/dist-Artefakte vor Abnahme aufraeumen.
+
+---
+<!-- COMMENTS:END -->

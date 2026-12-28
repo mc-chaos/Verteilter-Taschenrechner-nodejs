@@ -5,6 +5,9 @@ status: To Do
 assignee:
   - smith
 created_date: '2026-12-28T20:00:27Z'
+updated_date: '2026-12-28T22:13:10Z'
+field_updated_at:
+  content: '2026-12-28T22:13:10.203Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -39,3 +42,16 @@ Implementiert die Authentifizierung in Frontend/Backend: Login/Logout/Session mi
 - [ ] #3 WebUI und REST laufen ueber HTTPS auf Port 8150; HTTP wird nicht akzeptiert/umgeleitet gemaess ADR-015
 - [ ] #4 Lint, Typecheck und Build sind gruen
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: orchestrator
+created: 2026-12-28T22:13:10Z
+
+---
+
+Hinweis aus TASK-65.1.2: 10 Auth-Vertragsfaelle liegen in tests/contract/rest-auth.test.ts als it.todo (Login/Logout/Session-Cookies, CSRF, 401/403/429, JWKS, Discovery) — vor GREEN in echte Tests/Implementierung ueberfuehren. Erweiterte FrontendDeps.authMode/HistoryReaderOptions sind in tests/helpers/contracts.ts typisiert.
+
+---
+<!-- COMMENTS:END -->
