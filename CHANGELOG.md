@@ -52,6 +52,9 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-66 (Workroot TASK-5):** Project-Manager-Backlog-Skill auf den Stand
+  der Backlog-CLI 2.0.4 aktualisiert und die projektspezifische Nutzung von
+  `scripts/backlog.sh` festgehalten.
 - **TASK-60:** `skills-lock.json` auf 73 Einträge aktualisiert,
   `documenter` und `chronicler` in `opencode.jsonc` sowie
   `.opencode/oh-my-opencode-slim.json` wiederhergestellt und
