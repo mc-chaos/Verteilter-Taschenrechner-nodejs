@@ -1,0 +1,30 @@
+/* TASK-65.3.2: WebUI-Stylesheet (ADR-007). */
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+#result-text {
+  min-height: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+#history-list {
+  list-style: none;
+  padding: 0;
+}
+
+#history-list li {
+  padding: 0.25rem 0;
+}
