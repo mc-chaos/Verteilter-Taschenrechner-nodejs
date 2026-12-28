@@ -10,7 +10,12 @@ import type {
   MqttSubscribeModule,
   ResultStore,
 } from "../helpers/contracts.js";
-import { RESULT_42, RESULT_TOPIC } from "../helpers/fixtures.js";
+import {
+  RESULT_40,
+  RESULT_41,
+  RESULT_42,
+  RESULT_TOPIC,
+} from "../helpers/fixtures.js";
 import { futureImport } from "../helpers/future.js";
 import { createResultStore } from "../helpers/harness.js";
 
@@ -81,5 +86,28 @@ describe("MQTT-Subscribe I-6 (mqtt.md, RED)", function () {
     deliver(RESULT_TOPIC, Buffer.from("{kein json", "utf8"));
     expect(store.latest()).toBeNull();
     expect(store.lastSeq()).toBe(0);
+  });
+
+  // TASK-65.3.1: Dedup direkt ueber die Zustellung (QoS 1 kann Duplikate
+  // und Out-of-Order liefern); mqtt.md §5.3: nur seq > lastSeq wird gehalten.
+  it("Duplikat und aeltere Nachricht (seq <= lastSeq) werden verworfen", async () => {
+    store = await createResultStore();
+    const { client, deliver } = fakeClient();
+    mod.subscribeToResults(client, store);
+    deliver(RESULT_TOPIC, Buffer.from(JSON.stringify(RESULT_42), "utf8"));
+    deliver(RESULT_TOPIC, Buffer.from(JSON.stringify(RESULT_42), "utf8"));
+    deliver(RESULT_TOPIC, Buffer.from(JSON.stringify(RESULT_40), "utf8"));
+    expect(store.latest()).toEqual(RESULT_42);
+    expect(store.lastSeq()).toBe(42);
+  });
+
+  it("neuere Nachricht (seq > lastSeq, Luecke erlaubt) verdraengt das gehaltene Payload", async () => {
+    store = await createResultStore();
+    const { client, deliver } = fakeClient();
+    mod.subscribeToResults(client, store);
+    deliver(RESULT_TOPIC, Buffer.from(JSON.stringify(RESULT_41), "utf8"));
+    deliver(RESULT_TOPIC, Buffer.from(JSON.stringify(RESULT_42), "utf8"));
+    expect(store.latest()).toEqual(RESULT_42);
+    expect(store.lastSeq()).toBe(42);
   });
 });

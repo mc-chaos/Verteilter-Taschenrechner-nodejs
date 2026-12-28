@@ -80,6 +80,11 @@ describe("GET /api/history (rest.yaml)", function () {
     expect(body.entries).toEqual(ten);
   });
 
+  // D1-Lesart (TASK-65.3.1, bindend fuer TASK-65.3.2): rest.yaml:306 verlangt
+  // "an integer >= 0"; die Beispielantwort rest.yaml:313 nennt dafuer reason
+  // "not_integer". Nicht-ganze UND negative Werte (z. B. -1) sind damit
+  // "not an integer >= 0" und werden mit INVALID_QUERY/not_integer abgelehnt
+  // (kein out_of_range). Dieser Pin besteht bereits seit TASK-65.1.2.
   const invalidQuery = ["-1", "abc", "1.5"];
 
   it.each(invalidQuery)("400 INVALID_QUERY: beforeSeq=%s", async (value) => {
