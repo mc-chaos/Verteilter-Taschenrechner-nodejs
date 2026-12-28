@@ -59,6 +59,7 @@ thematischen Dokumente.
 | [robotframework-atdd.md](robotframework-atdd.md) | ATDD-Vorgehen mit der vorhandenen Robot-Framework-Suite |
 | [quality.md](quality.md) | Qualitätswerkzeuge und Prüfungen |
 | [security.md](security.md) | Sicherheitsgrundsätze |
+| [SECURITY.md](../SECURITY.md) | Unterstützte Versionen und vertrauliche Schwachstellenmeldung |
 | [threat-model.md](threat-model.md) | Arbeitsgerüst für die Sicherheitsanalyse |
 | [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb |
 | [observability.md](observability.md) | Protokollierung und Fehlerdiagnose |

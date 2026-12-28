@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: opencode.jsonc definiert unter mcp.servers den lokalen MCP-Server bus mit Python-Aufruf; die Projektkonfiguration enthält dafür keine Zugangsdaten.

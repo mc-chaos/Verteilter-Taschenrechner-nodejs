@@ -7,6 +7,13 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-59:** Sicherheitsrichtlinie `SECURITY.md` und Projektstart-Waiver für
+  die abweichenden Meilenstein-IDs gegenüber dem Namen `M1` ergänzt. Neue
+  Prüfskripte:
+  `scripts/backlog-hygiene.sh`, `scripts/check-docs.sh` und
+  `scripts/skills-review-check.sh`; außerdem neue Git-Hooks für Task-Trailer,
+  Projektstart und Backlog-Worktrees, GitHub-Workflows und Dependabot,
+  `.cursorrules` sowie `.yamllint`.
 - **TASK-58:** Fehlende Dokumentationsseiten und Backlog-Vorlagen aus
   `_tpl_Project` übernommen und an den bestätigten Node.js-/TypeScript-Stack,
   die Projektverträge und den vorhandenen Workflow angepasst; Architektur- und
@@ -33,6 +40,12 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-59:** Hook-Schreibschutz umbenannt zu
+  `090-prevent-main-commit`; Schreibbereiche um `SECURITY.md` für governance
+  sowie `.github/` und `.cursorrules` für warden erweitert. `.githooks/autohook.sh`
+  wurde gehärtet und `scripts/doctor.sh` um weitere Prüfhinweise ergänzt.
+  Dokumentation beschreibt nun die nicht versionierte `.claude/`-Ausnahme,
+  Projektstart-Marker und die aktualisierten Qualitätsprüfungen.
 - **TASK-57:** Workflow-Dokumentation auf Pull Requests und regelmäßige
   Synchronisation mit `origin/main` umgestellt. ADR-019 dokumentiert den
   PR-Workflow und löst ADR-004 ab.
@@ -89,6 +102,12 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
   die Anzahl, aber nicht mehr die Bytes je Eintrag unbegrenzt lässt und ein
   sehr langer Username keinen großen Eintrag erzeugt. Kollisionen sind
   praktisch ausgeschlossen (sha256). Dokumentiert in `docs/auth.md` §11.
+
+### Fixed
+
+- **TASK-59:** Veraltete Hook-Referenz in ADR-019 aktualisiert und sieben
+  kodierte Task-Links in ADR-005 bis ADR-011 an die tatsächlichen Dateinamen
+  angepasst.
 
 ### Removed
 

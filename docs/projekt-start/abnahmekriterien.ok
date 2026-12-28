@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: docs/requirements/REQUIREMENTS.md definiert die fachlichen Anforderungen und AC-1 bis AC-8; docs/testing.md und docs/nachweise/TASK-7.md dokumentieren Tests und Nachweise.

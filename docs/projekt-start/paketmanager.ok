@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: package.json legt npm-Workspaces für src/frontend und src/backend sowie die Projekt-Skripte fest; package-lock.json fixiert die Abhängigkeiten.

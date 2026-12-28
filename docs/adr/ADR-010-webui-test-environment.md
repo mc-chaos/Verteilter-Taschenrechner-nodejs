@@ -46,5 +46,5 @@ DOM-Schnittstellen ab.
 ## Referenzen
 
 - [WebUI-Test-Harness](../../tests/unit/frontend/webui-harness.ts)
-- [TASK-9](../../backlog/tasks/task-9%20-%20T9-%E2%80%94-WebUI-mit-Polling-Anzeige-und-History-Darstellung.md)
+- [TASK-9](../../backlog/tasks/task-9%20-%20T9-—-WebUI-mit-Polling-Anzeige-und-History-Darstellung.md)
 - [Testkonzept](../testing.md)

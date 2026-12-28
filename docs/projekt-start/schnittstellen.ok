@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: docs/SPECS.md und docs/specs/ dokumentieren REST, gRPC/Protocol Buffers, MQTT, Ergebnis-Payload und Datenbankvertrag. ADR-015 bestätigt gRPC als Frontend-Backend-Vertrag.

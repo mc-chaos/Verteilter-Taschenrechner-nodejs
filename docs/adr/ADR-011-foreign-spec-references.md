@@ -50,6 +50,6 @@ eine nachvollziehbare Änderungsentscheidung.
 
 ## Referenzen
 
-- [TASK-14: Verweisauflösung und Scope-Erklärung](../../backlog/tasks/task-14%20-%20T14-%E2%80%94-Verweise-in-der-Spezifikation-aufloesen.md)
+- [TASK-14: Verweisauflösung und Scope-Erklärung](../../backlog/tasks/task-14%20-%20T14-—-Verweise-in-der-Spezifikation-aufloesen.md)
 - [Spezifikationsdateien](../specs/)
 - [ADR-Index](README.md)

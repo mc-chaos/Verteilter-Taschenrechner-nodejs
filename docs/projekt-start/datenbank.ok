@@ -1,0 +1,3 @@
+Datum: 2026-12-28
+Prüfer: governance
+Nachweis: docs/PROJECT.md und ADR-002 belegen PostgreSQL im rootless Podman-Betrieb, Verbindung über Unix-Socket mit Trust-Authentifizierung und Migrationen unter config/.

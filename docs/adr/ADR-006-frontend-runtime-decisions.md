@@ -150,7 +150,7 @@ Die History-Abfrage richtet sich nach der festgelegten Semantik in
 
 ## Referenzen
 
-- [TASK-15](../../backlog/tasks/task-15%20-%20T15-%E2%80%94-Frontend-Laufzeit-Bausteine-und-ADR.md)
+- [TASK-15](../../backlog/tasks/task-15%20-%20T15-—-Frontend-Laufzeit-Bausteine-und-ADR.md)
 - [Datenbankvertrag](../specs/database.md)
 - [MQTT-Vertrag](../specs/mqtt.md)
 - [Ergebnis-Payload](../specs/result.schema.json)
