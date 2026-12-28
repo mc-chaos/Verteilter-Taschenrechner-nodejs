@@ -47,7 +47,8 @@ Das ist die vollständige Liste.
 
 Council-Anfragen entscheidet der Orchestrator **immer vollständig autonom**:
 Er legt das Votum selbst fest, ohne den Menschen um eine Entscheidung zu
-bitten, und dokumentiert es in seiner Antwort.
+bitten, und dokumentiert es in seiner Antwort. Ein Mehrheits-Council-Votum
+gilt als Antwort des Menschen; ohne Mehrheit entscheidet der Mensch.
 
 ### Sitzungsbeginn: Arbeitsverzeichnis ist die Projektwurzel
 
@@ -110,6 +111,31 @@ würde dem Orchestrator erlauben, mit `echo > datei` oder `sed -i` Dateien zu
 schreiben und die `edit`/`write`-Schranke zu umgehen. Der Orchestrator bekommt
 deshalb nur die eng umgrenzten Muster für `git log`, `backlog` und
 `scripts/backlog.sh`; die Schranke bleibt dicht.
+
+### Änderungen an Berechtigungen brauchen Freigabe
+
+Erweiterungen der Rollen- und Schreibhoheit — die Rollen- und
+Schreibbereichsregeln in diesem Dokument, in [docs/agents.md](docs/agents.md)
+und in [docs/workflow.md](docs/workflow.md#schreibhoheit) sowie der
+Rollen-Hook `.githooks/hooks/pre-commit/060-role-write-scope` — und Änderungen
+an Host-Berechtigungen und Freigabemustern — die nativen `permissions`-Blöcke
+unter `agents.<id>` in `opencode.jsonc` — brauchen die ausdrückliche Freigabe
+des Menschen oder ein Mehrheits-Council-Votum (Abschnitt 0, Council-Voten)
+**vor der Umsetzung**.
+
+Das gilt auch, wenn ein Subagent die Änderung ausführt. Der Orchestrator
+entscheidet einen solchen Auftrag nicht selbst. Er schlägt ihn vor, nennt die
+betroffenen Muster und ihre Wirkung und wartet auf die Antwort.
+
+Ohne Vorab-Freigabe gilt die Erweiterung nicht als erledigt: Der Orchestrator
+stoppt die Arbeit daran und legt den Vorgang dem Menschen oder dem Council zur
+Entscheidung vor. Die fehlende Vorab-Freigabe wird als Prozessbefund im Task
+festgehalten; eine nachträgliche Freigabe heilt den Ablauf nicht.
+
+Der Grund: Ein Orchestrator, der eine solche Änderung delegiert, kann seine
+eigene Schranke erweitern. Eine Erweiterung kann auf jedes Projekt unterhalb
+der Sitzungswurzel wirken; wirkt sie über das Projekt hinaus, weist der
+Orchestrator ausdrücklich darauf hin.
 
 ### Der Orchestrator verwaltet keine Worktrees
 
@@ -309,6 +335,10 @@ Details: [docs/security.md](docs/security.md).
   Wurzelverzeichnis und wird versioniert. Sie enthält keine Zugangsdaten.
   Details: [docs/lsp.md](docs/lsp.md).
 - Unvermeidbare Ausnahmen im Task begründen.
+- Fremde Skills werden nur mit Review-Nachweis genutzt: Jeder Skill hat einen
+  Eintrag in [docs/skills-review.md](docs/skills-review.md) mit dem Hash aus
+  `skills-lock.json`. Ändert sich der Hash, ist ein neuer Review nötig; ein
+  Skill ohne Eintrag wird nicht genutzt.
 
 ## 4. Sprache und Dokumentation
 
@@ -318,6 +348,15 @@ Details: [docs/security.md](docs/security.md).
 - Doku als kurze, fokussierte Markdown-Dateien (ein Thema pro Datei).
 - Fehlermeldungen der Anwendung und Texte der WebUI sind Teil der
   Spezifikation und werden byte-genau übernommen (siehe `docs/specs/`).
+- **Fragen mit eindeutiger ID:** Jede Frage an den Menschen trägt eine
+  fortlaufende ID mit Typ-Präfix: `Q1`, `Q2` … für Fragen, `E1` … für
+  Entscheidungen und `A1` … für Ausnahmen. Eine ID wird innerhalb der Sitzung
+  nie neu vergeben; Antworten nennen die ID. `F` bleibt für Befunde reserviert.
+  Jede Frage, Entscheidung oder Ausnahme wird zusätzlich als Backlog-Task
+  angelegt und dem Assignee `Mensch` zugeordnet, damit sie im Dashboard
+  sichtbar ist; die ID steht im Titel, die Antwort wird im Task vermerkt.
+  Details: [docs/task-management.md](docs/task-management.md) und
+  [docs/templates/frage.md](docs/templates/frage.md).
 - **Bus-Kommunikation:** Der Agent-Bus ist die gemeinsame Ablage für Nachrichten
   zwischen den Orchestrator-Sitzungen (Workroot und Projekte) und für den
   Austausch von Dokumenten. Er ist asynchron: Eine Nachricht wartet, bis die
@@ -325,15 +364,26 @@ Details: [docs/security.md](docs/security.md).
   Sitzung in einer anderen gestartet werden muss oder ein Mensch weiterreicht.
   Eine Nachricht mit dem Betreff „Ping“ wird immer mit dem Betreff „Pong“
   beantwortet, samt kurzer Bestätigung, dass der Bus erreichbar ist. Ein „Pong“
-  wird nicht beantwortet: Der Round-Trip endet mit dem Pong.
+  wird nicht beantwortet: Der Round-Trip endet mit dem Pong. Details:
+  [docs/communication.md](docs/communication.md).
 
 ## 5. Qualität und Task-Management
 
 - Kein Commit mit roten Checks; kein Merge ohne grüne Checks.
 - Qualität und Werkzeuge: [docs/quality.md](docs/quality.md).
 - Aufgabenverwaltung: [docs/task-management.md](docs/task-management.md).
-- Schreibhoheit der Rollen: [docs/workflow.md](docs/workflow.md)
-  Abschnitt 7. Der Orchestrator steht dort mit `AGENTS.md` und `backlog/**`.
+- **Spec vor Code:** Jede Coding-Session folgt dem Ablauf Spezifikation →
+  Vertrag → Test → Implementierung. Vor der ersten Code-Zeile liegt die
+  Spezifikation vor — Übersicht in [docs/SPECS.md](docs/SPECS.md), fachliche
+  Anforderungen in
+  [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md),
+  Verträge unter `docs/specs/`; bei einer Verhaltensänderung das Spec-Delta
+  nach [docs/templates/spec-delta.md](docs/templates/spec-delta.md) — und der
+  Task nennt sie. Ohne Spezifikation startet keine Implementierungs-Lane; Code
+  ohne Spec ist ein Prozessbefund. Details:
+  [docs/principles.md](docs/principles.md) Abschnitt 3.
+- Schreibhoheit der Rollen: [docs/workflow.md](docs/workflow.md#schreibhoheit).
+  Der Orchestrator steht dort mit `AGENTS.md` und `backlog/**`.
 - Ab Projektstart hat jede Änderung einen Task; jeder Branch und Worktree
   gehört genau zu einem Task.
 - Einen Task zuerst anlegen und die vergebene ID ablesen, dann Branch und
@@ -400,6 +450,7 @@ Eine Aufgabe ist erst abgeschlossen, wenn:
 - [docs/quality.md](docs/quality.md) — Hooks und Qualitätssicherung
 - [docs/security.md](docs/security.md) — Sicherheitsregeln
 - [docs/task-management.md](docs/task-management.md) — Aufgabenverwaltung
+- [docs/communication.md](docs/communication.md) — Agent-Bus, Council und Übergabe
 - [docs/project-start.md](docs/project-start.md) — Projektstart und Gates
 - [docs/testing.md](docs/testing.md) — Teststrategie und Nachweise
 - [docs/observability.md](docs/observability.md) — Observability
