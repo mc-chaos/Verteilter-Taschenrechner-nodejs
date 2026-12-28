@@ -10,7 +10,7 @@
 #   (b) Commit aus einem verknüpften Worktree ohne backlog-Pfade ist erlaubt.
 #   (c) Commit im Haupt-Checkout mit backlog-Pfaden ist erlaubt.
 #
-# Konventionen wie tests/hooks/070-prevent-main-commit.bats: Wegwerf-Repo
+# Konventionen wie tests/hooks/090-prevent-main-commit.bats: Wegwerf-Repo
 # unter $PROJECT_ROOT/tmp (kein System-Temp), isolierte Git-Umgebung,
 # Historie vor Hook-Installation. Fehlt der Hook (RED), scheitert Fall (a)
 # am unblockierten Commit; (b)/(c) sind dann positiv leer und werden erst
