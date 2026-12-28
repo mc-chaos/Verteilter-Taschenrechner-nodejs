@@ -5,6 +5,9 @@ status: To Do
 assignee:
   - smith
 created_date: '2026-12-28T19:59:57Z'
+updated_date: '2026-12-28T22:13:09Z'
+field_updated_at:
+  content: '2026-12-28T22:13:09.999Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -35,3 +38,16 @@ Implementiert src/backend so, dass die Backend- und Vertragstests gruen werden: 
 - [ ] #3 Kein synchroner Ergebnisweg: gRPC-Antwort enthaelt kein Ergebnis, Ergebnis nur per MQTT
 - [ ] #4 Lint, Typecheck und Build sind gruen; README/CHANGELOG nachgefuehrt
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: orchestrator
+created: 2026-12-28T22:13:09Z
+
+---
+
+Hinweis aus TASK-65.1.2 (Vertragstests): Erwartete Module/Exporte sind in tests/helpers/README.md + contracts.ts bindend (service.ts, grpc-server.ts, mqtt-publish.ts, db.ts; createCalculatorService(deps mit insertCalculation/publishResult/now), startGrpcServer(service, port)->{port,close}, RESULT_TOPIC/publishResult, createCalculationWriter(pool)). Kein Produktcode in index.ts noetig, aber Vertragstests GREEN bekommen. Zusatz: NFR-06 localhost-only Bind-Test ergaenzen (F1); protobufjs als devDependency deklarieren (D4); Publish-Fehler nicht fatal (AC-8), Insert-Fehler inkl. 23505 -> Reject ohne Publish.
+
+---
+<!-- COMMENTS:END -->
