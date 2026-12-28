@@ -27,6 +27,14 @@ export interface CalculatorClient extends grpc.Client {
       response: CalculateResponse
     ) => void
   ): void;
+  Calculate(
+    request: CalculateRequest,
+    metadata: grpc.Metadata,
+    callback: (
+      error: grpc.ServiceError | null,
+      response: CalculateResponse
+    ) => void
+  ): void;
 }
 
 type CalculatorCtor = new (
@@ -64,6 +72,28 @@ export function calculateOnce(
 ): Promise<CalculateResponse> {
   return new Promise<CalculateResponse>((resolve, reject) => {
     client.Calculate(request, (error, response) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve(response);
+      }
+    });
+  });
+}
+
+/**
+ * TASK-65.4.1: Calculate mit Bearer-JWT in den gRPC-Metadaten
+ * (authorization: Bearer <token>, ADR-015 Nachtrag zu ADR-013).
+ */
+export function calculateWithToken(
+  client: CalculatorClient,
+  request: CalculateRequest,
+  token: string
+): Promise<CalculateResponse> {
+  const metadata = new grpc.Metadata();
+  metadata.set("authorization", `Bearer ${token}`);
+  return new Promise<CalculateResponse>((resolve, reject) => {
+    client.Calculate(request, metadata, (error, response) => {
       if (error) {
         reject(error);
       } else {
