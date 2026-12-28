@@ -107,8 +107,10 @@ export function createCalculatorService(deps: BackendDeps): CalculatorService {
       // committet, die Bestaetigung wird trotzdem gesendet.
       try {
         await deps.publishResult(payload);
-      } catch {
-        // bewusst ignoriert (Failure Isolation)
+      } catch (error) {
+        // Publish-Fehler ist nicht fatal (AC-8/FR-16), wird aber geloggt
+        // (mqtt.md §4.3: "logged to stdout, not fatal").
+        console.error("MQTT publish failed", error);
       }
 
       return { status: "accepted" };
