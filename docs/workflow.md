@@ -2,8 +2,8 @@
 
 [README](../README.md) → [docs/index.md](index.md) → **workflow.md**
 
-Branches, Worktrees, Commits und lokale Integration. Verbindliche Regeln:
-[AGENTS.md](../AGENTS.md).
+Branches, Worktrees, Commits, Pull Requests und Synchronisation. Verbindliche
+Regeln: [AGENTS.md](../AGENTS.md).
 
 ## Branch und Worktree
 
@@ -33,17 +33,53 @@ Jeder Commit enthält die in `AGENTS.md` festgelegten `Role:`- und `Task:`
 Trailer. Zulässige Typen und weitere Prozessregeln stehen in der
 Projektrichtlinie.
 
-## Integration ohne Remote
+## Integration per Pull Request
 
-Das Repository hat kein Git-Remote; Pull Requests sind nicht möglich.
-Nach bestandenen Gates wird der Task-Branch lokal mit
-`git merge --no-ff <branch>` integriert. Review, Judge und sonstige Gates
-bleiben verpflichtend. Details und Begründung: [ADR-004](adr/ADR-004-local-merge.md).
+Der Standardweg führt über einen Pull Request nach `origin/main`:
+
+1. Den Task-Branch zum Remote pushen.
+2. Einen Pull Request nach `origin/main` erstellen.
+3. Nach bestandenen Gates und abgeschlossenem Review den Pull Request auf
+    GitHub mergen.
+4. `main` im lokalen Haupt-Checkout aktualisieren:
+
+    ```bash
+    git pull --ff-only origin main
+    ```
+
+Pushes gehören zum normalen Workflow. Direkte Commits und Pushes auf `main`
+sind verboten. GitHub-Branch-Protection, der lokale pre-push-Hook und der
+pre-commit-Schutz blockieren direkte Änderungen an `main`; Merge-Commits aus
+`git merge` bleiben erlaubt. Der konkrete Schutz ist in
+[ADR-019](adr/ADR-019-pr-workflow-und-remote-sync.md) beschrieben.
+
+## Synchronisation vor einem Meilenstein
+
+`main` wird regelmäßig mit `origin/main` synchronisiert, spätestens zum
+Abschluss eines Epics oder Meilensteins. Vor dem Start jedes neuen Meilensteins
+ist der Synchronisations-Prüfpunkt verpflichtend:
+
+```bash
+git fetch origin
+git rev-list --left-right --count origin/main...main
+```
+
+Die zweite Zeile muss `0\t0` (zwei durch einen Tab getrennte Nullen)
+ausgeben. Bei einem anderen Ergebnis zuerst synchronisieren: Ausstehende
+Commits über einen Branch und Pull Request nach `origin/main` bringen, den
+Pull Request mergen und anschließend lokal aktualisieren:
+
+```bash
+git pull --ff-only origin main
+```
+
+Details und Begründung: [ADR-019](adr/ADR-019-pr-workflow-und-remote-sync.md).
 
 ## Merge-Helfer
 
-`scripts/merge-task.sh <branch> <task-id>` kapselt die Integration in den
-Haupt-Checkout (Aufruf nicht aus einem Worktree):
+Der Standardweg zur Integration ist der Pull Request. Für lokale Zwecke bleibt
+`scripts/merge-task.sh <branch> <task-id>` erhalten; es kapselt eine lokale
+Integration in den Haupt-Checkout (Aufruf nicht aus einem Worktree):
 
 1. Sicherung von Diffs und Status nach `tmp/merge-<task-id>/`,
 2. Stash der Änderungen, nur wenn der Checkout dreckig ist,

@@ -36,12 +36,17 @@ npm run format:check
 ## Ablage und Stack
 
 - **Ablage:** alle Tests ausschließlich unter `tests/`.
-- **Sprache:** TypeScript.
-- **Runner:** Vitest.
-- **Assertions:** Vitest-Assertions.
-- **Ausführung:** `npm test` startet `vitest run`; die übrigen
+- **Anwendungs- und Vertragstests:** TypeScript mit Vitest und
+  Vitest-Assertions. `npm test` startet `vitest run`; die übrigen
   projektweiten Befehle stehen im Wurzelmanifest.
-- **Globale Installation:** nicht zulässig.
+- **Hook-Tests:** Shell-Tests unter `tests/hooks/*.bats`, ausgeführt mit bats
+  1.14.0. Alle Hook-Tests lassen sich mit folgendem Befehl starten:
+
+  ```bash
+  TMPDIR="$PWD/tmp" bats tests/hooks/
+  ```
+
+- **Installation:** Systemweite Installationen sind nicht erforderlich.
 
 Co-located Tests in `src/frontend` oder `src/backend` sind ausgeschlossen;
 Begründung siehe [ADR-003](adr/ADR-003-centralized-tests.md).

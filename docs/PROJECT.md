@@ -12,7 +12,7 @@ Zahlen. Sie besteht aus Frontend, Backend, PostgreSQL und Mosquitto.
 | Projektname | `Verteilter-Taschenrechner-nodejs` |
 | Version | `0.1.0` |
 | Status | Der Startpfad startet PostgreSQL, Mosquitto sowie die Frontend- und Backend-Dienste |
-| Repository | Lokales Repository ohne Git-Remote |
+| Repository | GitHub-Remote `origin`; Integration über Pull Requests nach `main` |
 | Laufzeitentscheidung | Node.js `>=22.23.1 <25` auf dem Host; Node.js `v24.23.0` getestet |
 | Startdatum / Zieltermin | Nicht festgelegt |
 

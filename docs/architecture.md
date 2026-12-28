@@ -108,4 +108,5 @@ Audit-Logs sind nicht vorgesehen.
 - [ADR-001 — Node.js-Version auf dem Host](adr/ADR-001-node22-host.md)
 - [ADR-002 — Rootless Podman für PostgreSQL und Mosquitto](adr/ADR-002-rootless-infrastructure.md)
 - [ADR-003 — Tests unter `tests/`](adr/ADR-003-centralized-tests.md)
-- [ADR-004 — lokale Merge-Integration ohne Remote](adr/ADR-004-local-merge.md)
+- [ADR-004 — lokale Merge-Integration ohne Remote (abgelöst durch ADR-019)](adr/ADR-004-local-merge.md)
+- [ADR-019 — PR-Workflow, Remote-Synchronisation und lokaler main-Schutz](adr/ADR-019-pr-workflow-und-remote-sync.md)

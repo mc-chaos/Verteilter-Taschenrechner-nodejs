@@ -17,7 +17,7 @@ thematischen Dokumente.
 | [ADR-001](adr/ADR-001-node22-host.md) | Node.js auf dem Host: unterstützter Bereich und Node-24-Nachweis |
 | [ADR-002](adr/ADR-002-rootless-infrastructure.md) | Rootless Podman für PostgreSQL und Mosquitto |
 | [ADR-003](adr/ADR-003-centralized-tests.md) | Tests ausschließlich unter `tests/` |
-| [ADR-004](adr/ADR-004-local-merge.md) | Lokale Merge-Integration ohne Remote |
+| [ADR-004](adr/ADR-004-local-merge.md) | Lokale Merge-Integration ohne Remote (abgelöst durch ADR-019) |
 | [ADR-005](adr/ADR-005-soap-library-endpoint.md) | SOAP-Library und Endpoint-Form (abgelöst durch ADR-015) |
 | [ADR-006](adr/ADR-006-frontend-runtime-decisions.md) | Datenbankschema und Frontend-Laufzeitentscheidungen |
 | [ADR-007](adr/ADR-007-webui-doma-ids-und-texte.md) | WebUI-DOM-IDs und Texte |
@@ -32,6 +32,7 @@ thematischen Dokumente.
 | [ADR-016](adr/ADR-016-webui-port-8150.md) | WebUI-Port 8150 im Projektblock |
 | [ADR-017](adr/ADR-017-auth-verpflichtend.md) | Verpflichtende Auth |
 | [ADR-018](adr/ADR-018-https-tls-webui.md) | HTTPS/TLS für die WebUI |
+| [ADR-019](adr/ADR-019-pr-workflow-und-remote-sync.md) | PR-Workflow, Remote-Synchronisation und lokaler main-Schutz |
 
 ## Schnittstellenverträge
 

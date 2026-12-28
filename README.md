@@ -101,5 +101,11 @@ Weitere Themen: [Architektur](docs/architecture.md) ·
 ## Mitwirken
 
 Änderungen laufen in taskbezogenen Branches und Worktrees. Dieses Repository
-hat kein Git-Remote; die Integration erfolgt nach bestandenen Gates lokal mit
-`git merge --no-ff`. Verbindliche Regeln stehen in [AGENTS.md](AGENTS.md).
+nutzt Branches und Pull Requests nach `origin/main`: Branch pushen, Pull
+Request nach bestandenen Gates mergen und danach lokal mit
+`git pull --ff-only origin main` synchronisieren. Vor dem Start eines neuen
+Meilensteins müssen `git fetch origin` und
+`git rev-list --left-right --count origin/main...main` ausgeführt werden; die
+zweite Ausgabe muss `0\t0` sein. Details stehen im
+[Workflow](docs/workflow.md). Verbindliche Regeln stehen in
+[AGENTS.md](AGENTS.md).

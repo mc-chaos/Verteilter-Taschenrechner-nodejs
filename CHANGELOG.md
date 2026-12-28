@@ -7,6 +7,7 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Added
 
+- **TASK-57:** Lokaler pre-commit-Schutz für `main` samt bats-Test ergänzt.
 - **TASK-49:** Robot-Framework-Auth-Suite unter `tests/robot/` mit lokalem
   Runner `scripts/run-robot.sh` ergänzt.
 - **TASK-50:** WebUI zeigt den Projektnamen `nodejs` im Kopf.
@@ -27,6 +28,9 @@ dokumentiert. Versionierung folgt [Semantic Versioning](https://semver.org/lang/
 
 ### Changed
 
+- **TASK-57:** Workflow-Dokumentation auf Pull Requests und regelmäßige
+  Synchronisation mit `origin/main` umgestellt. ADR-019 dokumentiert den
+  PR-Workflow und löst ADR-004 ab.
 - **TASK-56:** Agenten-Berechtigungen für `judge`, `orchestrator`, `smith`,
   `prover` und `warden` 1:1 von `.opencode/oh-my-opencode-slim.json` nach
   `opencode.jsonc` unter `agents.<id>.permissions` migriert; kompatibel mit
