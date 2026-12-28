@@ -40,7 +40,7 @@ thematischen Dokumente.
 |---|---|
 | [REST](specs/rest.yaml) | REST-Vertrag zwischen Browser und Frontend |
 | [gRPC](specs/calculator.proto) | gRPC-Vertrag zwischen Frontend und Backend (ADR-015) |
-| WSDL | SOAP-Altvertrag zwischen Frontend und Backend (abgelöst, bis TASK-46) |
+| WSDL | Abgelöster SOAP-Altvertrag zwischen Frontend und Backend (nicht aktiv) |
 | [MQTT](specs/mqtt.md) | Topic, Lieferung und Nachrichtenfluss |
 | [Ergebnis-Payload](specs/result.schema.json) | Gemeinsames JSON-Schema für Ergebnisse |
 | [Datenbank](specs/database.md) | Lesen und Schreiben der Berechnungshistorie |
@@ -55,13 +55,21 @@ thematischen Dokumente.
 | [task-management.md](task-management.md) | Backlog und Task-Hierarchie |
 | [project-start.md](project-start.md) | Gates und Nachweise |
 | [testing.md](testing.md) | Teststrategie und Ablage |
+| [abnahme.md](abnahme.md) | Abnahmekriterien und Nachweisführung |
+| [robotframework-atdd.md](robotframework-atdd.md) | ATDD-Vorgehen mit der vorhandenen Robot-Framework-Suite |
 | [quality.md](quality.md) | Qualitätswerkzeuge und Prüfungen |
 | [security.md](security.md) | Sicherheitsgrundsätze |
+| [threat-model.md](threat-model.md) | Arbeitsgerüst für die Sicherheitsanalyse |
 | [auth.md](auth.md) | Authentifizierung und Mehrbenutzerbetrieb |
 | [observability.md](observability.md) | Protokollierung und Fehlerdiagnose |
 | [tools.md](tools.md) | Werkzeugquellen und lokale Installation |
 | [lsp.md](lsp.md) | Language-Server-Konfiguration |
 | [suggested_skills.md](suggested_skills.md) | Skills im Projektkontext |
+| [agents.md](agents.md) | Rollen und Schreibbereiche |
+| [communication.md](communication.md) | Agent-Bus und Übergabe |
+| [best-practices-code-dokumentation.md](best-practices-code-dokumentation.md) | Code-nahe Dokumentation in TypeScript |
+| [post-finish.md](post-finish.md) | Prüfliste für den Meilenstein-Rückblick |
+| [skills-review.md](skills-review.md) | Skill-Review-Regeln und Register |
 
 ## Entscheidungen, Records und Vorlagen
 
@@ -77,6 +85,19 @@ thematischen Dokumente.
 | [Vorlage: ADR](templates/adr.md) | Verweis auf ADR-Format |
 | [Vorlage: Spec-Delta](templates/spec-delta.md) | Vertragsänderung |
 | [Vorlage: Spezifikation](templates/spec.md) | Neue Spezifikation |
+| [Vorlage: Analyse](templates/analyse.md) | Analyse-Task |
+| [Vorlage: Backlog-Konfiguration](templates/backlog-config.yml) | Beispiel für Statuswerte; vor Übernahme mit der CLI-Version abgleichen |
+| [Vorlage: Entscheidung](templates/decision.md) | Architektur- oder Produktentscheidung |
+| [Vorlage: Epic](templates/epic.md) | Epic-Aufgabe |
+| [Vorlage: Frage](templates/frage.md) | Frage mit Kontext und Abnahmekriterien |
+| [Vorlage: Meilenstein-Übersicht](templates/meilensteine.md) | Übersicht bestätigter Meilensteine |
+| [Vorlage: Meilenstein](templates/meilenstein.md) | Ziel, Exit-Kriterien und Abschlussnachweis |
+| [Vorlage: PDR](templates/pdr.md) | Product Decision Record |
+| [Vorlage: Planung](templates/planung.md) | Zerlegung und Planungsprüfung |
+| [Vorlage: Release](templates/release.md) | Release-Task |
+| [Vorlage: Spike](templates/spike.md) | Zeitbegrenzte Erkundung |
+| [Vorlage: Story](templates/story.md) | Fachliches Ergebnis innerhalb eines Epics |
+| [Vorlage: Task](templates/task.md) | Eigenständig prüfbare Arbeit |
 | [TASK-1-Nachweis](nachweise/TASK-1.md) | Nachweis der Spezifikationsübernahme |
 | [TASK-7-Nachweis](nachweise/TASK-7.md) | Bootstrap-, Vertrags- und Abnahmetests gegen den echten Stack |
 | [Projektrichtlinien](../AGENTS.md) | Rollen und verbindliche Regeln |
