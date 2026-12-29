@@ -27,6 +27,10 @@ CLAUDE.local.md
 .env.*
 !.env.example
 
+# Laufzeit-Schluesselmaterial (ADR-018, auth.md §7): nicht versioniert.
+config/tls/
+config/jwt-keys/
+
 # MegaLinter
 megalinter-reports/
 
