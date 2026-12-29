@@ -234,8 +234,8 @@ function sha256Hex(input: string): string {
   return createHash("sha256").update(input).digest("hex");
 }
 
-function parseCookies(header: string | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
+function parseCookies(header: string | undefined): Map<string, string> {
+  const out = new Map<string, string>();
   if (typeof header !== "string") {
     return out;
   }
@@ -247,7 +247,7 @@ function parseCookies(header: string | undefined): Record<string, string> {
     const name = part.slice(0, eq).trim();
     const value = part.slice(eq + 1).trim();
     if (name.length > 0) {
-      out[name] = value;
+      out.set(name, value);
     }
   }
   return out;
@@ -398,9 +398,9 @@ function buildApp(deps: FrontendDeps): Express {
     });
 
     function sessionTokenFrom(req: Request): string | undefined {
-      const sessionWert = parseCookies(req.headers.cookie)[
+      const sessionWert = parseCookies(req.headers.cookie).get(
         cookieNames().session
-      ];
+      );
       return typeof sessionWert === "string" && sessionWert.length > 0
         ? sessionWert
         : undefined;
@@ -421,7 +421,7 @@ function buildApp(deps: FrontendDeps): Express {
     }
 
     function csrfValid(req: Request): boolean {
-      const cookie = parseCookies(req.headers.cookie)[cookieNames().csrf];
+      const cookie = parseCookies(req.headers.cookie).get(cookieNames().csrf);
       const header = req.headers["x-csrf-token"];
       return (
         typeof cookie === "string" &&
