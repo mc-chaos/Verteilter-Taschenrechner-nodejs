@@ -71,7 +71,10 @@ function compute(a: number, b: number, op: Operator): number {
 
 export function createCalculatorService(deps: BackendDeps): CalculatorService {
   return {
-    async calculate(req: CalculateRequest): Promise<CalculateResponse> {
+    async calculate(
+      req: CalculateRequest,
+      context?: { userId: number }
+    ): Promise<CalculateResponse> {
       validate(req);
 
       const result = compute(
@@ -90,6 +93,9 @@ export function createCalculatorService(deps: BackendDeps): CalculatorService {
         result,
         timestamp,
       };
+      if (context?.userId !== undefined) {
+        record.userId = context.userId;
+      }
 
       const { seq } = await deps.insertCalculation(record);
 

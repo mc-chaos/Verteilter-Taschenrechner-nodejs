@@ -29,12 +29,69 @@ export interface ResultStore {
   lastSeq(): number;
 }
 
+/** Traeger des Bearer-JWT fuer den gRPC-Aufruf (auth.md §4, ADR-013). */
+export interface CallAuth {
+  bearerToken: string;
+}
+
+/** TLS-Material der Frontend-WebUI (ADR-018). */
+export interface TlsOptions {
+  certPem: string;
+  keyPem: string;
+}
+
+/** Nutzerdatensatz fuer die Anmeldung (auth.md §5, database.md §2.1). */
+export interface AuthUser {
+  id: number;
+  username: string;
+  role: "user" | "admin";
+  /** scrypt-Hash im Format scrypt$N$r$p$<salt-base64>$<hash-base64> (auth.md §5). */
+  passwordHash: string;
+}
+
+/** Sitzungs-Speicher (auth.md §5: nur der SHA-256 des Tokens, Ablauf). */
+export interface SessionStore {
+  create(session: {
+    userId: number;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<void>;
+  findByTokenHash(
+    tokenHash: string
+  ): Promise<{ userId: number; expiresAt: Date } | null>;
+  deleteByTokenHash(tokenHash: string): Promise<void>;
+  deleteByUserId(userId: number): Promise<void>;
+}
+
+/** JWT-Konfiguration des Frontend (auth.md §4/§9, ADR-013). */
+export interface JwtOptions {
+  signingKeyPem: string;
+  keyId: string;
+  issuer?: string;
+  ttlSeconds?: number;
+}
+
+/** Auth-Abhaengigkeiten des Frontend im AUTH_MODE=session (auth.md). */
+export interface AuthDeps {
+  findUser(username: string): Promise<AuthUser | null>;
+  sessions: SessionStore;
+  jwt: JwtOptions;
+  now(): Date;
+  secureCookies?: boolean;
+  sessionTtlMinutes?: number;
+}
+
 /** Abhaengigkeiten des Frontend-App-Factories (kontrolliert ersetzbar). */
 export interface FrontendDeps {
-  calculate(req: CalculationInput): Promise<{ status: string }>;
-  readHistory(beforeSeq?: number): Promise<ResultPayload[]>;
+  calculate(
+    req: CalculationInput,
+    auth?: CallAuth
+  ): Promise<{ status: string }>;
+  readHistory(beforeSeq?: number, userId?: number): Promise<ResultPayload[]>;
   resultStore: ResultStore;
   authMode: "off" | "session";
+  auth?: AuthDeps;
+  tls?: TlsOptions;
 }
 
 export interface FrontendApp {

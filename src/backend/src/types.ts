@@ -35,6 +35,11 @@ export interface CalculationRecord {
   operator: Operator;
   result: number;
   timestamp: string;
+  /**
+   * AUTH_MODE=session: Nutzer aus dem geprueften Bearer-JWT (database.md §3,
+   * ADR-013). Im Off-Modus nicht gesetzt (user_id bleibt NULL).
+   */
+  userId?: number;
 }
 
 /** Abhaengigkeiten des Backend-Calculator-Dienstes (kontrolliert ersetzbar). */
@@ -45,7 +50,10 @@ export interface BackendDeps {
 }
 
 export interface CalculatorService {
-  calculate(req: CalculateRequest): Promise<CalculateResponse>;
+  calculate(
+    req: CalculateRequest,
+    context?: { userId: number }
+  ): Promise<CalculateResponse>;
 }
 
 /** Minimaler MQTT-Client fuer den Publish-Vertrag (I-5). */
