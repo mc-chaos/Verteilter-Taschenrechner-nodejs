@@ -12,21 +12,30 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
-/** Alle Dateien unter config/ (rekursiv); ENOENT = RED (config fehlt). */
+/**
+ * Versionierte Dateien unter config/ (git ls-files, TASK-65.4.5). Lokale
+ * Laufzeit-Schluessel in gitignorierten Verzeichnissen (config/tls,
+ * config/jwt-keys; .gitignore, ADR-018, auth.md §7) sind nicht versioniert
+ * und werden nicht gescannt. Fehlt config/ im Index, ist die Liste leer;
+ * die Erwartungen der Tests melden dann das fehlende Artefakt (RED).
+ */
 function configFiles(): { path: string; content: string }[] {
-  const out: { path: string; content: string }[] = [];
-  const walk = (dir: string): void => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        walk(full);
-      } else if (entry.isFile()) {
-        out.push({ path: full, content: readFileSync(full, "utf8") });
-      }
-    }
-  };
-  walk(join(ROOT, "config"));
-  return out;
+  const result = spawnSync("git", ["ls-files", "-z", "--", "config"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  if (result.status !== 0) {
+    throw new Error(
+      `git ls-files -- config fehlgeschlagen (Exit ${result.status}): ${result.stderr}`
+    );
+  }
+  return (result.stdout ?? "")
+    .split("\0")
+    .filter((rel) => rel.length > 0)
+    .map((rel) => {
+      const full = join(ROOT, rel);
+      return { path: full, content: readFileSync(full, "utf8") };
+    });
 }
 
 /**
