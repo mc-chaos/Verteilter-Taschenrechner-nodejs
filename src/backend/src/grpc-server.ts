@@ -7,6 +7,7 @@
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
 import { fileURLToPath } from "node:url";
+import { verifyBearerToken, type TokenVerifierOptions } from "./auth-verify.js";
 import { ValidationError } from "./service.js";
 import type {
   CalculateRequest,
@@ -23,6 +24,11 @@ export interface GrpcServerHandle {
   close(): Promise<void>;
 }
 
+export interface GrpcServerOptions {
+  /** Gesetzt = AUTH_MODE=session: Calculate braucht ein gueltiges Bearer-JWT. */
+  auth?: TokenVerifierOptions;
+}
+
 function toGrpcError(error: unknown): grpc.ServiceError {
   const code =
     error instanceof ValidationError
@@ -37,9 +43,20 @@ function toGrpcError(error: unknown): grpc.ServiceError {
   } as grpc.ServiceError;
 }
 
+function toUnauthenticated(): grpc.ServiceError {
+  const message = "unauthenticated";
+  return {
+    code: grpc.status.UNAUTHENTICATED,
+    message,
+    details: message,
+    name: "Error",
+  } as grpc.ServiceError;
+}
+
 export function startGrpcServer(
   service: CalculatorService,
-  port: number
+  port: number,
+  options?: GrpcServerOptions
 ): Promise<GrpcServerHandle> {
   const definition = protoLoader.loadSync(PROTO_PATH, {
     keepCase: true,
@@ -61,17 +78,31 @@ export function startGrpcServer(
   };
 
   const server = new grpc.Server();
+  const auth = options?.auth;
 
   const implementation: grpc.UntypedServiceImplementation = {
-    Calculate: (
+    Calculate: async (
       call: grpc.ServerUnaryCall<CalculateRequest, CalculateResponse>,
       callback: grpc.sendUnaryData<CalculateResponse>
     ) => {
+      let userId: number | undefined;
+      if (auth) {
+        const raw = call.metadata.get("authorization");
+        const authorization = raw.length > 0 ? String(raw[0]) : undefined;
+        try {
+          const claims = await verifyBearerToken(authorization, auth);
+          userId = claims.userId;
+        } catch {
+          callback(toUnauthenticated());
+          return;
+        }
+      }
       try {
-        service.calculate(call.request).then(
-          (response) => callback(null, response),
-          (error: unknown) => callback(toGrpcError(error))
+        const response = await service.calculate(
+          call.request,
+          userId !== undefined ? { userId } : undefined
         );
+        callback(null, response);
       } catch (error) {
         callback(toGrpcError(error));
       }

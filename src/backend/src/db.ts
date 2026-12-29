@@ -13,16 +13,30 @@ export function createCalculationWriter(pool: SqlClient): CalculationWriter {
     async insertCalculation(
       record: CalculationRecord
     ): Promise<{ seq: number }> {
+      const columns = [
+        "request_id",
+        "operand_a",
+        "operand_b",
+        "operator",
+        "result",
+        "created_at",
+      ];
+      const values: unknown[] = [
+        record.requestId,
+        record.operandA,
+        record.operandB,
+        record.operator,
+        record.result,
+        new Date(record.timestamp),
+      ];
+      if (record.userId !== undefined) {
+        columns.push("user_id");
+        values.push(record.userId);
+      }
+      const placeholders = values.map((_, index) => `$${index + 1}`).join(", ");
       const result = await pool.query(
-        "INSERT INTO calculation (request_id, operand_a, operand_b, operator, result, created_at) VALUES ($1, $2, $3, $4, $5, $6) RETURNING seq",
-        [
-          record.requestId,
-          record.operandA,
-          record.operandB,
-          record.operator,
-          record.result,
-          new Date(record.timestamp),
-        ]
+        `INSERT INTO calculation (${columns.join(", ")}) VALUES (${placeholders}) RETURNING seq`,
+        values
       );
       return { seq: Number(result.rows[0]?.seq) };
     },
