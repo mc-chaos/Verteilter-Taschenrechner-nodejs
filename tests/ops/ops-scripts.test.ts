@@ -5,9 +5,11 @@
 // nie im echten config/ oder scripts/ (Schreibhoheit prover: nur tests/**).
 // RED: die Betriebsskripte fehlen noch (TASK-65.4.3).
 import { spawnSync } from "node:child_process";
+import { createPublicKey } from "node:crypto";
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -156,6 +158,7 @@ describe("seed-users.sh: Passwort-Policy (auth.md §8, RED)", function () {
   /** Fake-Werkzeuge: jeder Aufruf schreibt eine Marker-Datei. */
   function fakeBin(sandbox: string, marker: string): string {
     const bin = join(sandbox, "fake-bin");
+    mkdirSync(bin, { recursive: true });
     for (const tool of ["psql", "node"]) {
       const file = join(bin, tool);
       writeFileSync(
@@ -294,7 +297,12 @@ describe("Schluessel- und Zertifikatserzeugung (auth.md §7, ADR-018, RED)", fun
       sandbox
     );
     expect(check.status).toBe(0);
-    expect(check.stdout + check.stderr).toMatch(/RSA/i);
+    // RSA-Eigenschaft versions- und sprachunabhaengig pruefen: OpenSSL 4
+    // liefert bei -check nur "Key is valid". Typ und Laenge (RS256, 2048 Bit,
+    // auth.md §7) kommen aus node:crypto, nicht aus der Werkzeug-Ausgabe.
+    const publicKey = createPublicKey(readFileSync(publicFile as string));
+    expect(publicKey.asymmetricKeyType).toBe("rsa");
+    expect(publicKey.asymmetricKeyDetails?.modulusLength).toBe(2048);
     const derived = run(
       "openssl",
       ["pkey", "-in", signingFile as string, "-pubout"],
