@@ -163,7 +163,7 @@ Datei schreibt.
 | `governance` | `docs/`, `README.md`, `CHANGELOG.md`, `SECURITY.md`, `.agents/`, `CLAUDE.md` | `chronicler`, `documenter` |
 | `smith` | `src/**`, `package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `.prettierrc.json` | `smith` |
 | `prover` | `tests/**` | `prover` |
-| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `.github/`, `.cursorrules`, `opencode.jsonc`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, `VERSION`, `skills-lock.json`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
+| `warden` | `config/`, `scripts/`, `.githooks/`, `.tools/`, `.github/`, `.cursorrules`, `opencode.jsonc`, `.opencode/oh-my-opencode-slim.json`, `.megalinter.yaml`, `.yamllint`, `.markdownlint.yaml`, `.editorconfig`, `.gitignore`, `Makefile`, `VERSION`, `skills-lock.json`, die Beispiel-Umgebungsdatei im Wurzelverzeichnis (Endung `.example`) | `warden` |
 | `backlog` | `backlog/` | `fast-generic` |
 
 Details: [docs/workflow.md](docs/workflow.md) Abschnitt 7.
